@@ -38,6 +38,23 @@
 			"item": [
 				{
 					"name": "1. Login API (Dapatkan Token & Company ID)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"}",
+									"if (jsonData.active_company && jsonData.active_company.id) {",
+									"    pm.collectionVariables.set('company_id', jsonData.active_company.id.toString());",
+									"}"
+								]
+							}
+						}
+					],
 					"request": {
 						"auth": { "type": "noauth" },
 						"method": "POST",
@@ -59,6 +76,23 @@
 				},
 				{
 					"name": "2. Register Akun & Perusahaan Baru",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"}",
+									"if (jsonData.active_company && jsonData.active_company.id) {",
+									"    pm.collectionVariables.set('company_id', jsonData.active_company.id.toString());",
+									"}"
+								]
+							}
+						}
+					],
 					"request": {
 						"auth": { "type": "noauth" },
 						"method": "POST",
