@@ -64,8 +64,8 @@
                 "type": "object",
                 "required": ["email", "password"],
                 "properties": {
-                  "email": { "type": "string", "example": "admin@dapurgemoy.com" },
-                  "password": { "type": "string", "example": "password123" },
+                  "email": { "type": "string", "example": "user@example.com" },
+                  "password": { "type": "string", "example": "your_password" },
                   "device_name": { "type": "string", "example": "POS_Client" }
                 }
               }
@@ -182,6 +182,102 @@
           "403": { "description": "Akses ditolak (Bukan anggota company target)" },
           "422": { "description": "Validasi gagal / Jurnal tidak seimbang" }
         }
+      }
+    },
+    "/dashboard/summary": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "Dashboard Executive Summary",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Ringkasan metrik eksekutif" } }
+      }
+    },
+    "/reports/journal": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "1. Laporan Jurnal Umum (Audit Trail)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Daftar entri jurnal audit" } }
+      }
+    },
+    "/reports/profit-loss": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "2. Laporan Laba Rugi (P&L)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Laporan laba rugi" } }
+      }
+    },
+    "/reports/balance-sheet": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "3. Laporan Neraca Keuangan (Skontro)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "as_of_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Laporan neraca keuangan" } }
+      }
+    },
+    "/reports/trial-balance": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "4. Laporan Neraca Saldo (Trial Balance)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Laporan neraca saldo debit/kredit" } }
+      }
+    },
+    "/reports/general-ledger": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "5. Laporan Buku Besar (General Ledger)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "account_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Laporan buku besar per akun" } }
+      }
+    },
+    "/reports/cash-flow": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "6. Laporan Arus Kas (Cash Flow)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Laporan arus kas langsung" } }
+      }
+    },
+    "/reports/operating-expenses": {
+      "get": {
+        "tags": ["Reports & Dashboard"],
+        "summary": "7. Laporan Beban Operasional (Operating Expenses)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Laporan rincian beban operasional" } }
       }
     }
   }

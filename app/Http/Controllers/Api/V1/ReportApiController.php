@@ -115,4 +115,20 @@ class ReportApiController extends Controller
             'data' => $data,
         ]);
     }
+
+    public function operatingExpenses(Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->toDateString());
+        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->toDateString());
+        $tagId = $request->input('tag_id') ? intval($request->input('tag_id')) : null;
+
+        $data = $this->reportService->getOperatingExpenses($companyId, $startDate, $endDate, $tagId);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+        ]);
+    }
 }
+

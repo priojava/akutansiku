@@ -665,8 +665,8 @@
                                     { name: 'device_name', type: 'string', required: false, desc: 'Nama perangkat / aplikasi klien (contoh: POS_Kasir_01).' }
                                 ],
                                 sampleBody: {
-                                    email: "admin@dapurgemoy.com",
-                                    password: "password123",
+                                    email: "user@example.com",
+                                    password: "your_password",
                                     device_name: "Mobile_POS_Kasir"
                                 },
                                 sampleResponse: {
@@ -674,14 +674,14 @@
                                     message: "Login berhasil.",
                                     token: "1|eyJhbGciOi...",
                                     token_type: "Bearer",
-                                    user: { id: 1, name: "Admin Utama", email: "admin@dapurgemoy.com" },
-                                    active_company: { id: 1, name: "Dapur Gemoy", plan_type: "premium" },
+                                    user: { id: 1, name: "Nama Pengguna", email: "user@example.com" },
+                                    active_company: { id: 1, name: "PT Contoh Sukses", plan_type: "premium" },
                                     accessible_companies: [
-                                        { id: 1, name: "Dapur Gemoy", role: "admin" }
+                                        { id: 1, name: "PT Contoh Sukses", role: "admin" }
                                     ]
                                 },
                                 activeLang: 'cURL',
-                                customPayload: '{\n  "email": "admin@dapurgemoy.com",\n  "password": "password123",\n  "device_name": "Mobile_POS_Kasir"\n}'
+                                customPayload: '{\n  "email": "user@example.com",\n  "password": "your_password",\n  "device_name": "Mobile_POS_Kasir"\n}'
                             },
                             {
                                 id: 'auth-register',
@@ -725,10 +725,10 @@
                                 params: [],
                                 sampleResponse: {
                                     status: "success",
-                                    user: { id: 1, name: "Admin Utama", email: "admin@dapurgemoy.com" },
-                                    active_company: { id: 1, name: "Dapur Gemoy" },
+                                    user: { id: 1, name: "Nama Pengguna", email: "user@example.com" },
+                                    active_company: { id: 1, name: "PT Contoh Sukses" },
                                     accessible_companies: [
-                                        { id: 1, name: "Dapur Gemoy", role: "admin" }
+                                        { id: 1, name: "PT Contoh Sukses", role: "admin" }
                                     ]
                                 },
                                 activeLang: 'cURL'
@@ -1033,8 +1033,8 @@
                                 authRequired: true,
                                 description: 'Mengambil ringkasan metrik eksekutif: Total Pendapatan, Total Beban, Laba Bersih, Posisi Kas/Bank, Piutang, Hutang, & Riwayat Terkini.',
                                 params: [
-                                    { name: 'start_date', type: 'date', required: false, desc: 'Periode awal.' },
-                                    { name: 'end_date', type: 'date', required: false, desc: 'Periode akhir.' }
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Periode awal (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Periode akhir (YYYY-MM-DD).' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
@@ -1050,24 +1050,74 @@
                                 activeLang: 'cURL'
                             },
                             {
-                                id: 'reports-profit-loss',
+                                id: 'reports-journal',
                                 category: 'Reports',
                                 method: 'GET',
-                                name: 'Laporan Laba Rugi (P&L)',
-                                path: '/reports/profit-loss',
+                                name: 'Jurnal Umum (Audit Trail)',
+                                path: '/reports/journal',
                                 authRequired: true,
-                                description: 'Mengambil rincian akun pendapatan, HPP, laba kotor, beban operasional, dan laba bersih perusahaan.',
+                                description: 'Mengambil seluruh entri transaksi jurnal umum debit dan kredit berpasangan untuk keperluan audit akuntansi.',
                                 params: [
-                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode.' },
-                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode.' }
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Filter awal tanggal (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Filter akhir tanggal (YYYY-MM-DD).' },
+                                    { name: 'type', type: 'string', required: false, desc: 'Filter tipe: manual, closing, income, expense, transfer.' },
+                                    { name: 'account_id', type: 'integer', required: false, desc: 'Filter berdasarkan ID akun spesifik.' },
+                                    { name: 'tag_id', type: 'integer', required: false, desc: 'Filter berdasarkan ID tag/label.' },
+                                    { name: 'search', type: 'string', required: false, desc: 'Cari deskripsi, nomor referensi, atau nomor jurnal.' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
                                     data: {
-                                        revenue_accounts: [],
-                                        cogs_accounts: [],
-                                        expense_accounts: [],
-                                        net_profit: 35000000
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        total_entries: 24,
+                                        total_debit: 45000000,
+                                        total_credit: 45000000,
+                                        is_balanced: true,
+                                        entries: [
+                                            {
+                                                id: 1,
+                                                entry_number: "JRN/202609/0001",
+                                                date: "24/09/2026",
+                                                type: "Pemasukan",
+                                                description: "Penjualan Katering VIP",
+                                                total_debit: 2500000,
+                                                total_credit: 2500000,
+                                                is_balanced: true,
+                                                items: [
+                                                    { account_code: "1111", account_name: "Kas Utama", debit: 2500000, credit: 0 },
+                                                    { account_code: "4101", account_name: "Pendapatan Usaha", debit: 0, credit: 2500000 }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
+                                id: 'reports-profit-loss',
+                                category: 'Reports',
+                                method: 'GET',
+                                name: 'Laba Rugi (Profit & Loss / P&L)',
+                                path: '/reports/profit-loss',
+                                authRequired: true,
+                                description: 'Mengambil rincian akun pendapatan usaha, HPP, laba kotor, beban operasional, pendapatan/beban non-operasional, dan laba bersih perusahaan.',
+                                params: [
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode (YYYY-MM-DD).' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    data: {
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        total_pendapatan: 125000000,
+                                        total_hpp: 55000000,
+                                        laba_kotor: 70000000,
+                                        total_beban_operasional: 25000000,
+                                        laba_bersih_operasional: 45000000,
+                                        total_non_operasional_net: 500000,
+                                        laba_sebelum_pajak: 45500000,
+                                        total_pajak: 2275000,
+                                        laba_bersih: 43225000
                                     }
                                 },
                                 activeLang: 'cURL'
@@ -1076,39 +1126,139 @@
                                 id: 'reports-balance-sheet',
                                 category: 'Reports',
                                 method: 'GET',
-                                name: 'Laporan Neraca Keuangan (Balance Sheet)',
+                                name: 'Neraca Keuangan (Balance Sheet - Skontro)',
                                 path: '/reports/balance-sheet',
                                 authRequired: true,
-                                description: 'Mengambil posisi neraca (Aset Lancar, Aset Tetap, Liabilitas Hutang, Ekuitas Modal) per tanggal tertentu.',
+                                description: 'Mengambil posisi neraca (Aset Lancar, Aset Tetap, Akumulasi Penyusutan, Liabilitas/Hutang, Ekuitas Modal) per tanggal tertentu.',
                                 params: [
                                     { name: 'as_of_date', type: 'date', required: false, desc: 'Posisi per tanggal (contoh: 2026-12-31).' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
                                     data: {
-                                        total_assets: 250000000,
-                                        total_liabilities: 50000000,
-                                        total_equity: 200000000
+                                        as_of_date: "2026-12-31",
+                                        total_aset_lancar: 95000000,
+                                        total_aset_tetap: 120000000,
+                                        total_akumulasi_penyusutan: 15000000,
+                                        total_aset: 200000000,
+                                        total_kewajiban: 35000000,
+                                        total_modal: 165000000,
+                                        total_pasiva: 200000000,
+                                        is_balanced: true
                                     }
                                 },
                                 activeLang: 'cURL'
                             },
                             {
-                                id: 'reports-journal',
+                                id: 'reports-trial-balance',
                                 category: 'Reports',
                                 method: 'GET',
-                                name: 'Laporan Jurnal Umum (Audit Trail)',
-                                path: '/reports/journal',
+                                name: 'Neraca Saldo (Trial Balance)',
+                                path: '/reports/trial-balance',
                                 authRequired: true,
-                                description: 'Mengambil seluruh entri jurnal berpasangan debit dan kredit untuk kepentingan audit akuntansi.',
+                                description: 'Mengambil daftar saldo debit dan kredit seluruh akun COA untuk memastikan pembukuan dalam keadaan seimbang (balance).',
                                 params: [
-                                    { name: 'start_date', type: 'date', required: false, desc: 'Filter awal tanggal.' },
-                                    { name: 'end_date', type: 'date', required: false, desc: 'Filter akhir tanggal.' },
-                                    { name: 'search', type: 'string', required: false, desc: 'Cari deskripsi atau nomor jurnal.' }
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode (YYYY-MM-DD).' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
-                                    data: []
+                                    data: {
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        rows: [
+                                            { id: 1, code: "1111", name: "Kas Utama", category: "Kas & Bank", saldo_debit: 15000000, saldo_credit: 0 },
+                                            { id: 2, code: "2101", name: "Hutang Usaha", category: "Akun Hutang", saldo_debit: 0, saldo_credit: 8000000 }
+                                        ],
+                                        total_debit: 185000000,
+                                        total_credit: 185000000,
+                                        is_balanced: true
+                                    }
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
+                                id: 'reports-general-ledger',
+                                category: 'Reports',
+                                method: 'GET',
+                                name: 'Buku Besar (General Ledger)',
+                                path: '/reports/general-ledger',
+                                authRequired: true,
+                                description: 'Mengambil riwayat mutasi buku besar per akun, saldo awal, baris transaksi jurnal debit/kredit, dan saldo akhir berjalan.',
+                                params: [
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode (YYYY-MM-DD).' },
+                                    { name: 'account_id', type: 'integer', required: false, desc: 'Filter akun spesifik (opsional).' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    data: {
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        accounts: [
+                                            {
+                                                account: { id: 1, code: "1111", name: "Kas Utama", type: "Debit" },
+                                                initial_balance: 10000000,
+                                                total_debit: 25000000,
+                                                total_credit: 12000000,
+                                                ending_balance: 23000000,
+                                                entries: [
+                                                    { id: 10, date: "2026-09-24 14:00:00", entry_number: "JRN/01", debit: 2500000, credit: 0, saldo: 12500000 }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
+                                id: 'reports-cash-flow',
+                                category: 'Reports',
+                                method: 'GET',
+                                name: 'Arus Kas (Cash Flow)',
+                                path: '/reports/cash-flow',
+                                authRequired: true,
+                                description: 'Mengambil laporan arus kas metode langsung: penerimaan kas, pengeluaran kas operasional, saldo kas awal, dan saldo kas akhir.',
+                                params: [
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode (YYYY-MM-DD).' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    data: {
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        aktivitas_operasional: { penerimaan_pelanggan: 85000000, pembayaran_pemasok: 42000000, total: 43000000 },
+                                        kas_masuk: 85000000,
+                                        kas_keluar: 42000000,
+                                        perubahan_kas: 43000000,
+                                        posisi_kas_awal: 20000000,
+                                        posisi_kas_akhir: 63000000
+                                    }
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
+                                id: 'reports-operating-expenses',
+                                category: 'Reports',
+                                method: 'GET',
+                                name: 'Beban Operasional (Operating Expenses)',
+                                path: '/reports/operating-expenses',
+                                authRequired: true,
+                                description: 'Mengambil rincian pengeluaran operasional perusahaan per akun beban dan total beban operasional.',
+                                params: [
+                                    { name: 'start_date', type: 'date', required: false, desc: 'Tanggal awal periode (YYYY-MM-DD).' },
+                                    { name: 'end_date', type: 'date', required: false, desc: 'Tanggal akhir periode (YYYY-MM-DD).' },
+                                    { name: 'tag_id', type: 'integer', required: false, desc: 'Filter berdasarkan ID tag/label (opsional).' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    data: {
+                                        period: { start_date: "2026-01-01", end_date: "2026-12-31" },
+                                        beban_list: [
+                                            { id: 15, code: "6101", name: "Beban Gaji Karyawan", total: 18500000 },
+                                            { id: 16, code: "6102", name: "Beban Listrik, Air & Internet", total: 3200000 },
+                                            { id: 17, code: "6103", name: "Beban Sewa Gedung & Dapur", total: 5000000 }
+                                        ],
+                                        total_beban_operasional: 26700000
+                                    }
                                 },
                                 activeLang: 'cURL'
                             }

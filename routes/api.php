@@ -64,6 +64,7 @@ Route::prefix('v1')->group(function () {
     Route::match(['get', 'post'], '/reports/trial-balance', [ReportApiController::class, 'trialBalance']);
     Route::match(['get', 'post'], '/reports/general-ledger', [ReportApiController::class, 'generalLedger']);
     Route::match(['get', 'post'], '/reports/cash-flow', [ReportApiController::class, 'cashFlow']);
+    Route::match(['get', 'post'], '/reports/operating-expenses', [ReportApiController::class, 'operatingExpenses']);
 
     // 4. AI Journaling Helper
     Route::post('/ai/parse', [AiApiController::class, 'parseNaturalLanguage'])->middleware('subscription.writable');
