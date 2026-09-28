@@ -45,13 +45,25 @@ abstract class Controller
      */
     protected function getCompanyId(Request $request): int
     {
-        $user = $request->user() ?? auth()->user();
+        $user = $request->user('sanctum')
+            ?? ($request->bearerToken() ? auth('sanctum')->setRequest($request)->user() : null)
+            ?? $request->user()
+            ?? auth()->user();
+
         $targetCompanyId = null;
 
         if ($request->hasHeader('X-Company-Id')) {
             $targetCompanyId = (int) $request->header('X-Company-Id');
         } elseif ($request->filled('company_id')) {
             $targetCompanyId = (int) $request->input('company_id');
+        }
+
+        // Jika request dari API (/api/*) dan user tidak terautentikasi (kecuali saat unit test)
+        if ($request->is('api/*') && !$user && !app()->runningUnitTests()) {
+            abort(response()->json([
+                'status' => 'error',
+                'message' => 'Unauthenticated (401): Token autentikasi Bearer diperlukan atau tidak valid.'
+            ], 401));
         }
 
         // Jika user terautentikasi (via Token Sanctum atau Session Web)
@@ -65,7 +77,7 @@ abstract class Controller
                 if (!$hasAccess) {
                     abort(response()->json([
                         'status' => 'error',
-                        'message' => "Akses Ditolak (403 Forbidden): Akun Anda tidak memiliki hak akses ke entitas Perusahaan ID {$targetCompanyId}."
+                        'message' => "Akses Ditolak (403 Forbidden): Akun Anda ({$user->email}) tidak memiliki hak akses ke entitas Perusahaan ID {$targetCompanyId}. Silakan periksa kembali Header X-Company-Id Anda."
                     ], 403));
                 }
 

@@ -9,8 +9,10 @@ use App\Models\Department;
 use App\Models\Project;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Models\User;
 use Database\Seeders\AccountingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class ApiCompoundTransactionTest extends TestCase
@@ -290,5 +292,66 @@ class ApiCompoundTransactionTest extends TestCase
         $response = $this->postJson('/api/v1/transactions?company_id=' . $this->company->id, $payload);
         $response->assertStatus(422);
         $response->assertJsonFragment(['status' => 'error']);
+    }
+
+    public function test_user_cannot_access_unauthorized_company_data_via_api_and_receives_403(): void
+    {
+        // Buat user taji dan perusahaan kedua
+        $otherCompany = Company::create([
+            'name' => 'Toko Sembako Taji',
+            'city' => 'Bekasi',
+            'plan_type' => 'premium',
+            'is_initial_balance_locked' => false,
+        ]);
+
+        $taji = User::factory()->create([
+            'name' => 'TAJI',
+            'email' => 'taji@gmail.com',
+            'default_company_id' => $otherCompany->id,
+            'is_superadmin' => false,
+        ]);
+        $otherCompany->update(['owner_id' => $taji->id]);
+
+        Sanctum::actingAs($taji);
+
+        // Taji mencoba mengakses perusahaan pertama (ID 1 / $this->company->id)
+        $response = $this->withHeader('X-Company-Id', (string) $this->company->id)
+            ->getJson('/api/v1/dashboard/summary');
+
+        $response->assertStatus(403);
+        $response->assertJsonFragment([
+            'status' => 'error',
+        ]);
+        $this->assertStringContainsString('403 Forbidden', $response->json('message'));
+        $this->assertStringContainsString('taji@gmail.com', $response->json('message'));
+    }
+
+    public function test_user_can_access_own_company_data_via_api(): void
+    {
+        $myCompany = Company::create([
+            'name' => 'Toko Sembako Taji',
+            'city' => 'Bekasi',
+            'plan_type' => 'premium',
+            'is_initial_balance_locked' => false,
+        ]);
+
+        $taji = User::factory()->create([
+            'name' => 'TAJI',
+            'email' => 'taji@gmail.com',
+            'default_company_id' => $myCompany->id,
+            'is_superadmin' => false,
+        ]);
+        $myCompany->update(['owner_id' => $taji->id]);
+
+        Sanctum::actingAs($taji);
+
+        // Akses company miliknya sendiri
+        $response = $this->withHeader('X-Company-Id', (string) $myCompany->id)
+            ->getJson('/api/v1/dashboard/summary');
+
+        $response->assertStatus(200);
+        $response->assertJsonFragment([
+            'status' => 'success',
+        ]);
     }
 }

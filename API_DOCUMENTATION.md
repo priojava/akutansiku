@@ -23,8 +23,8 @@ curl -X POST "http://127.0.0.1:8000/api/v1/auth/login" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "email": "admin@dapurgemoy.com",
-    "password": "password123"
+    "email": "user@example.com",
+    "password": "your_password"
   }'
 ```
 
@@ -36,16 +36,16 @@ curl -X POST "http://127.0.0.1:8000/api/v1/auth/login" \
   "token_type": "Bearer",
   "user": {
     "id": 1,
-    "name": "Admin Utama",
-    "email": "admin@dapurgemoy.com"
+    "name": "Nama Pengguna",
+    "email": "user@example.com"
   },
   "active_company": {
     "id": 1,
-    "name": "Dapur Gemoy",
-    "city": "Bekasi Kota"
+    "name": "PT Contoh Sukses",
+    "city": "Jakarta"
   },
   "accessible_companies": [
-    { "id": 1, "name": "Dapur Gemoy", "role": "admin" }
+    { "id": 1, "name": "PT Contoh Sukses", "role": "admin" }
   ]
 }
 ```
@@ -93,16 +93,17 @@ Accept: application/json
 | `POST` | `/transactions` | **Catat Transaksi Cepat (1:1) atau Majemuk Multi-Line** (Auto-Resolve Kontak & Dept). |
 | `GET` | `/transactions/{id}` | Detail Transaksi & Jurnal Akuntansi. |
 
-### 📊 Laporan Keuangan
+### 📊 Laporan Keuangan & Dashboard
 | Method | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
 | `GET/POST` | `/dashboard/summary` | Dashboard Executive Summary (Pendapatan, Beban, Laba Bersih, Kas). |
-| `GET/POST` | `/reports/profit-loss` | Laporan Laba Rugi (P&L). |
-| `GET/POST` | `/reports/balance-sheet` | Laporan Neraca Keuangan. |
-| `GET/POST` | `/reports/trial-balance` | Laporan Neraca Saldo. |
-| `GET/POST` | `/reports/general-ledger` | Laporan Buku Besar. |
-| `GET/POST` | `/reports/cash-flow` | Laporan Arus Kas. |
-| `GET/POST` | `/reports/journal` | Laporan Jurnal Umum (Audit Trail). |
+| `GET/POST` | `/reports/journal` | 1. Laporan Jurnal Umum (Audit Trail). |
+| `GET/POST` | `/reports/profit-loss` | 2. Laporan Laba Rugi (P&L). |
+| `GET/POST` | `/reports/balance-sheet` | 3. Laporan Neraca Keuangan (Balance Sheet - Skontro). |
+| `GET/POST` | `/reports/trial-balance` | 4. Laporan Neraca Saldo (Trial Balance). |
+| `GET/POST` | `/reports/general-ledger` | 5. Laporan Buku Besar (General Ledger). |
+| `GET/POST` | `/reports/cash-flow` | 6. Laporan Arus Kas (Cash Flow). |
+| `GET/POST` | `/reports/operating-expenses` | 7. Laporan Beban Operasional (Operating Expenses). |
 
 ### 🤖 AI Journaling
 | Method | Endpoint | Deskripsi |
