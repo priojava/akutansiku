@@ -200,7 +200,7 @@ class AuthController extends Controller
                 ->first();
 
             if ($existingUser) {
-                return redirect()->route('profile')->with('error', "Akun Google ({$googleUser->getEmail()}) sudah terhubung ke akun lain ({$existingUser->email}).");
+                return redirect()->route('settings.profile')->with('error', "Akun Google ({$googleUser->getEmail()}) sudah terhubung ke akun lain ({$existingUser->email}).");
             }
 
             $updateData = ['google_id' => $googleUser->getId()];
@@ -210,7 +210,7 @@ class AuthController extends Controller
 
             $currentUser->update($updateData);
 
-            return redirect()->route('profile')->with('success', "Akun Google ({$googleUser->getEmail()}) berhasil ditautkan ke profil Anda.");
+            return redirect()->route('settings.profile')->with('success', "Akun Google ({$googleUser->getEmail()}) berhasil ditautkan ke profil Anda.");
         }
 
         // KASUS 2: Pengguna login/daftar dari halaman depan (Login SSO)

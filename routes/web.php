@@ -160,6 +160,9 @@ Route::prefix('reports')->name('reports.')->middleware('role:admin,accountant,au
     Route::get('/operating-expenses', [ReportController::class, 'operatingExpenses'])->name('operating_expenses');
 });
 
+// Alias profil
+Route::get('/profile', fn() => redirect()->route('settings.profile'))->name('profile');
+
 // 5. Pengaturan
 Route::prefix('settings')->name('settings.')->group(function () {
     Route::get('/profile', [SettingController::class, 'profile'])->name('profile');
