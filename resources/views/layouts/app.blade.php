@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Sistem Akuntansi Enterprise') &mdash; {{ $company->name ?? 'Dapur Gemoy' }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -298,8 +299,8 @@
             <a href="{{ route('company.switch') }}" class="flex items-center space-x-3 group open-in-tab"
                 data-tab-title="Kelola Usaha" data-tab-icon="fa-solid fa-shapes">
                 <div
-                    class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-blue-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-blue-500/20 ring-2 ring-blue-100 group-hover:scale-105 transition-transform duration-200">
-                    <i class="fa-solid fa-shapes text-white text-base"></i>
+                    class="w-10 h-10 rounded-xl bg-white p-1 border border-slate-200 shadow-xs ring-2 ring-blue-50 flex items-center justify-center group-hover:scale-105 group-hover:border-blue-300 transition-all duration-200">
+                    <x-app-logo class="w-8 h-8" />
                 </div>
                 <div>
                     <div class="flex items-center space-x-1.5">
@@ -1251,6 +1252,14 @@
                     const isExplicitTab = link.classList.contains('open-in-tab') || link.getAttribute('data-open-tab') === 'true';
 
                     if (!href || href.startsWith('#') || href.startsWith('javascript:') || (!isExplicitTab && link.target === '_blank') || link.hasAttribute('download')) {
+                        return;
+                    }
+
+                    // Link otentikasi eksternal (Google OAuth) atau target=_top WAJIB membuka window utama (bukan di dalam iframe)
+                    if (href.includes('/auth/google') || href.includes('/auth/') || link.target === '_top') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        window.top.location.href = link.href || href;
                         return;
                     }
 

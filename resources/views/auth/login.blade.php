@@ -26,8 +26,8 @@
         
         <!-- Header Brand -->
         <div class="text-center space-y-2">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-blue-500 text-white shadow-xl shadow-blue-500/25 mb-2">
-                <i class="fa-solid fa-shapes text-2xl text-white"></i>
+            <div class="inline-flex items-center justify-center mb-1">
+                <x-app-logo class="w-16 h-16 hover:scale-105 transition-transform duration-200" />
             </div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Akuntansiku</h1>
             <p class="text-xs text-slate-500 font-medium">Sistem Pembukuan & Akuntansi Multi-User (RBAC)</p>
