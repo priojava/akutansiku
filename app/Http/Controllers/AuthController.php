@@ -194,13 +194,13 @@ class AuthController extends Controller
         if (Auth::check()) {
             $currentUser = Auth::user();
 
-            // Cek apakah Google ID ini sudah dipakai oleh akun user lain
+            // Jika Google ID ini sebelumnya pernah nempel di akun user lama/dummy lain, lepaskan dulu
             $existingUser = User::where('google_id', $googleUser->getId())
                 ->where('id', '!=', $currentUser->id)
                 ->first();
 
             if ($existingUser) {
-                return redirect()->route('settings.profile')->with('error', "Akun Google ({$googleUser->getEmail()}) sudah terhubung ke akun lain ({$existingUser->email}).");
+                $existingUser->update(['google_id' => null]);
             }
 
             $updateData = ['google_id' => $googleUser->getId()];
