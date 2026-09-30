@@ -22,6 +22,15 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('a
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 
+// Halaman Legal & Kepatuhan Google OAuth
+Route::get('/privacy-policy', function () {
+    return view('legal.privacy');
+})->name('legal.privacy');
+
+Route::get('/terms', function () {
+    return view('legal.terms');
+})->name('legal.terms');
+
 // Redirect home: Jika sudah login ke dashboard, jika belum ke login
 Route::get('/', function () {
     if (auth()->check()) {

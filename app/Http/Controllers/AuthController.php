@@ -170,7 +170,9 @@ class AuthController extends Controller
             return redirect()->route('login')->with('error', 'Integrasi Google OAuth belum dikonfigurasi. Silakan isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di file .env terlebih dahulu.');
         }
 
-        return \Laravel\Socialite\Facades\Socialite::driver('google')->redirect();
+        return \Laravel\Socialite\Facades\Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
     }
 
     /**
@@ -188,6 +190,30 @@ class AuthController extends Controller
             return redirect()->route('login')->with('error', 'Tidak dapat mengambil data akun Google Anda.');
         }
 
+        // KASUS 1: Pengguna sedang login (klik "Tautkan Sekarang" dari halaman Profil)
+        if (Auth::check()) {
+            $currentUser = Auth::user();
+
+            // Cek apakah Google ID ini sudah dipakai oleh akun user lain
+            $existingUser = User::where('google_id', $googleUser->getId())
+                ->where('id', '!=', $currentUser->id)
+                ->first();
+
+            if ($existingUser) {
+                return redirect()->route('profile')->with('error', "Akun Google ({$googleUser->getEmail()}) sudah terhubung ke akun lain ({$existingUser->email}).");
+            }
+
+            $updateData = ['google_id' => $googleUser->getId()];
+            if (!$currentUser->avatar && !empty($googleUser->getAvatar())) {
+                $updateData['avatar'] = $googleUser->getAvatar();
+            }
+
+            $currentUser->update($updateData);
+
+            return redirect()->route('profile')->with('success', "Akun Google ({$googleUser->getEmail()}) berhasil ditautkan ke profil Anda.");
+        }
+
+        // KASUS 2: Pengguna login/daftar dari halaman depan (Login SSO)
         // Cari user yang sudah terdaftar berdasarkan google_id atau email
         $user = User::where('google_id', $googleUser->getId())
             ->orWhere('email', $googleUser->getEmail())

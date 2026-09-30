@@ -176,7 +176,7 @@
                     <i class="fa-solid fa-check mr-1"></i> Aktif
                 </span>
             @else
-                <a href="{{ route('auth.google') }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition">
+                <a href="{{ route('auth.google') }}" target="_top" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition">
                     Tautkan Sekarang
                 </a>
             @endif

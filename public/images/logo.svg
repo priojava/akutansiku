@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+    <defs>
+        <!-- Hexagon Border Gradient -->
+        <linearGradient id="ak-hex-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1D4ED8" />
+            <stop offset="50%" stop-color="#4F46E5" />
+            <stop offset="100%" stop-color="#7C3AED" />
+        </linearGradient>
+
+        <!-- Inner Bar & Letter Gradient -->
+        <linearGradient id="ak-bar-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#1E40AF" />
+            <stop offset="100%" stop-color="#3B82F6" />
+        </linearGradient>
+
+        <!-- Growth Arrow Gradient -->
+        <linearGradient id="ak-arrow-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#059669" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+
+        <!-- Subtle Glow Filter -->
+        <filter id="ak-glow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#4F46E5" flood-opacity="0.25" />
+        </filter>
+    </defs>
+
+    <!-- Outer Hexagon Base -->
+    <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" 
+             stroke="url(#ak-hex-grad)" 
+             stroke-width="7" 
+             stroke-linejoin="round"
+             stroke-linecap="round"
+             fill="none" 
+             filter="url(#ak-glow)" />
+
+    <!-- Letter 'A' Left Leg -->
+    <path d="M 28 69 L 46 29 C 48 24.5, 52 24.5, 54 29 L 59 40" 
+          stroke="url(#ak-hex-grad)" 
+          stroke-width="6.5" 
+          stroke-linecap="round" 
+          stroke-linejoin="round" 
+          fill="none" />
+
+    <!-- Letter 'A' Right Leg -->
+    <path d="M 64 51 L 72 69" 
+          stroke="url(#ak-hex-grad)" 
+          stroke-width="6.5" 
+          stroke-linecap="round" 
+          fill="none" />
+
+    <!-- Rising Bar Charts (Ledger Columns) -->
+    <!-- Bar 1 (Short) -->
+    <rect x="40" y="55" width="4.5" height="15" rx="2.2" fill="url(#ak-bar-grad)" />
+    <!-- Bar 2 (Medium) -->
+    <rect x="47.5" y="46" width="4.5" height="24" rx="2.2" fill="url(#ak-bar-grad)" />
+    <!-- Bar 3 (Tall) -->
+    <rect x="55" y="37" width="4.5" height="33" rx="2.2" fill="url(#ak-bar-grad)" />
+
+    <!-- Growth Swoop & Arrow (Akuntansi Menanjak) -->
+    <path d="M 29 55 Q 48 53 64 36" 
+          stroke="url(#ak-arrow-grad)" 
+          stroke-width="5.5" 
+          stroke-linecap="round" 
+          fill="none" />
+    <!-- Arrow Head -->
+    <polygon points="62,31 71,32 67,41" fill="url(#ak-arrow-grad)" />
+</svg>

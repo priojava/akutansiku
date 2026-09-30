@@ -28,11 +28,9 @@
         <div class="lg:col-span-5 space-y-6 text-slate-800">
             <!-- Brand Logo -->
             <div class="flex items-center space-x-3">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-500/25">
-                    <i class="fa-solid fa-shapes text-xl"></i>
-                </div>
+                <x-app-logo class="w-12 h-12" />
                 <div>
-                    <span class="font-extrabold text-slate-900 text-lg tracking-tight block">Akuntansi Cloud SaaS</span>
+                    <span class="font-extrabold text-slate-900 text-lg tracking-tight block">Akuntansiku Cloud</span>
                     <span class="text-[11px] text-blue-600 font-semibold uppercase tracking-wider">Enterprise Multi-Tenant</span>
                 </div>
             </div>
