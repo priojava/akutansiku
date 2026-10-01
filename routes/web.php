@@ -126,6 +126,99 @@ Route::prefix('master')->name('master.')->middleware('role:admin,accountant,audi
 // Alias for taxes.index
 Route::get('/master-taxes-alias', [MasterDataController::class, 'taxes'])->name('taxes.index')->middleware('role:admin,accountant,auditor');
 
+// 3.4. Persediaan & Pergudangan (Inventory Accurate V2)
+Route::prefix('inventory')->name('inventory.')->group(function () {
+    Route::get('/items', [\App\Http\Controllers\InventoryController::class, 'items'])->name('items');
+    Route::post('/items', [\App\Http\Controllers\InventoryController::class, 'storeItem'])->name('items.store');
+    Route::put('/items/{id}', [\App\Http\Controllers\InventoryController::class, 'updateItem'])->name('items.update');
+    Route::delete('/items/{id}', [\App\Http\Controllers\InventoryController::class, 'destroyItem'])->name('items.destroy');
+    Route::post('/items/{id}/toggle-active', [\App\Http\Controllers\InventoryController::class, 'toggleActiveItem'])->name('items.toggle_active');
+
+    Route::get('/categories', [\App\Http\Controllers\InventoryController::class, 'categories'])->name('categories');
+    Route::post('/categories', [\App\Http\Controllers\InventoryController::class, 'storeCategory'])->name('categories.store');
+    Route::put('/categories/{id}', [\App\Http\Controllers\InventoryController::class, 'updateCategory'])->name('categories.update');
+    Route::delete('/categories/{id}', [\App\Http\Controllers\InventoryController::class, 'destroyCategory'])->name('categories.destroy');
+
+    Route::get('/units', [\App\Http\Controllers\InventoryController::class, 'units'])->name('units');
+    Route::post('/units', [\App\Http\Controllers\InventoryController::class, 'storeUnit'])->name('units.store');
+    Route::put('/units/{id}', [\App\Http\Controllers\InventoryController::class, 'updateUnit'])->name('units.update');
+    Route::delete('/units/{id}', [\App\Http\Controllers\InventoryController::class, 'destroyUnit'])->name('units.destroy');
+
+    Route::get('/warehouses', [\App\Http\Controllers\InventoryController::class, 'warehouses'])->name('warehouses');
+    Route::post('/warehouses', [\App\Http\Controllers\InventoryController::class, 'storeWarehouse'])->name('warehouses.store');
+    Route::put('/warehouses/{id}', [\App\Http\Controllers\InventoryController::class, 'updateWarehouse'])->name('warehouses.update');
+    Route::delete('/warehouses/{id}', [\App\Http\Controllers\InventoryController::class, 'destroyWarehouse'])->name('warehouses.destroy');
+
+    Route::get('/stock-card', [\App\Http\Controllers\InventoryController::class, 'stockCard'])->name('stock_card');
+
+    Route::get('/adjustments', [\App\Http\Controllers\InventoryController::class, 'adjustments'])->name('adjustments');
+    Route::get('/adjustments/create', [\App\Http\Controllers\InventoryController::class, 'createAdjustment'])->name('adjustments.create');
+    Route::post('/adjustments', [\App\Http\Controllers\InventoryController::class, 'storeAdjustment'])->name('adjustments.store');
+});
+
+// 3.5. Pembelian & Hutang Dagang (Purchase Accurate V2)
+Route::prefix('purchase')->name('purchase.')->group(function () {
+    // Pesanan Pembelian (PO)
+    Route::get('/orders', [\App\Http\Controllers\PurchaseController::class, 'orders'])->name('orders');
+    Route::get('/orders/create', [\App\Http\Controllers\PurchaseController::class, 'createOrder'])->name('orders.create');
+    Route::post('/orders', [\App\Http\Controllers\PurchaseController::class, 'storeOrder'])->name('orders.store');
+    Route::get('/orders/{id}', [\App\Http\Controllers\PurchaseController::class, 'showOrder'])->name('orders.show');
+    Route::delete('/orders/{id}', [\App\Http\Controllers\PurchaseController::class, 'destroyOrder'])->name('orders.destroy');
+
+    // Penerimaan Barang (RI)
+    Route::get('/receive-items', [\App\Http\Controllers\PurchaseController::class, 'receiveItems'])->name('receive_items');
+    Route::get('/receive-items/create', [\App\Http\Controllers\PurchaseController::class, 'createReceiveItem'])->name('receive_items.create');
+    Route::post('/receive-items', [\App\Http\Controllers\PurchaseController::class, 'storeReceiveItem'])->name('receive_items.store');
+    Route::get('/receive-items/{id}', [\App\Http\Controllers\PurchaseController::class, 'showReceiveItem'])->name('receive_items.show');
+
+    // Faktur Pembelian (Bills / PI)
+    Route::get('/invoices', [\App\Http\Controllers\PurchaseController::class, 'invoices'])->name('invoices');
+    Route::get('/invoices/create', [\App\Http\Controllers\PurchaseController::class, 'createInvoice'])->name('invoices.create');
+    Route::post('/invoices', [\App\Http\Controllers\PurchaseController::class, 'storeInvoice'])->name('invoices.store');
+    Route::get('/invoices/{id}', [\App\Http\Controllers\PurchaseController::class, 'showInvoice'])->name('invoices.show');
+
+    // Pelunasan Pembayaran (Payments)
+    Route::get('/payments', [\App\Http\Controllers\PurchaseController::class, 'payments'])->name('payments');
+    Route::post('/payments', [\App\Http\Controllers\PurchaseController::class, 'storePayment'])->name('payments.store');
+});
+
+// 3.6. Penjualan & Piutang Dagang (Sales Accurate V2)
+Route::prefix('sales')->name('sales.')->group(function () {
+    // Pesanan Penjualan (SO)
+    Route::get('/orders', [\App\Http\Controllers\SalesController::class, 'orders'])->name('orders');
+    Route::get('/orders/create', [\App\Http\Controllers\SalesController::class, 'createOrder'])->name('orders.create');
+    Route::post('/orders', [\App\Http\Controllers\SalesController::class, 'storeOrder'])->name('orders.store');
+    Route::get('/orders/{id}', [\App\Http\Controllers\SalesController::class, 'showOrder'])->name('orders.show');
+    Route::delete('/orders/{id}', [\App\Http\Controllers\SalesController::class, 'destroyOrder'])->name('orders.destroy');
+
+    // Pengiriman Barang / Surat Jalan (DO)
+    Route::get('/delivery-orders', [\App\Http\Controllers\SalesController::class, 'deliveryOrders'])->name('delivery_orders');
+    Route::get('/delivery-orders/create', [\App\Http\Controllers\SalesController::class, 'createDeliveryOrder'])->name('delivery_orders.create');
+    Route::post('/delivery-orders', [\App\Http\Controllers\SalesController::class, 'storeDeliveryOrder'])->name('delivery_orders.store');
+    Route::get('/delivery-orders/{id}', [\App\Http\Controllers\SalesController::class, 'showDeliveryOrder'])->name('delivery_orders.show');
+
+    // Faktur Penjualan (SI / AR)
+    Route::get('/invoices', [\App\Http\Controllers\SalesController::class, 'invoices'])->name('invoices');
+    Route::get('/invoices/create', [\App\Http\Controllers\SalesController::class, 'createInvoice'])->name('invoices.create');
+    Route::post('/invoices', [\App\Http\Controllers\SalesController::class, 'storeInvoice'])->name('invoices.store');
+    Route::get('/invoices/{id}', [\App\Http\Controllers\SalesController::class, 'showInvoice'])->name('invoices.show');
+
+    // Penerimaan Pembayaran (Receipts)
+    Route::get('/receipts', [\App\Http\Controllers\SalesController::class, 'receipts'])->name('receipts');
+    Route::post('/receipts', [\App\Http\Controllers\SalesController::class, 'storeReceipt'])->name('receipts.store');
+});
+
+// 3.7. Point of Sale (POS Kasir Ritel V2)
+Route::prefix('pos')->name('pos.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\PosController::class, 'index'])->name('index');
+    Route::post('/open-shift', [\App\Http\Controllers\PosController::class, 'openShift'])->name('open_shift');
+    Route::post('/close-shift', [\App\Http\Controllers\PosController::class, 'closeShift'])->name('close_shift');
+    Route::post('/checkout', [\App\Http\Controllers\PosController::class, 'checkout'])->name('checkout');
+    Route::get('/receipt/{id}', [\App\Http\Controllers\PosController::class, 'receipt'])->name('receipt');
+    Route::get('/history', [\App\Http\Controllers\PosController::class, 'history'])->name('history');
+    Route::get('/shifts', [\App\Http\Controllers\PosController::class, 'shifts'])->name('shifts');
+});
+
 // 3.5. Aset (Aktiva Tetap)
 Route::prefix('assets')->name('assets.')->middleware('role:admin,accountant,auditor')->group(function () {
     Route::get('/', [\App\Http\Controllers\AssetController::class, 'index'])->name('index');

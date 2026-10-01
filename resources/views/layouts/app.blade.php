@@ -643,8 +643,174 @@
                                         class="nav-sub-link {{ request()->routeIs('master.asset_types') ? 'nav-sub-link-active' : '' }}"
                                         data-tab-title="Master Tipe Aset" data-tab-icon="fa-solid fa-tags">
                                         <span>Tipe Aset Tetap</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Aktiva</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Aktiva</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 2.3. Persediaan & Gudang (Inventory V2) -->
+                            <div x-data="{ open: {{ request()->is('inventory*') ? 'true' : 'false' }} }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('inventory*') ? 'nav-item-parent-active text-amber-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('inventory*') ? 'bg-gradient-to-tr from-amber-500 to-orange-600 text-white shadow-amber-500/20' : 'bg-amber-50 text-amber-600 border border-amber-100/60' }}">
+                                            <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                                        </div>
+                                        <span>Persediaan (Stok)</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                        :class="open ? 'rotate-180 text-amber-600' : 'text-slate-400'"></i>
+                                </button>
+                                <div x-show="open" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('inventory.items') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.items') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Master Barang" data-tab-icon="fa-solid fa-box-archive">
+                                        <span>Barang & Jasa</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">Katalog</span>
+                                    </a>
+                                    <a href="{{ route('inventory.stock_card') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.stock_card') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Kartu Stok" data-tab-icon="fa-solid fa-clipboard-list">
+                                        <span>Kartu Stok</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">Audit</span>
+                                    </a>
+                                    <a href="{{ route('inventory.adjustments') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.adjustments*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Stock Opname" data-tab-icon="fa-solid fa-sliders">
+                                        <span>Stock Opname</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Fisik</span>
+                                    </a>
+                                    <a href="{{ route('inventory.warehouses') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.warehouses') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Multi-Gudang" data-tab-icon="fa-solid fa-warehouse">
+                                        <span>Multi-Gudang</span>
+                                    </a>
+                                    <a href="{{ route('inventory.categories') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.categories') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Kategori Barang" data-tab-icon="fa-solid fa-folder-tree">
+                                        <span>Kategori Barang</span>
+                                    </a>
+                                    <a href="{{ route('inventory.units') }}"
+                                        class="nav-sub-link {{ request()->routeIs('inventory.units') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Satuan Barang" data-tab-icon="fa-solid fa-scale-balanced">
+                                        <span>Satuan (UOM)</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 2.4. Pembelian & Hutang Dagang (Purchase V2) -->
+                            <div x-data="{ open: {{ request()->is('purchase*') ? 'true' : 'false' }} }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('purchase*') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('purchase*') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
+                                            <i class="fa-solid fa-cart-shopping text-xs"></i>
+                                        </div>
+                                        <span>Pembelian (AP)</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                        :class="open ? 'rotate-180 text-blue-600' : 'text-slate-400'"></i>
+                                </button>
+                                <div x-show="open" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('purchase.orders') }}"
+                                        class="nav-sub-link {{ request()->routeIs('purchase.orders*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Pesanan PO" data-tab-icon="fa-solid fa-file-contract">
+                                        <span>Pesanan (PO)</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">Order</span>
+                                    </a>
+                                    <a href="{{ route('purchase.receive_items') }}"
+                                        class="nav-sub-link {{ request()->routeIs('purchase.receive_items*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Penerimaan Barang" data-tab-icon="fa-solid fa-dolly">
+                                        <span>Penerimaan (RI)</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Gudang</span>
+                                    </a>
+                                    <a href="{{ route('purchase.invoices') }}"
+                                        class="nav-sub-link {{ request()->routeIs('purchase.invoices*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Faktur Pembelian" data-tab-icon="fa-solid fa-file-invoice">
+                                        <span>Faktur Tagihan</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200">Hutang</span>
+                                    </a>
+                                    <a href="{{ route('purchase.payments') }}"
+                                        class="nav-sub-link {{ request()->routeIs('purchase.payments*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Pelunasan Hutang" data-tab-icon="fa-solid fa-money-bill-transfer">
+                                        <span>Pelunasan Hutang</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 2.5. Penjualan & Piutang Dagang (Sales V2) -->
+                            <div x-data="{ open: {{ request()->is('sales*') ? 'true' : 'false' }} }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('sales*') ? 'nav-item-parent-active text-indigo-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('sales*') ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/60' }}">
+                                            <i class="fa-solid fa-file-invoice-dollar text-xs"></i>
+                                        </div>
+                                        <span>Penjualan (AR)</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                        :class="open ? 'rotate-180 text-indigo-600' : 'text-slate-400'"></i>
+                                </button>
+                                <div x-show="open" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('sales.orders') }}"
+                                        class="nav-sub-link {{ request()->routeIs('sales.orders*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Pesanan SO" data-tab-icon="fa-solid fa-file-contract">
+                                        <span>Pesanan (SO)</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Order</span>
+                                    </a>
+                                    <a href="{{ route('sales.delivery_orders') }}"
+                                        class="nav-sub-link {{ request()->routeIs('sales.delivery_orders*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Surat Jalan" data-tab-icon="fa-solid fa-truck-fast">
+                                        <span>Pengiriman (DO)</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">Kirim</span>
+                                    </a>
+                                    <a href="{{ route('sales.invoices') }}"
+                                        class="nav-sub-link {{ request()->routeIs('sales.invoices*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Faktur Penjualan" data-tab-icon="fa-solid fa-file-invoice">
+                                        <span>Faktur Tagihan</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200">Piutang</span>
+                                    </a>
+                                    <a href="{{ route('sales.receipts') }}"
+                                        class="nav-sub-link {{ request()->routeIs('sales.receipts*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Penerimaan Kas" data-tab-icon="fa-solid fa-coins">
+                                        <span>Penerimaan Kas</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 2.6. Point of Sale (POS Kasir V2) -->
+                            <div x-data="{ open: {{ request()->is('pos*') ? 'true' : 'false' }} }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('pos*') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('pos*') ? 'bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                            <i class="fa-solid fa-cash-register text-xs"></i>
+                                        </div>
+                                        <span>Kasir POS (Ritel)</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                        :class="open ? 'rotate-180 text-emerald-600' : 'text-slate-400'"></i>
+                                </button>
+                                <div x-show="open" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('pos.index') }}"
+                                        class="nav-sub-link {{ request()->routeIs('pos.index*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Kasir POS" data-tab-icon="fa-solid fa-cash-register">
+                                        <span>Layar Kasir</span>
+                                        <span class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Kasir</span>
+                                    </a>
+                                    <a href="{{ route('pos.history') }}"
+                                        class="nav-sub-link {{ request()->routeIs('pos.history*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Riwayat Transaksi POS" data-tab-icon="fa-solid fa-clock-rotate-left">
+                                        <span>Riwayat Struk</span>
+                                    </a>
+                                    <a href="{{ route('pos.shifts') }}"
+                                        class="nav-sub-link {{ request()->routeIs('pos.shifts*') ? 'nav-sub-link-active' : '' }}"
+                                        data-tab-title="Audit Shift" data-tab-icon="fa-solid fa-clipboard-list">
+                                        <span>Audit Shift</span>
                                     </a>
                                 </div>
                             </div>
@@ -1268,7 +1434,7 @@
                         return;
                     }
 
-                    const isNavigational = href.includes('/transactions') || href.includes('/reports') || href.includes('/master') || href.includes('/assets') || href.includes('/closing') || href.includes('/company') || href.includes('/settings') || href.includes('/subscription') || href.includes('/panduan');
+                    const isNavigational = href.includes('/transactions') || href.includes('/inventory') || href.includes('/purchase') || href.includes('/sales') || href.includes('/pos') || href.includes('/reports') || href.includes('/master') || href.includes('/assets') || href.includes('/closing') || href.includes('/company') || href.includes('/settings') || href.includes('/subscription') || href.includes('/panduan');
 
                     // Jika link memiliki open-in-tab, atau link utama navigasi
                     const resolvedTarget = resolveAppUrl(href);
