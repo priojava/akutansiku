@@ -89,6 +89,7 @@
         /* Accurate MDI Multi-Tab Display Management */
         html.in-tab-mode #top-app-header,
         html.in-tab-mode #app-sidebar,
+        html.in-tab-mode #accurate-dock-container,
         html.in-tab-mode #master-tab-workspace {
             display: none !important;
         }
@@ -122,11 +123,11 @@
 
         .accurate-tab-item.active {
             background-color: #ffffff !important;
-            color: #1e40af !important;
-            border-top: 3px solid #2563eb !important;
+            color: #0f172a !important;
+            border-top: 3px solid #e11d48 !important;
             border-bottom: 1px solid #ffffff !important;
-            box-shadow: 0 -2px 6px -1px rgba(0, 0, 0, 0.04) !important;
-            font-weight: 700 !important;
+            box-shadow: 0 -2px 8px -1px rgba(0, 0, 0, 0.06) !important;
+            font-weight: 800 !important;
         }
 
         .accurate-tab-item:not(.active) {
@@ -261,7 +262,15 @@
 </head>
 
 <body class="h-screen overflow-hidden flex flex-col antialiased bg-slate-50 text-slate-800"
-    x-data="{ sidebarOpen: true, mobileMenuOpen: false }">
+    x-data="{ 
+        sidebarOpen: true, 
+        mobileMenuOpen: false,
+        navMode: localStorage.getItem('akutansi_nav_mode') || 'dock',
+        setNavMode(mode) {
+            this.navMode = mode;
+            localStorage.setItem('akutansi_nav_mode', mode);
+        }
+    }">
 
     @php
         $currentUser = auth()->user() ?? \App\Models\User::first();
@@ -330,10 +339,28 @@
             </a>
 
             <!-- MDI Multi-Tab Indicator Badge -->
-            <div
+            <!-- <div
                 class="hidden xl:flex items-center space-x-1.5 px-2.5 py-1 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-xl text-blue-800 text-[11px] font-bold shadow-2xs">
                 <i class="fa-solid fa-table-columns text-blue-600 text-xs"></i>
                 <span>Multi-Tab Active</span>
+            </div> -->
+
+            <!-- Mode Switcher Pill: Accurate Dock vs Klasik -->
+            <div class="hidden lg:flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs">
+                <button type="button" @click="setNavMode('dock')"
+                    :class="navMode === 'dock' ? 'bg-white text-rose-600 shadow-2xs font-extrabold border border-rose-200/60' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                    class="px-2.5 py-1 rounded-lg transition flex items-center space-x-1.5 cursor-pointer"
+                    title="Tampilan Accurate Online (Dock Ramping + Popup Launcher)">
+                    <i class="fa-solid fa-shapes text-[11px] text-rose-500"></i>
+                    <span>Sidebar New</span>
+                </button>
+                <button type="button" @click="setNavMode('classic')"
+                    :class="navMode === 'classic' ? 'bg-white text-blue-700 shadow-2xs font-extrabold border border-blue-200/60' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                    class="px-2.5 py-1 rounded-lg transition flex items-center space-x-1.5 cursor-pointer"
+                    title="Tampilan Sidebar Klasik (Daftar Menu Tree Lengkap)">
+                    <i class="fa-solid fa-bars-staggered text-[11px] text-blue-600"></i>
+                    <span>Sidebar Klasik</span>
+                </button>
             </div>
         </div>
 
@@ -473,10 +500,30 @@
         <div x-show="mobileMenuOpen" @click="mobileMenuOpen = false" x-cloak
             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-10 lg:hidden transition-opacity"></div>
 
-        <!-- LEFT SIDEBAR (Fixed / Sticky on Left) -->
+        <!-- ACCURATE ONLINE SLIM DOCK & FLYOUT (Mode: Accurate Desktop) -->
+        <div id="accurate-dock-container" class="shrink-0 flex">
+            @include('layouts.accurate-navigation')
+        </div>
+
+        <!-- LEFT SIDEBAR (Fixed / Sticky on Left - Mode Klasik) -->
         <aside id="app-sidebar"
-            class="w-64 bg-white/95 backdrop-blur-md border-r border-slate-200/80 flex-shrink-0 flex flex-col fixed lg:static inset-y-0 left-0 top-16 z-20 transition-transform duration-200 ease-in-out lg:translate-x-0 h-[calc(100vh-4rem)]"
-            :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+            x-show="navMode === 'classic' || mobileMenuOpen"
+            x-cloak
+            class="w-64 bg-white/95 backdrop-blur-md border-r border-slate-200/80 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 top-16 z-20 transition-transform duration-200 ease-in-out h-[calc(100vh-4rem)]"
+            :class="{
+                'translate-x-0 lg:static': navMode === 'classic',
+                'translate-x-0': mobileMenuOpen,
+                '-translate-x-full lg:hidden': navMode !== 'classic' && !mobileMenuOpen
+            }">
+
+            <!-- Switch to Accurate Dock Mode Banner inside Classic Sidebar -->
+            <div class="p-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs shrink-0">
+                <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider">Mode Klasik</span>
+                <button type="button" @click="setNavMode('dock')" 
+                        class="text-[10px] font-extrabold text-rose-600 hover:text-rose-700 bg-white px-2 py-0.5 rounded-md border border-rose-200 shadow-2xs transition cursor-pointer">
+                    <i class="fa-solid fa-shapes mr-1"></i> Accurate Dock
+                </button>
+            </div>
 
             <div class="flex-1 overflow-y-auto sidebar-scroll p-3 space-y-3">
 
@@ -1488,9 +1535,9 @@
                         this.openTab(resolvedInitial, initialTitle || 'Dashboard', initialIcon || 'fa-solid fa-chart-pie', true);
                     }
 
-                    // Intersepsi otomatis semua link di sidebar parent
+                    // Intersepsi otomatis semua link di sidebar parent & accurate dock
                     document.addEventListener('click', function (e) {
-                        const link = e.target.closest('#app-sidebar a, a.open-in-tab, a[data-open-tab="true"]');
+                        const link = e.target.closest('#app-sidebar a, #accurate-dock-container a, a.open-in-tab, a.accurate-grid-btn, a[data-open-tab="true"]');
                         if (!link) return;
 
                         const href = link.getAttribute('href');
@@ -1614,9 +1661,10 @@
                         <i class="fa-solid fa-xmark"></i>
                        </button>`;
 
+                    const iconColor = tab.isHome ? 'text-blue-600' : 'text-rose-600';
                     tabEl.innerHTML = `
-                    <i class="${tab.icon} text-xs shrink-0 text-blue-600"></i>
-                    <span class="truncate text-[11px] leading-tight font-medium">${tab.title}</span>
+                    <i class="${tab.icon} text-xs shrink-0 ${iconColor}"></i>
+                    <span class="truncate text-[11px] leading-tight font-bold tracking-tight">${tab.title}</span>
                     ${closeBtnHtml}
                 `;
 

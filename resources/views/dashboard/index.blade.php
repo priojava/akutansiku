@@ -78,6 +78,61 @@
         </div>
     </div>
 
+    <!-- ACCURATE-STYLE LEARNING & QUICK-START RESOURCE CARDS (Mirip Banner Accurate Online) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Banner 1: Panduan Belajar Akuntansi (campus.accurate style) -->
+        <div class="lg:col-span-2 relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-50 via-white to-pink-50 border border-rose-200/80 p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-5 group">
+            <div class="flex items-start sm:items-center space-x-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/25 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">Panduan Resmi</span>
+                        <span class="text-xs text-slate-400 font-medium">Buku Standar Akuntansi</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-800 mt-0.5">Pusat Pembelajaran & Buku Panduan Pengguna</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xl leading-relaxed">
+                        Pelajari alur penjurnalan double-entry, siklus pembelian (PO &rarr; RI &rarr; Bill), siklus penjualan (SO &rarr; DO &rarr; SI), hingga proses tutup buku akhir bulan dengan praktis.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('panduan') }}" 
+               class="shrink-0 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/25 hover:shadow-lg transition-all duration-150 flex items-center space-x-1.5 cursor-pointer open-in-tab"
+               data-tab-title="Buku Panduan" data-tab-icon="fa-solid fa-book-open">
+                <i class="fa-solid fa-book-open text-xs"></i>
+                <span>Buka Panduan</span>
+            </a>
+        </div>
+
+        <!-- Banner 2: Developer & REST API Cloud -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-blue-50 border border-indigo-200/80 p-5 shadow-xs flex flex-col justify-between group">
+            <div class="flex items-start justify-between">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                </div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">Developer</span>
+            </div>
+            <div class="mt-3">
+                <h4 class="text-sm font-extrabold text-slate-800">REST API & Integrasi Cloud</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Sinkronisasikan data kasir POS, e-commerce, atau webhook pihak ketiga secara aman.
+                </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-indigo-100/70 flex items-center justify-between">
+                <a href="{{ route('docs.api') }}" 
+                   class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1 open-in-tab"
+                   data-tab-title="Dokumentasi API" data-tab-icon="fa-solid fa-code">
+                    <span>Dokumentasi API</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
+                </a>
+                <span class="flex items-center text-[10px] font-semibold text-emerald-600">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-ping"></span> Live v1
+                </span>
+            </div>
+        </div>
+    </div>
+
     <!-- 2. 6 GLOWING KPI METRIC & ANALYTIC CARDS GRID -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
