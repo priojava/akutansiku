@@ -68,7 +68,7 @@ abstract class Controller
 
         // Jika user terautentikasi (via Token Sanctum atau Session Web)
         if ($user && !$user->isSuperAdmin()) {
-            if ($targetCompanyId) {
+            if ($targetCompanyId && Company::where('id', $targetCompanyId)->exists()) {
                 // Periksa apakah user memiliki hak akses ke company target
                 $hasAccess = $user->companies()->where('companies.id', $targetCompanyId)->exists()
                     || ((int) $user->default_company_id === $targetCompanyId)
@@ -84,26 +84,34 @@ abstract class Controller
                 return $targetCompanyId;
             }
 
-            // Jika klien tidak mengirimkan ID, otomatis gunakan default company user
-            if ($user->default_company_id) {
+            // Jika klien tidak mengirimkan ID, otomatis gunakan default company user JIKA ADA DI DB
+            if ($user->default_company_id && Company::where('id', $user->default_company_id)->exists()) {
                 return (int) $user->default_company_id;
             }
 
             $userFirstCompany = $user->companies()->first() ?? Company::where('owner_id', $user->id)->first();
             if ($userFirstCompany) {
+                if ($user->default_company_id !== $userFirstCompany->id) {
+                    $user->update(['default_company_id' => $userFirstCompany->id]);
+                }
                 return (int) $userFirstCompany->id;
+            }
+
+            $firstCompany = Company::first();
+            if ($firstCompany) {
+                return (int) $firstCompany->id;
             }
         }
 
         // Fallback untuk Session Web atau Pengujian
-        if ($targetCompanyId) {
+        if ($targetCompanyId && Company::where('id', $targetCompanyId)->exists()) {
             return $targetCompanyId;
         }
 
-        if (session()->has('active_company_id')) {
+        if (session()->has('active_company_id') && Company::where('id', session('active_company_id'))->exists()) {
             return (int) session('active_company_id');
         }
 
-        return (int) ($this->getActiveCompany()->id ?? 1);
+        return (int) ($this->getActiveCompany()->id ?? (Company::value('id') ?? 1));
     }
 }

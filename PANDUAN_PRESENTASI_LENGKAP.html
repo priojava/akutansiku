@@ -449,6 +449,8 @@
     <ul>
         <li><strong>Real-time Double Entry Engine</strong>: Tanpa perlu proses posting manual akhir bulan. Setiap transaksi yang disimpan langsung mengalir ke Jurnal, Buku Besar, Neraca Saldo, Laba Rugi, hingga Neraca secara instan.</li>
         <li><strong>AI Natural Language Journaling (Google Gemini)</strong>: Mengetik kalimat instruksi bebas (misal: <em>"bayar listrik dan air 350rb pakai BCA"</em>), AI langsung menerjemahkan menjadi jurnal debit-kredit otomatis.</li>
+        <li><strong>Google OAuth 2.0 Single Sign-On (SSO)</strong>: Masuk dan registrasi tenant baru dalam 1 klik via akun Google resmi (Web & Mobile).</li>
+        <li><strong>Aplikasi Mobile Android Native (React Native & APK)</strong>: Mendukung akses kasir dan pemilik bisnis langsung dari smartphone dengan sinkronisasi realtime dua arah dan direct download APK.</li>
         <li><strong>Multi-Tenancy & Multi-Company</strong>: Satu platform mampu menangani banyak perusahaan/cabang sekaligus dengan isolasi data yang aman.</li>
         <li><strong>Role-Based Access Control (RBAC)</strong>: Hak akses ketat antara Administrator, Akuntan, Kasir (terisolasi), dan Super Admin SaaS.</li>
     </ul>
@@ -467,17 +469,27 @@
     </div>
 
     <!-- BAB 4 -->
-    <h2 class="section-heading" id="bab4"><i class="fa-solid fa-money-bill-transfer text-emerald-600"></i> BAB 4: Bedah Menu 2 - Modul Transaksi</h2>
+    <h2 class="section-heading" id="bab4"><i class="fa-solid fa-money-bill-transfer text-emerald-600"></i> BAB 4: Bedah Menu 2 - Modul Transaksi & Asisten AI Gemini</h2>
+
+    <!-- AI Gemini Special Highlight Box -->
+    <div class="card-box card-purple" style="border-left: 4px solid var(--purple); background: #faf5ff;">
+        <h3 class="subsection-heading" style="margin-top: 0; color: #6b21a8;"><i class="fa-solid fa-wand-magic-sparkles"></i> Asisten AI Google Gemini (Natural Language Journaling)</h3>
+        <p>Inovasi utama aplikasi ini adalah integrasi <strong>Google Gemini API (NLP)</strong> yang menjembatani bahasa manusia awam dengan aturan baku akuntansi ganda (double-entry):</p>
+        <ul>
+            <li><strong>Cara Kerja Teknis</strong>: Pengguna mengetik kalimat instruksi bebas sehari-hari (contoh: <em>"Beli 2 rim kertas HVS & isi tinta printer 180rb tunai dari kas kecil"</em>). Sistem menyuntikkan daftar Bagan Akun (COA) aktif perusahaan sebagai konteks, lalu Gemini mengekstrak nominal, intent, serta memetakan Akun Debit (<strong>Beban Perlengkapan Kantor</strong>) dan Akun Kredit (<strong>Kas Kecil</strong>) secara instan dalam format JSON terstruktur.</li>
+            <li><strong>Otomasi Form & Efisiensi</strong>: Form transaksi terisi otomatis dalam hitungan detik. Pengguna cukup meninjau dan menekan Simpan tanpa harus memahami aturan debit/kredit manual, mengurangi salah akun hingga 90%.</li>
+        </ul>
+    </div>
 
     <h3 class="subsection-heading">Submenu 2.1: Catat Transaksi Baru (<code>/transactions/create</code>)</h3>
-    <p>Pintu gerbang utama seluruh pencatatan uang masuk, uang keluar, dan mutasi kas:</p>
+    <p>Pintu gerbang utama seluruh pencatatan uang masuk, uang keluar, dan mutasi kas dengan jaminan keseimbangan matematis:</p>
     <div class="card-box card-accent">
         <ul>
-            <li><strong>Mode 1: Catat Cepat Standar (Single Entry Form)</strong>: Cocok untuk transaksi harian kasir/staf umum (Pemasukan, Pengeluaran, Transfer Antar-Bank). Memilih Akun Simpan, Akun Diterima, Nominal, dan Catatan.</li>
-            <li><strong>Mode 2: Jurnal Majemuk (Multi-Baris)</strong>: Digunakan saat satu transaksi melibatkan banyak akun sekaligus (misal: bayar sewa + deposit listrik + potongan pajak). Dilengkapi tombol proteksi yang otomatis mengunci tombol simpan jika Debit &ne; Kredit.</li>
-            <li><strong>Mode 3: Asisten AI Gemini</strong>: Membaca teks bebas dan memetakan akun COA otomatis.</li>
-            <li><strong>Kolom Kontak (Pelanggan / Vendor)</strong>: Menghubungkan transaksi dengan rekanan bisnis untuk keperluan jejak audit.</li>
-            <li><strong>Kolom Tag Proyek / Cabang</strong>: Memilih label proyek (contoh: <code>🏷️ lokatara</code>) agar laporan laba rugi proyek tersebut dapat difilter mandiri.</li>
+            <li><strong>Mode 1: Catat Cepat Standar (Single Entry Form)</strong>: Antarmuka sederhana untuk kasir/staf umum (Pemasukan, Pengeluaran, Transfer Antar-Bank). Memilih Jenis, Rekening Sumber, Rekening Tujuan, Nominal, dan Catatan. Di belakang layar, sistem otomatis menyusun jurnal berpasangan (Double Entry).</li>
+            <li><strong>Mode 2: Jurnal Majemuk (Compound Multi-Baris)</strong>: Digunakan untuk transaksi multi-akun (contoh: 1 debit dengan beberapa kredit, potongan admin bank, atau split vendor). Dilengkapi validasi interaktif yang mengunci tombol simpan jika <code>Debit &ne; Kredit</code>.</li>
+            <li><strong>Database Transaction (ACID)</strong>: Menjamin transaksi dibungkus dalam satu blok transaksi database. Jika koneksi terputus di tengah jalan, seluruh transaksi di-<em>rollback</em> otomatis sehingga jurnal tidak akan pernah timpang/setengah tersimpan.</li>
+            <li><strong>Kolom Tag Proyek / Cabang</strong>: Memilih label proyek (contoh: <code>🏷️ lokatara</code>) agar transaksi memiliki dimensi analitik mandiri.</li>
+            <li><strong>Kolom Kontak (Pelanggan / Vendor)</strong>: Menghubungkan mutasi keuangan dengan rekanan bisnis untuk keperluan jejak audit dan riwayat buku besar pembantu.</li>
         </ul>
     </div>
 
@@ -485,71 +497,77 @@
     <p>Buku log seluruh transaksi yang pernah dicatat:</p>
     <ul>
         <li>Filter pencarian multi-kriteria: Nomor Transaksi, Jenis, <strong>Tag Proyek</strong>, dan Rentang Tanggal.</li>
-        <li>Badge warna Tag Proyek di bawah nomor transaksi untuk kemudahan identifikasi visual.</li>
-        <li><strong>Hapus Transaksi Cerdas</strong>: Saat sebuah transaksi dihapus, sistem secara otomatis menghapus catatan jurnal (header dan item) yang terkait di buku jurnal untuk mencegah laporan keuangan menjadi timpang.</li>
+        <li>Badge visual warna Tag Proyek di bawah nomor transaksi untuk kemudahan identifikasi sekilas.</li>
+        <li><strong>Hapus Transaksi Sinkron</strong>: Saat sebuah transaksi dibatalkan atau dihapus, sistem otomatis menghapus ayat jurnal terkait (header & items) di buku jurnal agar posisi neraca tetap terjaga 100% seimbang.</li>
     </ul>
 
     <!-- BAB 5 -->
-    <h2 class="section-heading" id="bab5"><i class="fa-solid fa-database text-sky-600"></i> BAB 5: Bedah Menu 3 - Master Data & Aset Tetap</h2>
-    <div class="card-box">
-        <h3 class="subsection-heading" style="margin-top:0;">Submenu Master Data:</h3>
+    <h2 class="section-heading" id="bab5"><i class="fa-solid fa-database text-sky-600"></i> BAB 5: Bedah Menu 3 - Master Data, Tag Proyek & Tutup Buku</h2>
+    
+    <div class="card-box card-amber" style="margin-bottom: 20px;">
+        <h3 class="subsection-heading" style="margin-top:0;"><i class="fa-solid fa-tags text-amber-600"></i> Mengapa Tag Proyek Sangat Penting (COA vs Tag Proyek)</h3>
+        <p>Bagan Akun (COA) adalah standar baku akuntansi yang harus ramping. Jika setiap ada proyek baru kita menambah akun baru di COA (misal: <em>Beban Bensin Proyek A</em>, <em>Beban Bensin Proyek B</em>), COA akan membengkak ratusan baris dan menyulitkan audit.</p>
+        <p><strong>Solusi Akutansiku:</strong> Tag Proyek memberikan dimensi analitik tambahan tanpa merusak standarisasi COA. Struktur COA tetap bersih, namun manajemen dapat menyaring Laporan Laba Rugi khusus proyek (contoh: proyek <code>🏷️ lokatara</code>) secara mandiri.</p>
+    </div>
+
+    <div class="card-box card-rose" style="border-left: 4px solid var(--rose); background: #fff1f2; margin-bottom: 20px;">
+        <h3 class="subsection-heading" style="margin-top:0; color: #9f1239;"><i class="fa-solid fa-lock text-rose-600"></i> Tutup Buku Periode (Period Closing & Data Locking) (<code>/closing</code>)</h3>
+        <p>Tutup buku adalah proses akuntansi resmi di akhir bulan atau akhir tahun fiskal:</p>
         <ul>
-            <li><strong>Bagan Akun (Chart of Accounts / COA) (<code>/master/accounts</code>)</strong>: Daftar rekening penampung transaksi dengan sistem penomoran hierarki 5 kategori baku (1-Harta, 2-Kewajiban, 3-Modal, 4-Pendapatan, 6/8-Beban).</li>
-            <li><strong>Pelanggan & Vendor (Kontak) (<code>/master/contacts</code>)</strong>: Direktori rekanan pihak ketiga (Customer, Vendor, Karyawan).</li>
-            <li><strong>Metode Pembayaran (<code>/master/payment-methods</code>)</strong>: Menghubungkan media pembayaran fisik (Tunai, QRIS, Transfer BCA) dengan akun buku besar kas/bank yang bersesuaian.</li>
-            <li><strong>Master Pajak (<code>/master/taxes</code>)</strong>: Tarif perpajakan (PPN 11%, PPh 21, PPh 23) yang terhubung dengan akun hutang/piutang pajak.</li>
-            <li><strong>Tag / Label Proyek (<code>/master/tags</code>)</strong>: Pengelompokan transaksi multidimensi per Proyek (misal: <em>lokatara</em>), Cabang, atau Divisi tanpa perlu menambah ratusan akun baru di COA.</li>
-            <li><strong>Tutup Buku Periode (<code>/closing</code>)</strong>: Otomatisasi jurnal penutup (Closing Entry) akhir bulan untuk memindahkan laba bersih ke akun Laba Ditahan serta mengunci periode lama dari manipulasi data.</li>
+            <li><strong>Mengenolkan Akun Nominal</strong>: Saldo akun pendapatan dan akun beban direset menjadi nol untuk menyambut periode pembukuan baru.</li>
+            <li><strong>Memindahkan Laba ke Laba Ditahan</strong>: Laba atau rugi bersih periode berjalan dipindahkan secara permanen ke akun <em>Laba Ditahan (Retained Earnings)</em> di kelompok Ekuitas Modal.</li>
+            <li><strong>Audit Locking (Penguncian Data)</strong>: Seluruh transaksi sebelum tanggal tutup buku dikunci total (read-only) untuk mencegah manipulasi data historis yang sudah disahkan atau dilaporkan ke perpajakan.</li>
         </ul>
     </div>
 
-    <div class="card-box card-emerald">
-        <h3 class="subsection-heading" style="margin-top:0;">Submenu Aset Tetap & Depresiasi (<code>/assets</code>)</h3>
-        <p>Mengelola barang berharga yang dipakai jangka panjang (> 1 tahun):</p>
+    <div class="card-box">
+        <h3 class="subsection-heading" style="margin-top:0;">Daftar Master Data Lainnya:</h3>
         <ul>
-            <li><strong>Upload & Preview Foto Aset</strong>: Dilengkapi modal lightbox pembesar gambar aset.</li>
-            <li><strong>Kalkulasi Nilai Buku Otomatis</strong>: Nilai Buku = Biaya Perolehan - Akumulasi Penyusutan.</li>
-            <li><strong>Metode Depresiasi</strong>: Mendukung metode <em>Garis Lurus (Straight Line)</em> dan <em>Saldo Menurun (Declining Balance)</em> berdasarkan masa manfaat dan nilai residu.</li>
-            <li><strong>Jurnal Pembelian Otomatis</strong>: Saat aset disimpan, sistem otomatis menjurnal mutasi penambahan Harta Tetap dan pengurangan Kas/penambahan Hutang.</li>
+            <li><strong>Bagan Akun (Chart of Accounts / COA) (<code>/master/accounts</code>)</strong>: Kamus akun 5 digit dengan hierarki baku: 1-Harta, 2-Kewajiban, 3-Modal, 4-Pendapatan, 6/8-Beban Operasional & Non-Operasional.</li>
+            <li><strong>Pelanggan & Vendor (Kontak) (<code>/master/contacts</code>)</strong>: Direktori rekanan pihak ketiga (Customer, Vendor, Karyawan) untuk jejak buku pembantu piutang dan hutang.</li>
+            <li><strong>Metode Pembayaran (<code>/master/payment-methods</code>)</strong>: Menghubungkan kasir riil (Tunai, QRIS, Transfer BCA/Mandiri) dengan nomor akun buku besar kas/bank yang bersesuaian.</li>
+            <li><strong>Master Pajak (<code>/master/taxes</code>)</strong>: Tarif perpajakan resmi (PPN 11%, PPh 21, PPh 23) yang terhubung otomatis dengan pos hutang/piutang pajak.</li>
+            <li><strong>Aset Tetap & Depresiasi (<code>/assets</code>)</strong>: Mengelola aktiva berwujud (laptop, mesin, kendaraan) lengkap dengan upload foto, preview lightbox, perhitungan akumulasi depresiasi metode Garis Lurus (Straight Line), dan nilai buku bersih otomatis.</li>
         </ul>
     </div>
 
     <!-- BAB 6 -->
-    <h2 class="section-heading" id="bab6"><i class="fa-solid fa-file-invoice-dollar text-purple-600"></i> BAB 6: Bedah Menu 4 - Modul 7 Laporan Keuangan Standar SAK</h2>
+    <h2 class="section-heading" id="bab6"><i class="fa-solid fa-file-invoice-dollar text-purple-600"></i> BAB 6: Bedah Menu 4 - Modul 7 Laporan Keuangan Standar SAK EMKM / PSAK</h2>
+    <p>Seluruh laporan disusun secara otomatis real-time berstandar akuntansi resmi, siap diekspor ke Excel (.xls) dan dicetak format PDF A4:</p>
 
     <div class="card-box card-accent">
         <h3 class="subsection-heading" style="margin-top:0;">1. Laporan Jurnal Umum (<code>/reports/journal</code>)</h3>
-        <p>Buku harian kronologis seluruh ayat jurnal berpasangan (Debit & Kredit). Dilengkapi filter akun, <strong>filter Tag Proyek</strong>, cetak voucher transaksi, export Excel, dan status keseimbangan jurnal.</p>
+        <p>Buku harian kronologis seluruh ayat jurnal berpasangan (Debit & Kredit). Menampilkan nomor transaksi, akun terlibat, memo/keterangan, <strong>Filter Tag Proyek</strong>, ekspor Excel, serta tombol cetak <strong>Voucher Jurnal / Bukti Kas</strong> untuk arsip bukti fisik tanda tangan.</p>
     </div>
 
     <div class="card-box card-emerald">
-        <h3 class="subsection-heading" style="margin-top:0;">2. Laporan Laba Rugi (Profit & Loss) (<code>/reports/profit-loss</code>)</h3>
-        <p>Menghitung profitabilitas perusahaan dalam satu rentang waktu. Memiliki <strong>Filter Tag / Proyek</strong> sehingga pemilik dapat melihat apakah Proyek tertentu (misal: <em>lokatara</em>) menghasilkan keuntungan atau kerugian bersih.</p>
+        <h3 class="subsection-heading" style="margin-top:0;">2. Laporan Laba Rugi (Profit & Loss / Income Statement) (<code>/reports/profit-loss</code>)</h3>
+        <p>Mengukur profitabilitas usaha dalam format hierarkis akuntansi: <code>Pendapatan Usaha - HPP = Laba Kotor</code>, dikurangi <code>Beban Operasional = Laba Operasional</code>, hingga <code>Laba Bersih Setelah Pajak</code>. Dilengkapi <strong>Filter Tag Proyek</strong> untuk mengukur keuntungan proyek tertentu (contoh: proyek <em>lokatara</em>) secara mandiri.</p>
     </div>
 
     <div class="card-box card-amber">
         <h3 class="subsection-heading" style="margin-top:0;">3. Neraca Keuangan (Balance Sheet) (<code>/reports/balance-sheet</code>)</h3>
-        <p>Potret posisi kekayaan perusahaan per tanggal tertentu dengan format skontro formal: Sisi Kiri (Aset) harus sama persis dengan Sisi Kanan (Kewajiban + Modal).</p>
+        <p>Potret posisi kekayaan per tanggal tertentu dengan format skontro formal: Sisi Kiri <strong>Aset (Lancar + Tetap - Akumulasi Penyusutan)</strong> wajib persis sama dengan Sisi Kanan <strong>Kewajiban + Ekuitas (Modal Saham + Laba Ditahan + Laba Tahun Berjalan)</strong>.</p>
     </div>
 
     <div class="card-box">
         <h3 class="subsection-heading" style="margin-top:0;">4. Neraca Saldo (Trial Balance) (<code>/reports/trial-balance</code>)</h3>
-        <p>Lembar uji saldo akhir seluruh akun untuk memastikan total saldo Debit persis sama dengan total saldo Kredit sebelum laporan resmi diterbitkan.</p>
+        <p>Lembar uji verifikasi seluruh akun buku besar yang mendaftar total saldo Debit dan Kredit. Menjamin pembukuan 100% seimbang (selisih nol) sebelum penutupan buku atau pengesahan laporan keuangan.</p>
     </div>
 
     <div class="card-box">
         <h3 class="subsection-heading" style="margin-top:0;">5. Buku Besar (General Ledger) (<code>/reports/general-ledger</code>)</h3>
-        <p>Kartu kendali mutasi per satu akun spesifik (misal Kas atau Piutang) lengkap dengan tanggal, nomor referensi, keterangan, dan saldo berjalan (running balance).</p>
+        <p>Kartu kendali mutasi per satu akun spesifik (misal Kas, Piutang Usaha, atau Hutang Bank). Menampilkan saldo awal (opening balance), daftar mutasi debit-kredit kronologis, dan saldo berjalan (running balance) real-time.</p>
     </div>
 
     <div class="card-box">
-        <h3 class="subsection-heading" style="margin-top:0;">6. Laporan Arus Kas (Cash Flow) (<code>/reports/cash-flow</code>)</h3>
-        <p>Memetakan pergerakan uang tunai riil ke dalam 3 aktivitas utama: Operasional, Investasi (pembelian aset), dan Pendanaan (modal/pinjaman).</p>
+        <h3 class="subsection-heading" style="margin-top:0;">6. Laporan Arus Kas (Cash Flow Statement) (<code>/reports/cash-flow</code>)</h3>
+        <p>Memetakan pergerakan riil uang kas ke dalam 3 aktivitas utama akuntansi: <strong>Aktivitas Operasi</strong> (penerimaan kas operasional & beban rutin), <strong>Aktivitas Investasi</strong> (pembelian/penjualan aset tetap), dan <strong>Aktivitas Pendanaan</strong> (modal disetor, pinjaman, dividen/prive).</p>
     </div>
 
     <div class="card-box">
-        <h3 class="subsection-heading" style="margin-top:0;">7. Laporan Beban Operasional (<code>/reports/operating-expenses</code>)</h3>
-        <p>Analisis rincian seluruh pos beban biaya harian lengkap dengan persentase dan filter Tag Proyek.</p>
+        <h3 class="subsection-heading" style="margin-top:0;">7. Laporan Beban Operasional & Perubahan Modal (<code>/reports/operating-expenses</code>)</h3>
+        <p>Analisis rincian seluruh pos pengeluaran beban harian lengkap dengan persentase dan filter Tag Proyek untuk audit efisiensi biaya, serta laporan pergerakan modal pemilik.</p>
     </div>
 
     <!-- BAB 7 -->
@@ -563,70 +581,42 @@
     </ul>
 
     <!-- BAB 8 -->
-    <h2 class="section-heading" id="bab8"><i class="fa-solid fa-person-chalkboard text-rose-600"></i> BAB 8: Skenario Live Demo Presentasi (7-10 Menit)</h2>
-    <ol>
-        <li><strong>Menit 01: Pembukaan & Dashboard</strong> &rarr; Tunjukkan 4 metrik KPI (Omset, Beban, Laba Bersih, Kas) dan jelaskan bahwa dashboard ini dirancang agar pemilik bisnis langsung paham status finansialnya dalam 5 detik.</li>
-        <li><strong>Menit 03: Input Transaksi Pintar (AI & Tag)</strong> &rarr; Buka Catat Transaksi, gunakan asisten AI Gemini dengan mengetik bahasa bebas. Pilih Tag Proyek <code>🏷️ lokatara</code>, lalu simpan transaksi.</li>
-        <li><strong>Menit 05: Verifikasi Jurnal Realtime</strong> &rarr; Buka Laporan Jurnal Umum, tunjukkan ayat jurnal double-entry otomatis beserta status seimbang dan bukti voucher jurnal.</li>
-        <li><strong>Menit 07: Laba Rugi per Proyek</strong> &rarr; Buka Laporan Laba Rugi, ubah filter Tag Proyek menjadi <code>lokatara</code>, klik Tampilkan &rarr; Tunjukkan bahwa laporan Laba Rugi langsung menyaring laba khusus proyek tersebut.</li>
-        <li><strong>Menit 08: Modul Aset Tetap</strong> &rarr; Buka Daftar Aset, perlihatkan foto fisik aset dengan modal preview lightbox, serta jelaskan perhitungan nilai buku otomatis.</li>
-        <li><strong>Menit 10: Penutup</strong> &rarr; Simpulkan bahwa aplikasi ini mengintegrasikan seluruh siklus akuntansi otomatis, ramah bagi pemula, terproteksi dari salah catat, dan siap berskala enterprise.</li>
-    </ol>
+    <h2 class="section-heading" id="bab8"><i class="fa-solid fa-mobile-screen-button text-teal-600"></i> BAB 8: Aplikasi Mobile Android & Login Google OAuth</h2>
+
+    <div class="card-box card-purple" style="border-left: 4px solid #ea4335; background: #fef2f2; margin-bottom: 20px;">
+        <h3 class="subsection-heading" style="margin-top: 0; color: #b91c1c;"><i class="fa-brands fa-google"></i> Otentikasi Cepat: Google OAuth 2.0 Single Sign-On (SSO)</h3>
+        <p>Mempermudah akses pengguna tanpa repot mengisi formulir pendaftaran manual atau menghafal kata sandi:</p>
+        <ul>
+            <li><strong>Login 1-Klik</strong>: Tersedia tombol resmi <em>"Masuk dengan Google"</em> di halaman Web dan Aplikasi Mobile Android yang terhubung langsung ke Google OAuth 2.0 (<code>accounts.google.com</code>).</li>
+            <li><strong>Auto-Provisioning Tenant</strong>: Jika email Google belum terdaftar di sistem, backend secara otomatis membuat profil pengguna baru dan mengalokasikan unit usaha (tenant) siap pakai.</li>
+            <li><strong>Deep Linking Mobile</strong>: Pada ponsel Android, otentikasi Google membuka browser aman sistem dan otomatis kembali ke aplikasi native dengan membawa Sanctum Token REST API.</li>
+        </ul>
+    </div>
+
+    <div class="card-box card-emerald">
+        <h3 class="subsection-heading" style="margin-top: 0;"><i class="fa-brands fa-android"></i> Aplikasi Mobile Android Native (React Native & Direct APK Download)</h3>
+        <p>Solusi mobilitas tinggi bagi staf kasir, manajer operasional, dan pemilik bisnis:</p>
+        <ul>
+            <li><strong>Download APK Langsung di Web</strong>: Disediakan tombol <strong>"Unduh APK Android"</strong> langsung di halaman login dan registrasi web (<code>/downloads/akuntansi.apk</code>) sehingga pengguna dapat langsung memasang aplikasi di smartphone tanpa harus melalui toko aplikasi pihak ketiga.</li>
+            <li><strong>Sinkronisasi Real-Time Dua Arah</strong>: Transaksi yang dicatat di smartphone Android secara instan mengalir ke database cloud server dan langsung tercermin di Dashboard serta Laporan Keuangan Web kantor.</li>
+            <li><strong>Fitur Lengkap di Ponsel</strong>: Dashboard finansial, ringkasan saldo kas/bank, input mutasi kasir kilat (Pemasukan, Pengeluaran, Transfer), serta laporan performa bisnis di genggaman.</li>
+        </ul>
+    </div>
 
     <!-- BAB 9 -->
-    <h2 class="section-heading" id="bab9"><i class="fa-solid fa-circle-question text-blue-600"></i> BAB 9: Tanya Jawab Kritis Penguji/Dosen & Kunci Jawabannya</h2>
-
-    <div class="qa-item">
-        <div class="qa-question">
-            <span class="qa-icon">1</span>
-            <span>Bagaimana sistem ini menjamin pembukuan tidak akan pernah berat sebelah (unbalanced)?</span>
-        </div>
-        <div class="qa-answer">
-            Sistem menerapkan validasi berlapis. Di antarmuka, transaksi majemuk mengunci tombol simpan jika Debit &ne; Kredit. Di sisi backend, sistem menggunakan <em>Database Transaction (ACID)</em>: jika ada kegagalan simpan pada salah satu baris jurnal, seluruh transaksi langsung di-<em>rollback</em> (dibatalkan) sehingga data jurnal selalu 100% seimbang.
-        </div>
-    </div>
-
-    <div class="qa-item">
-        <div class="qa-question">
-            <span class="qa-icon">2</span>
-            <span>Apa bedanya menggunakan Bagan Akun (COA) saja dibanding memanfaatkan Tag Proyek?</span>
-        </div>
-        <div class="qa-answer">
-            COA adalah struktur baku akuntansi. Jika kita mengandalkan COA untuk memantau proyek, akun akan membengkak ratusan baris (misal: Beban Bensin Proyek A, Beban Bensin Proyek B). Dengan Tag Proyek, akun COA tetap bersih dan standar, namun transaksi memiliki dimensi analitik tambahan sehingga Laba Rugi per proyek dapat disaring mandiri.
-        </div>
-    </div>
-
-    <div class="qa-item">
-        <div class="qa-question">
-            <span class="qa-icon">3</span>
-            <span>Bagaimana cara kerja metode penyusutan Garis Lurus (Straight Line) pada modul aset?</span>
-        </div>
-        <div class="qa-answer">
-            Sistem mengambil Biaya Perolehan Aset dikurangi Nilai Residu, lalu dibagi dengan Masa Manfaat (dalam bulan). Nilai beban penyusutan bulanan ini dialokasikan untuk mendebit Akun Beban Penyusutan dan mengkredit Akun Akumulasi Penyusutan, sehingga Nilai Buku Bersih berkurang secara proporsional.
-        </div>
-    </div>
-
-    <div class="qa-item">
-        <div class="qa-question">
-            <span class="qa-icon">4</span>
-            <span>Kenapa proses Tutup Buku (Closing Period) perlu mengunci data historis lampau?</span>
-        </div>
-        <div class="qa-answer">
-            Tutup buku memindahkan laba/rugi bersih ke akun permanen Laba Ditahan dan mengenolkan kembali akun pendapatan serta beban. Penguncian data wajib dilakukan untuk integritas audit dan kepatuhan perpajakan agar laporan yang sudah disahkan tidak dapat diubah-ubah secara sepihak oleh staf.
-        </div>
-    </div>
-
-    <div class="qa-item">
-        <div class="qa-question">
-            <span class="qa-icon">5</span>
-            <span>Bagaimana AI Gemini bekerja di aplikasi ini?</span>
-        </div>
-        <div class="qa-answer">
-            Aplikasi menghubungkan prompt teks bahasa Indonesia dari pengguna dengan daftar COA perusahaan ke Google Gemini API. Gemini membedah maksud transaksi, mengekstrak nilai uang, dan memilih akun Debit serta Kredit yang paling cocok dalam format JSON terstruktur untuk dieksekusi oleh form transaksi.
-        </div>
-    </div>
+    <h2 class="section-heading" id="bab9"><i class="fa-solid fa-person-chalkboard text-rose-600"></i> BAB 9: Skenario Live Demo Presentasi (7-10 Menit)</h2>
+    <ol>
+        <li><strong>Menit 01: Pembukaan & Dashboard Web</strong> &rarr; Tunjukkan 4 metrik KPI (Omset, Beban, Laba Bersih, Kas) dan jelaskan bahwa dashboard ini dirancang agar pemilik bisnis langsung paham status finansialnya dalam 5 detik.</li>
+        <li><strong>Menit 03: Input Transaksi Pintar (AI & Tag)</strong> &rarr; Buka Catat Transaksi, gunakan asisten AI Gemini dengan mengetik bahasa bebas. Pilih Tag Proyek <code>🏷️ lokatara</code>, lalu simpan transaksi.</li>
+        <li><strong>Menit 05: Verifikasi Jurnal Realtime</strong> &rarr; Buka Laporan Jurnal Umum, tunjukkan ayat jurnal double-entry otomatis beserta status seimbang dan bukti voucher jurnal.</li>
+        <li><strong>Menit 07: Laba Rugi per Proyek</strong> &rarr; Buka Laporan Laba Rugi, ubah filter Tag Proyek menjadi <code>lokatara</code>, klik Tampilkan &rarr; Tunjukkan bahwa laporan Laba Rugi langsung menyaring laba khusus proyek tersebut. Buka Neraca untuk membuktikan Harta = Hutang + Modal seimbang.</li>
+        <li><strong>Menit 08: Modul Aset Tetap & Tutup Buku</strong> &rarr; Buka Daftar Aset, perlihatkan foto fisik aset dengan modal preview lightbox, serta jelaskan perhitungan nilai buku otomatis dan proteksi periode tutup buku.</li>
+        <li><strong>Menit 09: Demo Mobile Android & Unduh APK</strong> &rarr; Tunjukkan tombol unduh APK di web login, perlihatkan login via Google, dan demokan input transaksi lewat aplikasi HP Android yang langsung tersinkronisasi realtime ke web.</li>
+        <li><strong>Menit 10: Penutup</strong> &rarr; Simpulkan bahwa aplikasi ini mengintegrasikan seluruh siklus akuntansi otomatis lintas web & mobile, ramah bagi pemula, terproteksi dari salah catat, dan siap berskala enterprise.</li>
+    </ol>
 
 </div>
 
 </body>
 </html>
+

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\User;
 use App\Services\CompanyProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthApiController extends Controller
@@ -210,6 +212,102 @@ class AuthApiController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Token berhasil dicabut (Logout berhasil).',
+        ]);
+    }
+
+    /**
+     * 5. Google SSO Mobile (Login & Auto-Register dengan Akun Google)
+     */
+    public function googleAuth(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'name' => 'nullable|string',
+            'google_id' => 'nullable|string',
+            'avatar' => 'nullable|string',
+            'device_name' => 'nullable|string',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->orWhere(function ($q) use ($validated) {
+            if (!empty($validated['google_id'])) {
+                $q->where('google_id', $validated['google_id']);
+            }
+        })->first();
+
+        if (!$user) {
+            $userName = $validated['name'] ?: explode('@', $email)[0];
+            $user = User::create([
+                'name' => $userName,
+                'email' => $email,
+                'password' => Hash::make(Str::random(16)),
+                'google_id' => $validated['google_id'] ?? ('g_' . Str::random(12)),
+                'avatar' => $validated['avatar'] ?? null,
+            ]);
+
+            $companyName = 'Bisnis ' . $userName;
+            $company = $this->provisioningService->provisionCompany([
+                'name' => $companyName,
+                'city' => 'Jakarta',
+                'email' => $email,
+                'plan_type' => 'premium',
+            ], $user);
+
+            $user->update(['default_company_id' => $company->id]);
+        } else {
+            if (!empty($validated['google_id']) && empty($user->google_id)) {
+                $user->update(['google_id' => $validated['google_id']]);
+            }
+            if (!empty($validated['avatar']) && empty($user->avatar)) {
+                $user->update(['avatar' => $validated['avatar']]);
+            }
+        }
+
+        $activeCompany = $user->defaultCompany
+            ?? $user->companies()->first()
+            ?? Company::where('owner_id', $user->id)->first()
+            ?? Company::first();
+
+        $deviceName = $validated['device_name'] ?? 'Google Mobile Client';
+        $token = $user->createToken($deviceName)->plainTextToken;
+
+        $companies = $user->companies()->get()->map(function ($comp) {
+            return [
+                'id' => $comp->id,
+                'name' => $comp->name,
+                'city' => $comp->city,
+                'role' => $comp->pivot->role ?? 'member',
+            ];
+        });
+
+        if ($companies->isEmpty() && $activeCompany) {
+            $companies = collect([[
+                'id' => $activeCompany->id,
+                'name' => $activeCompany->name,
+                'city' => $activeCompany->city,
+                'role' => 'admin',
+            ]]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Autentikasi Google berhasil.',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $user->avatar,
+                'is_superadmin' => (bool) $user->is_superadmin,
+            ],
+            'active_company' => $activeCompany ? [
+                'id' => $activeCompany->id,
+                'name' => $activeCompany->name,
+                'city' => $activeCompany->city,
+                'plan_type' => $activeCompany->plan_type ?? 'trial',
+            ] : null,
+            'accessible_companies' => $companies,
         ]);
     }
 }

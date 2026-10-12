@@ -164,10 +164,17 @@ class AuthController extends Controller
     /**
      * Redirect pengguna ke halaman Google OAuth Consent
      */
-    public function redirectToGoogle()
+    public function redirectToGoogle(Request $request)
     {
         if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
             return redirect()->route('login')->with('error', 'Integrasi Google OAuth belum dikonfigurasi. Silakan isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di file .env terlebih dahulu.');
+        }
+
+        if ($request->query('from') === 'mobile') {
+            session(['oauth_from' => 'mobile']);
+            if ($request->has('return_url')) {
+                session(['oauth_return_url' => $request->query('return_url')]);
+            }
         }
 
         return \Laravel\Socialite\Facades\Socialite::driver('google')
@@ -263,6 +270,15 @@ class AuthController extends Controller
         request()->session()->regenerate();
         if ($companyId) {
             session(['active_company_id' => $companyId]);
+        }
+
+        $isFromMobile = session('oauth_from') === 'mobile' || request()->query('from') === 'mobile';
+        $returnUrl = session('oauth_return_url');
+        session()->forget(['oauth_from', 'oauth_return_url']);
+
+        if ($isFromMobile) {
+            $token = $user->createToken('Google Mobile SSO')->plainTextToken;
+            return view('auth.google-mobile-success', compact('user', 'token', 'returnUrl'));
         }
 
         return redirect()->route('dashboard')->with('success', "Berhasil masuk dengan Akun Google ({$user->email}).");

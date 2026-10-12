@@ -27,3 +27,7 @@ Thumbs.db
 
 CATATANKU
 
+mobile/node_modules/
+mobile/.expo/
+/public/downloads/*.apk
+
