@@ -1170,7 +1170,7 @@ const getStyles = (colors, isDark) =>
   },
   bodyContent: {
     padding: 14,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   loadingBox: {
     padding: 40,

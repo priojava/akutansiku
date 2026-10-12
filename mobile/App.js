@@ -8,7 +8,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from './src/theme/colors';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -25,6 +25,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 function MainAppShell() {
   const { token, isLoading } = useAuth();
   const { colors: themeColors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard', 'transactions', 'new', 'reports', 'settings'
   const [newTrxInitialType, setNewTrxInitialType] = useState('income');
   const [showServerModal, setShowServerModal] = useState(false);
@@ -45,7 +46,7 @@ function MainAppShell() {
 
   if (!token) {
     return (
-      <SafeAreaView style={[styles.rootSafeArea, { backgroundColor: themeColors.background }]} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={[styles.rootSafeArea, { backgroundColor: themeColors.background }]} edges={['top', 'left', 'right', 'bottom']}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={themeColors.background} />
         <LoginScreen />
       </SafeAreaView>
@@ -56,6 +57,9 @@ function MainAppShell() {
     setNewTrxInitialType(type);
     setActiveTab('new');
   };
+
+  // Safe bottom padding untuk menghindari tabrakan dengan 3-tombol navigasi Android (Recent, Home, Back)
+  const safeBottomPadding = Math.max(insets.bottom, Platform.OS === 'ios' ? 20 : 12) + 4;
 
   return (
     <SafeAreaView style={[styles.rootSafeArea, { backgroundColor: themeColors.background }]} edges={['top', 'left', 'right']}>
@@ -85,13 +89,14 @@ function MainAppShell() {
         {activeTab === 'settings' && <SettingsScreen />}
       </View>
 
-      {/* Bottom Navigation Bar (5-Tabs) */}
+      {/* Bottom Navigation Bar (5-Tabs) dengan Safe Area Padding */}
       <View
         style={[
           styles.bottomTabBar,
           {
             backgroundColor: themeColors.surface,
             borderTopColor: themeColors.surfaceBorder,
+            paddingBottom: safeBottomPadding,
           },
         ]}
       >
@@ -271,8 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.surfaceBorder,
-    paddingVertical: 6,
-    paddingBottom: Platform.OS === 'ios' ? 22 : 8,
+    paddingTop: 8,
   },
   tabBtn: {
     flex: 1,

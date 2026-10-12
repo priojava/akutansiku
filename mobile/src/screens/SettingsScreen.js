@@ -224,8 +224,8 @@ const getStyles = (colors, isDark) =>
     },
     content: {
       padding: 16,
-    paddingBottom: 40,
-  },
+      paddingBottom: 110,
+    },
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',

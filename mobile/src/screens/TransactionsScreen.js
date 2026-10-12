@@ -225,7 +225,7 @@ const getStyles = (colors, isDark) =>
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 30,
+    paddingBottom: 110,
   },
   loadingBox: {
     flex: 1,

@@ -957,7 +957,7 @@ const getStyles = (colors, isDark) =>
   },
   scrollContent: {
     padding: 14,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   typeSelector: {
     flexDirection: 'row',

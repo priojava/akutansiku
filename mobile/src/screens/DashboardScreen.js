@@ -490,7 +490,7 @@ const getStyles = (colors, isDark) =>
   },
   content: {
     padding: 14,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
   syncBanner: {
     flexDirection: 'row',
