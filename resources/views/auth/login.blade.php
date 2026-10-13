@@ -87,7 +87,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-bold text-slate-700">Password</label>
-                        <a href="#" class="text-[11px] text-blue-600 hover:underline font-semibold">Lupa Password?</a>
+                        <a href="{{ route('password.request') }}" id="link-forgot-password" class="text-[11px] text-blue-600 hover:underline font-semibold">Lupa Password?</a>
                     </div>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">

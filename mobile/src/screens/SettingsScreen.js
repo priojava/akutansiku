@@ -11,13 +11,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import ServerConfigModal from '../components/ServerConfigModal';
 
 export default function SettingsScreen() {
   const { user, activeCompany, accessibleCompanies, switchCompany, apiUrl, logout, devicePlatform } =
     useAuth();
   const { isDark, colors: c, setTheme } = useTheme();
-  const [showServerModal, setShowServerModal] = useState(false);
   const isIOS = Platform.OS === 'ios';
 
   const styles = useMemo(() => getStyles(c, isDark), [c, isDark]);
@@ -83,7 +81,7 @@ export default function SettingsScreen() {
 
         <Text style={styles.multiDeviceDesc}>
           💡 <Text style={{ fontWeight: '700' }}>Sinkronisasi 2 Perangkat:</Text> Aplikasi ini
-          terhubung ke database pusat Laravel. Setiap kali Anda mencatat kas masuk atau beban di{' '}
+          terhubung ke database pusat. Setiap kali Anda mencatat kas masuk atau beban di{' '}
           {devicePlatform}, data langsung tersinkronisasi dan dapat dilihat seketika di perangkat
           lainnya (iPhone maupun Android).
         </Text>
@@ -131,8 +129,8 @@ export default function SettingsScreen() {
         )}
       </View>
 
-      {/* Server & API Settings */}
-      <Text style={styles.sectionTitle}>Koneksi Server API</Text>
+      {/* Server & API Settings (Konfigurasi via .env) */}
+      {/* <Text style={styles.sectionTitle}>Koneksi Server API</Text>
       <View style={styles.card}>
         <View style={styles.serverRow}>
           <Ionicons name="server-outline" size={20} color={c.primaryLight} />
@@ -140,18 +138,14 @@ export default function SettingsScreen() {
             <Text style={styles.serverUrlText} numberOfLines={1}>
               {apiUrl}
             </Text>
-            <Text style={styles.serverHint}>Laravel Sanctum REST API v1</Text>
+            <Text style={styles.serverHint}>Laravel Sanctum REST API v1 (Otomatis dari .env)</Text>
+          </View>
+          <View style={styles.onlineBadge}>
+            <View style={styles.greenDot} />
+            <Text style={styles.onlineText}>Aktif</Text>
           </View>
         </View>
-
-        <TouchableOpacity
-          style={styles.changeServerBtn}
-          onPress={() => setShowServerModal(true)}
-        >
-          <Ionicons name="settings-outline" size={16} color={c.primaryLight} />
-          <Text style={styles.changeServerBtnText}>Ubah / Tes Alamat Server IP</Text>
-        </TouchableOpacity>
-      </View>
+      </View> */}
 
       {/* Theme Appearance (Dark vs Light) */}
       <Text style={styles.sectionTitle}>Tema Tampilan Aplikasi</Text>
@@ -204,14 +198,8 @@ export default function SettingsScreen() {
       </TouchableOpacity>
 
       <Text style={styles.versionText}>
-        Sistem Akuntansi Enterprise Mobile v1.0 • React Native Expo
+        Sistem Akuntansi Enterprise Mobile v1.0 • React Native
       </Text>
-
-      {/* Server Config Modal */}
-      <ServerConfigModal
-        visible={showServerModal}
-        onClose={() => setShowServerModal(false)}
-      />
     </ScrollView>
   );
 }
@@ -226,270 +214,270 @@ const getStyles = (colors, isDark) =>
       padding: 16,
       paddingBottom: 110,
     },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    marginBottom: 20,
-  },
-  avatarCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  avatarInitials: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#fff',
-  },
-  profileInfo: {
-    flex: 1,
-  },
-  userName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  userEmail: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  roleBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    marginTop: 6,
-  },
-  roleText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.primaryLight,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: 8,
-    marginTop: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  card: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    marginBottom: 18,
-  },
-  deviceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  deviceIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deviceLabel: {
-    fontSize: 11,
-    color: colors.textMuted,
-  },
-  deviceName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  onlineBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(34, 197, 94, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  greenDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.income,
-  },
-  onlineText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.income,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.surfaceBorder,
-    marginVertical: 12,
-  },
-  multiDeviceDesc: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    lineHeight: 18,
-  },
-  companyHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  companyName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  companyCity: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  subLabel: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginBottom: 6,
-    fontWeight: '600',
-  },
-  branchItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 10,
-    backgroundColor: colors.surface,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    marginBottom: 6,
-  },
-  branchItemActive: {
-    borderColor: colors.primary,
-    backgroundColor: 'rgba(99, 102, 241, 0.1)',
-  },
-  branchText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  branchTextActive: {
-    color: colors.primaryLight,
-    fontWeight: '600',
-  },
-  serverRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  serverUrlText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  serverHint: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  changeServerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: 'rgba(99, 102, 241, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.25)',
-  },
-  changeServerBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primaryLight,
-  },
-  themeOptionsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  themeOptionBtn: {
-    flex: 1,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceHighlight,
-    borderWidth: 1.5,
-    borderColor: colors.surfaceBorder,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  themeOptionBtnActive: {
-    borderColor: colors.primary,
-    backgroundColor: 'rgba(99, 102, 241, 0.12)',
-  },
-  themeIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-  },
-  themeIconCircleActive: {
-    borderColor: colors.primary,
-  },
-  themeOptionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: 2,
-  },
-  themeOptionTitleActive: {
-    color: colors.primaryLight,
-  },
-  themeOptionDesc: {
-    fontSize: 10,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  themeCheckBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-  },
-  logoutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-    marginTop: 6,
-    marginBottom: 16,
-  },
-  logoutBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.danger,
-  },
-  versionText: {
-    textAlign: 'center',
-    fontSize: 11,
-    color: colors.textMuted,
-  },
-});
+    profileCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surfaceCard,
+      borderRadius: 18,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      marginBottom: 20,
+    },
+    avatarCircle: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 14,
+    },
+    avatarInitials: {
+      fontSize: 18,
+      fontWeight: '800',
+      color: '#fff',
+    },
+    profileInfo: {
+      flex: 1,
+    },
+    userName: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    userEmail: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    roleBadge: {
+      alignSelf: 'flex-start',
+      backgroundColor: 'rgba(99, 102, 241, 0.15)',
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 6,
+      marginTop: 6,
+    },
+    roleText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.primaryLight,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      marginBottom: 8,
+      marginTop: 6,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    card: {
+      backgroundColor: colors.surfaceCard,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      marginBottom: 18,
+    },
+    deviceRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    deviceIconBox: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    deviceLabel: {
+      fontSize: 11,
+      color: colors.textMuted,
+    },
+    deviceName: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    onlineBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      backgroundColor: 'rgba(34, 197, 94, 0.1)',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 10,
+    },
+    greenDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.income,
+    },
+    onlineText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.income,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.surfaceBorder,
+      marginVertical: 12,
+    },
+    multiDeviceDesc: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      lineHeight: 18,
+    },
+    companyHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    companyName: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    companyCity: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    subLabel: {
+      fontSize: 11,
+      color: colors.textMuted,
+      marginBottom: 6,
+      fontWeight: '600',
+    },
+    branchItem: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: 10,
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      marginBottom: 6,
+    },
+    branchItemActive: {
+      borderColor: colors.primary,
+      backgroundColor: 'rgba(99, 102, 241, 0.1)',
+    },
+    branchText: {
+      fontSize: 13,
+      color: colors.textSecondary,
+    },
+    branchTextActive: {
+      color: colors.primaryLight,
+      fontWeight: '600',
+    },
+    serverRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    serverUrlText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    serverHint: {
+      fontSize: 11,
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    changeServerBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingVertical: 10,
+      borderRadius: 10,
+      backgroundColor: 'rgba(99, 102, 241, 0.1)',
+      borderWidth: 1,
+      borderColor: 'rgba(99, 102, 241, 0.25)',
+    },
+    changeServerBtnText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.primaryLight,
+    },
+    themeOptionsRow: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    themeOptionBtn: {
+      flex: 1,
+      padding: 14,
+      borderRadius: 14,
+      backgroundColor: colors.surfaceHighlight,
+      borderWidth: 1.5,
+      borderColor: colors.surfaceBorder,
+      alignItems: 'center',
+      position: 'relative',
+    },
+    themeOptionBtnActive: {
+      borderColor: colors.primary,
+      backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    },
+    themeIconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 8,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    themeIconCircleActive: {
+      borderColor: colors.primary,
+    },
+    themeOptionTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      marginBottom: 2,
+    },
+    themeOptionTitleActive: {
+      color: colors.primaryLight,
+    },
+    themeOptionDesc: {
+      fontSize: 10,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+    themeCheckBadge: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+    },
+    logoutBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      paddingVertical: 14,
+      borderRadius: 14,
+      backgroundColor: 'rgba(239, 68, 68, 0.1)',
+      borderWidth: 1,
+      borderColor: 'rgba(239, 68, 68, 0.3)',
+      marginTop: 6,
+      marginBottom: 16,
+    },
+    logoutBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.danger,
+    },
+    versionText: {
+      textAlign: 'center',
+      fontSize: 11,
+      color: colors.textMuted,
+    },
+  });

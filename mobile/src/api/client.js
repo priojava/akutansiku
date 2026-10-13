@@ -1,17 +1,27 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-// Default server URL: Default to live hosting URL (or fallback to local)
-export const DEFAULT_API_URL = 'https://akutansiku.dayanatura.com/api/v1';
+// Konfigurasi URL API Backend dari Environment Variable (Expo .env)
+// Prioritas 1: EXPO_PUBLIC_API_URL dari file mobile/.env
+// Prioritas 2: Server default production
+export const DEFAULT_API_URL =
+  (process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_API_URL.trim() !== '')
+    ? process.env.EXPO_PUBLIC_API_URL.trim().replace(/\/+$/, '')
+    : 'https://akutansiku.dayanatura.com/api/v1';
 
 const STORAGE_KEY_API_URL = '@akuntansi_api_url';
 const STORAGE_KEY_TOKEN = '@akuntansi_token';
 const STORAGE_KEY_COMPANY_ID = '@akuntansi_company_id';
 
 /**
- * Get current configured API Base URL
+ * Dapatkan API Base URL yang aktif.
+ * Mengutamakan konfigurasi dari file .env (EXPO_PUBLIC_API_URL) agar aman dan terisolasi.
  */
 export async function getBaseUrl() {
+  if (process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_API_URL.trim() !== '') {
+    return process.env.EXPO_PUBLIC_API_URL.trim().replace(/\/+$/, '');
+  }
+
   try {
     const saved = await AsyncStorage.getItem(STORAGE_KEY_API_URL);
     if (saved && saved.trim() !== '') {

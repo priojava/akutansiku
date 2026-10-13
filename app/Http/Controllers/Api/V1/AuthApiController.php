@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\CompanyProvisioningService;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -15,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 class AuthApiController extends Controller
 {
     public function __construct(
-        protected CompanyProvisioningService $provisioningService
+        protected CompanyProvisioningService $provisioningService,
+        protected PasswordResetService $passwordResetService
     ) {}
 
     /**
@@ -109,23 +111,7 @@ class AuthApiController extends Controller
         $deviceName = $validated['device_name'] ?? 'api_client';
         $token = $user->createToken($deviceName)->plainTextToken;
 
-        $companies = $user->companies()->get()->map(function ($comp) {
-            return [
-                'id' => $comp->id,
-                'name' => $comp->name,
-                'city' => $comp->city,
-                'role' => $comp->pivot->role ?? 'member',
-            ];
-        });
-
-        if ($companies->isEmpty() && $activeCompany) {
-            $companies = collect([[
-                'id' => $activeCompany->id,
-                'name' => $activeCompany->name,
-                'city' => $activeCompany->city,
-                'role' => 'admin',
-            ]]);
-        }
+        $companies = $this->getUserAccessibleCompanies($user, $activeCompany);
 
         return response()->json([
             'status' => 'success',
@@ -162,23 +148,7 @@ class AuthApiController extends Controller
         $activeCompanyId = $this->getCompanyId($request);
         $activeCompany = \App\Models\Company::find($activeCompanyId);
 
-        $companies = $user->companies()->get()->map(function ($comp) {
-            return [
-                'id' => $comp->id,
-                'name' => $comp->name,
-                'city' => $comp->city,
-                'role' => $comp->pivot->role ?? 'member',
-            ];
-        });
-
-        if ($companies->isEmpty() && $activeCompany) {
-            $companies = collect([[
-                'id' => $activeCompany->id,
-                'name' => $activeCompany->name,
-                'city' => $activeCompany->city,
-                'role' => 'admin',
-            ]]);
-        }
+        $companies = $this->getUserAccessibleCompanies($user, $activeCompany);
 
         return response()->json([
             'status' => 'success',
@@ -271,23 +241,7 @@ class AuthApiController extends Controller
         $deviceName = $validated['device_name'] ?? 'Google Mobile Client';
         $token = $user->createToken($deviceName)->plainTextToken;
 
-        $companies = $user->companies()->get()->map(function ($comp) {
-            return [
-                'id' => $comp->id,
-                'name' => $comp->name,
-                'city' => $comp->city,
-                'role' => $comp->pivot->role ?? 'member',
-            ];
-        });
-
-        if ($companies->isEmpty() && $activeCompany) {
-            $companies = collect([[
-                'id' => $activeCompany->id,
-                'name' => $activeCompany->name,
-                'city' => $activeCompany->city,
-                'role' => 'admin',
-            ]]);
-        }
+        $companies = $this->getUserAccessibleCompanies($user, $activeCompany);
 
         return response()->json([
             'status' => 'success',
@@ -309,5 +263,116 @@ class AuthApiController extends Controller
             ] : null,
             'accessible_companies' => $companies,
         ]);
+    }
+
+    /**
+     * 6. Lupa Password - Kirim Kode OTP 6-Digit & Tautan via Email (Android / Mobile & API)
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+        ]);
+
+        $result = $this->passwordResetService->sendResetToken($validated['email']);
+
+        if (!$result['success']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $result['message'],
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $result['message'],
+            'email' => $result['email'],
+            'token_debug' => $result['token_debug'] ?? null,
+            'reset_url' => $result['reset_url'] ?? null,
+        ]);
+    }
+
+    /**
+     * 7. Reset Password - Verifikasi Kode OTP & Perbarui Kata Sandi
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'token' => 'required|string',
+            'password' => 'required|string|min:6',
+            'password_confirmation' => 'nullable|string',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'token.required' => 'Kode verifikasi / token wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+        ]);
+
+        if (isset($validated['password_confirmation']) && $validated['password'] !== $validated['password_confirmation']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Konfirmasi kata sandi tidak cocok.',
+            ], 422);
+        }
+
+        $result = $this->passwordResetService->resetPassword(
+            $validated['email'],
+            $validated['token'],
+            $validated['password']
+        );
+
+        if (!$result['success']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $result['message'],
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $result['message'],
+        ]);
+    }
+
+    /**
+     * Dapatkan daftar perusahaan yang dapat diakses oleh user.
+     * Super Administrator dapat mengakses semua perusahaan dalam platform.
+     */
+    protected function getUserAccessibleCompanies(User $user, ?Company $activeCompany)
+    {
+        if ($user->isSuperAdmin()) {
+            return Company::all()->map(function ($comp) {
+                return [
+                    'id' => $comp->id,
+                    'name' => $comp->name,
+                    'city' => $comp->city,
+                    'role' => 'superadmin',
+                ];
+            });
+        }
+
+        $companies = $user->companies()->get()->map(function ($comp) {
+            return [
+                'id' => $comp->id,
+                'name' => $comp->name,
+                'city' => $comp->city,
+                'role' => $comp->pivot->role ?? 'member',
+            ];
+        });
+
+        if ($companies->isEmpty() && $activeCompany) {
+            $companies = collect([[
+                'id' => $activeCompany->id,
+                'name' => $activeCompany->name,
+                'city' => $activeCompany->city,
+                'role' => 'admin',
+            ]]);
+        }
+
+        return $companies;
     }
 }

@@ -81,4 +81,29 @@ export const authApi = {
       return { status: 'success' };
     }
   },
+
+  /**
+   * Request password reset code (6-digit OTP & email link)
+   */
+  async forgotPassword(email) {
+    return await apiRequest('/auth/forgot-password', {
+      method: 'POST',
+      body: { email: email.trim() },
+    });
+  },
+
+  /**
+   * Reset password using 6-digit OTP token and new password
+   */
+  async resetPassword({ email, token, password, password_confirmation }) {
+    return await apiRequest('/auth/reset-password', {
+      method: 'POST',
+      body: {
+        email: email.trim(),
+        token: token.trim(),
+        password,
+        password_confirmation,
+      },
+    });
+  },
 };

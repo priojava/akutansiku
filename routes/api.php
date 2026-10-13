@@ -21,6 +21,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/register', [AuthApiController::class, 'register']);
     Route::post('/auth/login', [AuthApiController::class, 'login']);
     Route::post('/auth/google', [AuthApiController::class, 'googleAuth']);
+    Route::post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword']);
+    Route::post('/auth/reset-password', [AuthApiController::class, 'resetPassword']);
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthApiController::class, 'me']);
         Route::post('/auth/logout', [AuthApiController::class, 'logout']);

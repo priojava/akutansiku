@@ -15,19 +15,29 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import ServerConfigModal from '../components/ServerConfigModal';
+import { authApi } from '../api/authApi';
 
 export default function LoginScreen() {
   const { login, register, loginWithToken, apiUrl, devicePlatform } = useAuth();
   const { isDark, colors: c, toggleTheme } = useTheme();
 
-  // Mode: 'login' | 'register'
+  // Mode: 'login' | 'register' | 'forgot'
   const [authMode, setAuthMode] = useState('login');
 
   // Login form state
-  const [email, setEmail] = useState('admin@dapurgemoy.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Forgot password form state
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotToken, setForgotToken] = useState('');
+  const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState('');
+  const [forgotShowPassword, setForgotShowPassword] = useState(false);
+  const [forgotShowConfirmPassword, setForgotShowConfirmPassword] = useState(false);
+  const [forgotCodeSent, setForgotCodeSent] = useState(false);
+  const [forgotSuccessMessage, setForgotSuccessMessage] = useState('');
 
   // Register form state (Sesuai form pendaftaran website)
   const [regCompanyName, setRegCompanyName] = useState('');
@@ -44,7 +54,6 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [loadingType, setLoadingType] = useState(''); // 'login', 'register', 'admin', 'akuntan', 'google'
   const [errorMessage, setErrorMessage] = useState('');
-  const [showServerModal, setShowServerModal] = useState(false);
 
   const isIOS = Platform.OS === 'ios';
   const styles = useMemo(() => getStyles(c, isDark), [c, isDark]);
@@ -184,6 +193,102 @@ export default function LoginScreen() {
     await handleLogin(roleEmail, 'password123');
   };
 
+  // 5. Kirim Kode Reset Password (OTP 6-Digit via Email)
+  const handleSendForgotCode = async () => {
+    const targetEmail = forgotEmail.trim();
+    if (!targetEmail) {
+      setErrorMessage('Harap isi alamat email Anda.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage('');
+    setLoadingType('forgot_send');
+
+    try {
+      const res = await authApi.forgotPassword(targetEmail);
+      setForgotCodeSent(true);
+      setForgotSuccessMessage(res.message || 'Kode verifikasi telah dikirim ke email Anda.');
+      if (res.token_debug) {
+        setForgotToken(res.token_debug);
+      }
+      Alert.alert(
+        'Kode Verifikasi Terkirim',
+        'Kode 6-digit dan link reset telah dikirim ke ' + targetEmail + '. Silakan periksa kotak masuk atau spam email Anda.'
+      );
+    } catch (err) {
+      const msg = err.message || 'Gagal mengirim kode reset. Pastikan email terdaftar.';
+      setErrorMessage(msg);
+      Alert.alert('Gagal Mengirim', msg);
+    } finally {
+      setLoading(false);
+      setLoadingType('');
+    }
+  };
+
+  // 6. Verifikasi Kode OTP & Simpan Password Baru
+  const handleResetPassword = async () => {
+    const targetEmail = forgotEmail.trim();
+    const token = forgotToken.trim();
+
+    if (!targetEmail) {
+      setErrorMessage('Harap isi alamat email.');
+      return;
+    }
+    if (!token) {
+      setErrorMessage('Harap isi kode verifikasi 6-digit dari email.');
+      return;
+    }
+    if (!forgotNewPassword || forgotNewPassword.length < 6) {
+      setErrorMessage('Kata sandi baru minimal 6 karakter.');
+      return;
+    }
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      setErrorMessage('Konfirmasi kata sandi baru tidak cocok.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage('');
+    setLoadingType('forgot_reset');
+
+    try {
+      await authApi.resetPassword({
+        email: targetEmail,
+        token: token,
+        password: forgotNewPassword,
+        password_confirmation: forgotConfirmPassword,
+      });
+
+      Alert.alert(
+        'Berhasil Diperbarui',
+        'Kata sandi Anda berhasil diperbarui! Silakan masuk dengan kata sandi baru.',
+        [
+          {
+            text: 'Masuk Sekarang',
+            onPress: () => {
+              setEmail(targetEmail);
+              setPassword(forgotNewPassword);
+              setAuthMode('login');
+              setForgotCodeSent(false);
+              setForgotToken('');
+              setForgotNewPassword('');
+              setForgotConfirmPassword('');
+              setForgotSuccessMessage('');
+            },
+          },
+        ]
+      );
+    } catch (err) {
+      const msg = err.message || 'Gagal mereset kata sandi. Periksa kembali kode verifikasi.';
+      setErrorMessage(msg);
+      Alert.alert('Gagal Mereset', msg);
+    } finally {
+      setLoading(false);
+      setLoadingType('');
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -194,19 +299,9 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Control Bar: Platform Badge & Theme Toggle */}
+        {/* Top Control Bar: Theme Toggle */}
         <View style={styles.topControlRow}>
-          <View style={[styles.platformBadge, isIOS ? styles.iosBadge : styles.androidBadge]}>
-            <Ionicons
-              name={isIOS ? 'logo-apple' : 'logo-android'}
-              size={13}
-              color={isIOS ? c.iosBadge : c.androidBadge}
-            />
-            <Text style={[styles.platformText, isIOS ? styles.iosText : styles.androidText]}>
-              {devicePlatform}
-            </Text>
-          </View>
-
+          <View />
           <TouchableOpacity
             style={styles.themeToggleBtn}
             onPress={toggleTheme}
@@ -269,6 +364,22 @@ export default function LoginScreen() {
               Daftar Klien Baru
             </Text>
           </TouchableOpacity>
+
+          {authMode === 'forgot' && (
+            <TouchableOpacity
+              style={[styles.authTabBtn, styles.authTabBtnActive]}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name="key-outline"
+                size={16}
+                color={c.primary}
+              />
+              <Text style={[styles.authTabBtnText, styles.authTabBtnTextActive]}>
+                Lupa Sandi
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Error Notification Box */}
@@ -520,7 +631,7 @@ export default function LoginScreen() {
                 style={styles.input}
                 value={email}
                 onChangeText={setEmail}
-                placeholder="admin@dapurgemoy.com"
+                placeholder="@gmail.com"
                 placeholderTextColor={c.textMuted}
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -528,7 +639,21 @@ export default function LoginScreen() {
             </View>
 
             {/* Password Input */}
-            <Text style={styles.fieldLabel}>Kata Sandi</Text>
+            <View style={styles.fieldLabelRow}>
+              <Text style={styles.fieldLabel}>Kata Sandi</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setErrorMessage('');
+                  setForgotEmail(email);
+                  setForgotCodeSent(false);
+                  setForgotSuccessMessage('');
+                  setAuthMode('forgot');
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.forgotPasswordText}>Lupa Password?</Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.inputWrapper}>
               <Ionicons name="lock-closed-outline" size={18} color={c.textMuted} style={styles.inputIcon} />
               <TextInput
@@ -632,25 +757,204 @@ export default function LoginScreen() {
           </View>
         )}
 
-        {/* Server Config Bar (Bottom) */}
-        <TouchableOpacity
-          style={styles.serverConfigBar}
-          onPress={() => setShowServerModal(true)}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="hardware-chip-outline" size={16} color={c.textSecondary} />
-          <Text style={styles.serverConfigText} numberOfLines={1}>
-            Server API: {apiUrl}
-          </Text>
-          <Ionicons name="settings-outline" size={14} color={c.primaryLight} />
-        </TouchableOpacity>
-      </ScrollView>
+        {/* ========================================================================= */}
+        {/* VIEW 3: FORM LUPA & RESET PASSWORD (DIKIRIM KE EMAIL)                     */}
+        {/* ========================================================================= */}
+        {authMode === 'forgot' && (
+          <View style={styles.card}>
+            {/* Top Back Row */}
+            <TouchableOpacity
+              style={styles.backToLoginBtn}
+              onPress={() => {
+                setErrorMessage('');
+                setAuthMode('login');
+              }}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="arrow-back" size={16} color={c.primaryLight} />
+              <Text style={styles.backToLoginText}>Kembali ke Halaman Masuk</Text>
+            </TouchableOpacity>
 
-      {/* Global Server Config Modal */}
-      <ServerConfigModal
-        visible={showServerModal}
-        onClose={() => setShowServerModal(false)}
-      />
+            <View style={styles.cardHeaderRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>Reset Kata Sandi Akun</Text>
+                <Text style={styles.cardSubtitle}>
+                  {!forgotCodeSent
+                    ? 'Masukkan email Anda untuk menerima kode verifikasi 6-digit & link reset.'
+                    : 'Kode telah dikirim. Masukkan kode verifikasi 6-digit & kata sandi baru Anda.'}
+                </Text>
+              </View>
+            </View>
+
+            {/* Email Input */}
+            <Text style={styles.fieldLabel}>
+              Alamat Email Terdaftar <Text style={{ color: c.danger }}>*</Text>
+            </Text>
+            <View style={styles.inputWrapper}>
+              <Ionicons name="mail-outline" size={18} color={c.textMuted} style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={forgotEmail}
+                onChangeText={setForgotEmail}
+                placeholder="nama_email@gmail.com"
+                placeholderTextColor={c.textMuted}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+
+            {/* Tombol Kirim Kode OTP via Email */}
+            <TouchableOpacity
+              style={[
+                styles.submitBtn,
+                forgotCodeSent && {
+                  backgroundColor: isDark ? c.surfaceHighlight : '#EEF2FF',
+                  borderColor: c.primaryLight,
+                  borderWidth: 1,
+                },
+                loading && loadingType === 'forgot_send' && styles.submitBtnDisabled,
+              ]}
+              onPress={handleSendForgotCode}
+              disabled={loading}
+              activeOpacity={0.8}
+            >
+              {loading && loadingType === 'forgot_send' ? (
+                <ActivityIndicator color={forgotCodeSent ? c.primaryLight : '#fff'} size="small" />
+              ) : (
+                <>
+                  <Ionicons
+                    name={forgotCodeSent ? 'refresh-outline' : 'paper-plane-outline'}
+                    size={16}
+                    color={forgotCodeSent ? c.primaryLight : '#fff'}
+                  />
+                  <Text style={[styles.submitBtnText, forgotCodeSent && { color: c.primaryLight }]}>
+                    {forgotCodeSent ? 'Kirim Ulang Kode ke Email' : 'Kirim Kode Verifikasi ke Email'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            {/* Banner Konfirmasi Kode Berhasil Dikirim */}
+            {forgotCodeSent && (
+              <View style={styles.otpNoticeBox}>
+                <Ionicons name="checkmark-circle" size={20} color={c.income} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.otpNoticeTitle}>Kode Verifikasi Terkirim!</Text>
+                  <Text style={styles.otpNoticeText}>
+                    Silakan periksa kotak masuk atau spam email {forgotEmail}. Masukkan kode 6-digit di bawah ini:
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {/* Form Input Kode & Password Baru (Tampil setelah kode dikirim) */}
+            {forgotCodeSent && (
+              <View style={{ marginTop: 10 }}>
+                {/* Kode Verifikasi 6-Digit */}
+                <Text style={styles.fieldLabel}>
+                  Kode Verifikasi 6-Digit (Token) <Text style={{ color: c.danger }}>*</Text>
+                </Text>
+                <View style={[styles.inputWrapper, { borderColor: c.primaryLight }]}>
+                  <Ionicons name="key-outline" size={18} color={c.primaryLight} style={styles.inputIcon} />
+                  <TextInput
+                    style={[styles.input, { fontWeight: '700', letterSpacing: 2, color: c.primaryLight }]}
+                    value={forgotToken}
+                    onChangeText={setForgotToken}
+                    placeholder="Contoh: 123456"
+                    placeholderTextColor={c.textMuted}
+                    keyboardType="number-pad"
+                    maxLength={10}
+                  />
+                </View>
+
+                {/* Kata Sandi Baru */}
+                <Text style={styles.fieldLabel}>
+                  Kata Sandi Baru <Text style={{ color: c.danger }}>*</Text>
+                </Text>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={18} color={c.textMuted} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    value={forgotNewPassword}
+                    onChangeText={setForgotNewPassword}
+                    placeholder="Minimal 6 karakter"
+                    placeholderTextColor={c.textMuted}
+                    secureTextEntry={!forgotShowPassword}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setForgotShowPassword(!forgotShowPassword)}
+                    style={styles.eyeBtn}
+                  >
+                    <Ionicons
+                      name={forgotShowPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={18}
+                      color={c.textMuted}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Konfirmasi Kata Sandi Baru */}
+                <Text style={styles.fieldLabel}>
+                  Ulangi Kata Sandi Baru <Text style={{ color: c.danger }}>*</Text>
+                </Text>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={18} color={c.textMuted} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    value={forgotConfirmPassword}
+                    onChangeText={setForgotConfirmPassword}
+                    placeholder="Ulangi kata sandi baru"
+                    placeholderTextColor={c.textMuted}
+                    secureTextEntry={!forgotShowConfirmPassword}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setForgotShowConfirmPassword(!forgotShowConfirmPassword)}
+                    style={styles.eyeBtn}
+                  >
+                    <Ionicons
+                      name={forgotShowConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={18}
+                      color={c.textMuted}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Tombol Simpan Password Baru */}
+                <TouchableOpacity
+                  style={[styles.submitRegisterBtn, loading && loadingType === 'forgot_reset' && styles.submitBtnDisabled]}
+                  onPress={handleResetPassword}
+                  disabled={loading}
+                  activeOpacity={0.8}
+                >
+                  {loading && loadingType === 'forgot_reset' ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                  ) : (
+                    <>
+                      <Ionicons name="checkmark-circle" size={18} color="#fff" />
+                      <Text style={styles.submitRegisterBtnText}>Simpan & Perbarui Kata Sandi</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Footer Back Link */}
+            <TouchableOpacity
+              style={styles.switchModeLink}
+              onPress={() => {
+                setErrorMessage('');
+                setAuthMode('login');
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.switchModeText}>
+                Sudah ingat kata sandi Anda? <Text style={styles.switchModeHighlight}>Masuk Sekarang →</Text>
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -898,6 +1202,51 @@ const getStyles = (colors, isDark) =>
       color: colors.textPrimary,
       marginBottom: 5,
       marginTop: 6,
+    },
+    fieldLabelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 5,
+      marginTop: 6,
+    },
+    forgotPasswordText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.primaryLight,
+    },
+    backToLoginBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 12,
+    },
+    backToLoginText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.primaryLight,
+    },
+    otpNoticeBox: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+      borderWidth: 1,
+      borderColor: 'rgba(16, 185, 129, 0.25)',
+      borderRadius: 12,
+      padding: 12,
+      marginTop: 14,
+    },
+    otpNoticeTitle: {
+      fontSize: 12,
+      fontWeight: '800',
+      color: colors.income,
+      marginBottom: 2,
+    },
+    otpNoticeText: {
+      fontSize: 11,
+      color: colors.textSecondary,
+      lineHeight: 16,
     },
     inputWrapper: {
       flexDirection: 'row',

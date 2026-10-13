@@ -14,7 +14,6 @@ import { colors } from './src/theme/colors';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import Header from './src/components/Header';
-import ServerConfigModal from './src/components/ServerConfigModal';
 import LoginScreen from './src/screens/LoginScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import TransactionsScreen from './src/screens/TransactionsScreen';
@@ -28,7 +27,6 @@ function MainAppShell() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard', 'transactions', 'new', 'reports', 'settings'
   const [newTrxInitialType, setNewTrxInitialType] = useState('income');
-  const [showServerModal, setShowServerModal] = useState(false);
 
   if (isLoading) {
     return (
@@ -37,7 +35,7 @@ function MainAppShell() {
         <View style={[styles.splashLogoCircle, { backgroundColor: themeColors.surfaceHighlight, borderColor: themeColors.surfaceBorder }]}>
           <Ionicons name="pie-chart" size={44} color={themeColors.primaryLight} />
         </View>
-        <Text style={[styles.splashTitle, { color: themeColors.textPrimary }]}>Akuntansi Enterprise</Text>
+        <Text style={[styles.splashTitle, { color: themeColors.textPrimary }]}>AkuntansiKU</Text>
         <Text style={[styles.splashSubtitle, { color: themeColors.textSecondary }]}>Memuat konfigurasi multi-device...</Text>
         <ActivityIndicator size="large" color={themeColors.primaryLight} style={{ marginTop: 20 }} />
       </View>
@@ -66,7 +64,7 @@ function MainAppShell() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={themeColors.surface} />
 
       {/* Top Header */}
-      <Header onOpenServerConfig={() => setShowServerModal(true)} />
+      <Header />
 
       {/* Tab Screen Content */}
       <View key={isDark ? 'dark' : 'light'} style={styles.mainContent}>
@@ -212,11 +210,6 @@ function MainAppShell() {
         </TouchableOpacity>
       </View>
 
-      {/* Global Server Config Modal */}
-      <ServerConfigModal
-        visible={showServerModal}
-        onClose={() => setShowServerModal(false)}
-      />
     </SafeAreaView>
   );
 }

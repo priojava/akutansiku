@@ -1,14 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { colors } from '../theme/colors';
 
-export default function Header({ onOpenServerConfig, title, subtitle }) {
+export default function Header({ title, subtitle }) {
   const { activeCompany, user } = useAuth();
-  const { colors: c, isDark } = useTheme();
-  const isIOS = Platform.OS === 'ios';
+  const { colors: c, isDark, toggleTheme } = useTheme();
 
   const companyName = title || activeCompany?.name || 'Sistem Akuntansi';
   const companyCity = subtitle || activeCompany?.city || 'Enterprise Multi-Device';
@@ -36,28 +35,18 @@ export default function Header({ onOpenServerConfig, title, subtitle }) {
       </View>
 
       <View style={styles.rightRow}>
-        {/* Platform Badge (iPhone / Android) */}
-        <View style={[styles.platformBadge, isIOS ? styles.iosBadge : styles.androidBadge]}>
+        {/* Quick Theme Toggle (Light / Dark) */}
+        <TouchableOpacity
+          style={[styles.themeToggleBtn, { backgroundColor: c.surfaceHighlight, borderColor: c.surfaceBorder }]}
+          onPress={toggleTheme}
+          activeOpacity={0.7}
+        >
           <Ionicons
-            name={isIOS ? 'logo-apple' : 'logo-android'}
-            size={12}
-            color={isIOS ? c.iosBadge : c.androidBadge}
+            name={isDark ? 'sunny' : 'moon'}
+            size={16}
+            color={isDark ? '#F59E0B' : '#6366F1'}
           />
-          <Text style={[styles.platformText, isIOS ? styles.iosText : styles.androidText]}>
-            {isIOS ? 'iPhone' : 'Android'}
-          </Text>
-        </View>
-
-        {/* Server & Connectivity Settings Button */}
-        {onOpenServerConfig && (
-          <TouchableOpacity
-            style={styles.serverConfigBtn}
-            onPress={onOpenServerConfig}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="hardware-chip-outline" size={17} color={c.textSecondary} />
-          </TouchableOpacity>
-        )}
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -134,42 +123,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  platformBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 4,
-  },
-  iosBadge: {
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.25)',
-  },
-  androidBadge: {
-    backgroundColor: 'rgba(74, 222, 128, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(74, 222, 128, 0.25)',
-  },
-  platformText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  iosText: {
-    color: colors.iosBadge,
-  },
-  androidText: {
-    color: colors.androidBadge,
-  },
-  serverConfigBtn: {
-    width: 32,
-    height: 32,
+  themeToggleBtn: {
+    width: 34,
+    height: 34,
     borderRadius: 10,
-    backgroundColor: colors.surfaceHighlight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
 });
