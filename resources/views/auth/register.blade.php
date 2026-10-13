@@ -224,8 +224,8 @@
                                 <div class="text-[10px] text-slate-500">Pasang di HP &bull; Sinkronisasi Cloud</div>
                             </div>
                         </div>
-                        <a href="{{ asset('downloads/akuntansi.apk') }}" download="akuntansi.apk"
-                           class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center space-x-1.5">
+                        <a href="{{ asset('downloads/akutansiku.apk') }}" download="akutansiku.apk"
+                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center space-x-1.5">
                             <i class="fa-solid fa-download text-[10px]"></i>
                             <span>Unduh APK</span>
                         </a>

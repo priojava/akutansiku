@@ -18,12 +18,24 @@ class ResetPasswordMail extends Mailable
         public string $token,
         public string $resetUrl,
         public int $expireMinutes = 60
-    ) {}
+    ) {
+    }
 
     public function envelope(): Envelope
     {
+        $appName = config('mail.from.name');
+        if (empty($appName) || $appName === 'Akuntansiku') {
+            $appName = config('app.name');
+        }
+        if (empty($appName) || $appName === 'Akuntansiku') {
+            $appName = 'Akuntansiku';
+        }
+
+        $fromAddress = config('mail.from.address', 'noreplyprio@dayanatura.com');
+
         return new Envelope(
-            subject: '[' . config('app.name', 'Akuntansiku') . '] Kode & Tautan Reset Kata Sandi Anda',
+            from: new \Illuminate\Mail\Mailables\Address($fromAddress, $appName),
+            subject: '[' . $appName . '] Kode & Tautan Reset Kata Sandi Anda',
         );
     }
 
