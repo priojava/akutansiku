@@ -89,6 +89,8 @@
         /* Accurate MDI Multi-Tab Display Management */
         html.in-tab-mode #top-app-header,
         html.in-tab-mode #app-sidebar,
+        html.in-tab-mode #app-rail-sidebar,
+        html.in-tab-mode #sidebar-new-popover,
         html.in-tab-mode #master-tab-workspace {
             display: none !important;
         }
@@ -122,8 +124,8 @@
 
         .accurate-tab-item.active {
             background-color: #ffffff !important;
-            color: #1e40af !important;
-            border-top: 3px solid #2563eb !important;
+            color: #0f172a !important;
+            border-top: 3px solid #e11d48 !important;
             border-bottom: 1px solid #ffffff !important;
             box-shadow: 0 -2px 6px -1px rgba(0, 0, 0, 0.04) !important;
             font-weight: 700 !important;
@@ -261,7 +263,36 @@
 </head>
 
 <body class="h-screen overflow-hidden flex flex-col antialiased bg-slate-50 text-slate-800"
-    x-data="{ sidebarOpen: true, mobileMenuOpen: false }">
+    x-data="{
+        sidebarMode: (localStorage.getItem('sidebar_mode') || 'new'),
+        sidebarOpen: true,
+        mobileMenuOpen: false,
+        activeRail: 'reports',
+        popoverOpen: false,
+        popoverPinned: (localStorage.getItem('sidebar_pinned') === 'true'),
+        menuFilter: '',
+        openRailMenu(cat) {
+            if (this.activeRail === cat && this.popoverOpen) {
+                if (!this.popoverPinned) {
+                    this.popoverOpen = false;
+                }
+            } else {
+                this.activeRail = cat;
+                this.popoverOpen = true;
+                this.menuFilter = '';
+            }
+        },
+        togglePin() {
+            this.popoverPinned = !this.popoverPinned;
+            localStorage.setItem('sidebar_pinned', this.popoverPinned ? 'true' : 'false');
+        },
+        closePopover(force = false) {
+            if (force || !this.popoverPinned) {
+                this.popoverOpen = false;
+            }
+        }
+    }"
+    @keydown.escape.window="closePopover(true)">
 
     @php
         $currentUser = auth()->user() ?? \App\Models\User::first();
@@ -329,11 +360,31 @@
                 </div>
             </a>
 
-            <!-- MDI Multi-Tab Indicator Badge -->
-            <div
-                class="hidden xl:flex items-center space-x-1.5 px-2.5 py-1 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-xl text-blue-800 text-[11px] font-bold shadow-2xs">
-                <i class="fa-solid fa-table-columns text-blue-600 text-xs"></i>
-                <span>Multi-Tab Active</span>
+            <!-- SIDEBAR MODE SWITCHER: NEW VS KLASIK (Sesuai Desain v2) -->
+            <div class="flex items-center space-x-1 bg-slate-100/90 p-0.5 sm:p-1 rounded-2xl border border-slate-200/90 shadow-2xs">
+                <!-- Tombol Sidebar New -->
+                <button type="button"
+                    @click="sidebarMode = 'new'; localStorage.setItem('sidebar_mode', 'new');"
+                    :class="sidebarMode === 'new' 
+                        ? 'bg-rose-50 border-rose-200 text-rose-600 shadow-xs font-bold' 
+                        : 'text-slate-500 hover:text-slate-800 border-transparent hover:bg-white/60 font-semibold'"
+                    class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer"
+                    title="Beralih ke Sidebar Modern (Pop-up Card Grid)">
+                    <i class="fa-solid fa-shapes text-rose-500 text-xs"></i>
+                    <span>Sidebar New</span>
+                </button>
+
+                <!-- Tombol Sidebar Klasik -->
+                <button type="button"
+                    @click="sidebarMode = 'classic'; localStorage.setItem('sidebar_mode', 'classic'); closePopover(true);"
+                    :class="sidebarMode === 'classic' 
+                        ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-xs font-bold' 
+                        : 'text-slate-500 hover:text-slate-800 border-transparent hover:bg-white/60 font-semibold'"
+                    class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer"
+                    title="Beralih ke Sidebar Klasik (Pohon Menu)">
+                    <i class="fa-solid fa-forward-step text-xs" :class="sidebarMode === 'classic' ? 'text-blue-600' : 'text-slate-400'"></i>
+                    <span>Sidebar Klasik</span>
+                </button>
             </div>
         </div>
 
@@ -473,10 +524,16 @@
         <div x-show="mobileMenuOpen" @click="mobileMenuOpen = false" x-cloak
             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-10 lg:hidden transition-opacity"></div>
 
-        <!-- LEFT SIDEBAR (Fixed / Sticky on Left) -->
+        <!-- LEFT SIDEBAR (Classic Vertical Tree) -->
         <aside id="app-sidebar"
-            class="w-64 bg-white/95 backdrop-blur-md border-r border-slate-200/80 flex-shrink-0 flex flex-col fixed lg:static inset-y-0 left-0 top-16 z-20 transition-transform duration-200 ease-in-out lg:translate-x-0 h-[calc(100vh-4rem)]"
-            :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+            class="w-64 bg-white/95 backdrop-blur-md border-r border-slate-200/80 flex-shrink-0 flex flex-col fixed lg:static inset-y-0 left-0 top-16 z-20 transition-transform duration-200 ease-in-out h-[calc(100vh-4rem)]"
+            :class="{
+                'translate-x-0': mobileMenuOpen,
+                '-translate-x-full lg:translate-x-0': !mobileMenuOpen && sidebarMode === 'classic',
+                'hidden lg:hidden': sidebarMode === 'new' && !mobileMenuOpen
+            }"
+            x-show="sidebarMode === 'classic' || mobileMenuOpen"
+            x-cloak>
 
             <div class="flex-1 overflow-y-auto sidebar-scroll p-3 space-y-3">
 
@@ -897,8 +954,688 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5 animate-pulse"></span>
                     {{ strtoupper($currentRole) }}
                 </span>
+        </aside>
+
+        <!-- MODERN SLIM RAIL SIDEBAR (Sidebar New) -->
+        <aside id="app-rail-sidebar"
+            x-show="sidebarMode === 'new'"
+            x-cloak
+            class="w-[72px] bg-[#0c1322] border-r border-slate-800 flex-shrink-0 flex flex-col justify-between items-center py-3 z-30 select-none shadow-xl transition-all duration-200 h-[calc(100vh-4rem)]">
+
+            <!-- Top Nav Icon Stack -->
+            <div class="w-full flex flex-col items-center space-y-2 overflow-y-auto no-scrollbar py-1">
+                <!-- 1. Home / Dashboard -->
+                <button type="button"
+                    @click="TabManager.openTab('{{ route('dashboard') }}', 'Dashboard', 'fa-solid fa-chart-pie'); closePopover();"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group hover:bg-slate-800/60"
+                    title="Dashboard Utama">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-blue-400 group-hover:bg-blue-500/10 transition-all">
+                        <i class="fa-solid fa-gauge-high text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-400 group-hover:text-slate-200 leading-none">Home</span>
+                </button>
+
+                <!-- 2. Transaksi -->
+                <button type="button"
+                    @click="openRailMenu('transaksi')"
+                    :class="activeRail === 'transaksi' && popoverOpen ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Menu Transaksi">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'transaksi' && popoverOpen ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-money-bill-transfer text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'transaksi' && popoverOpen ? 'text-indigo-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Transaksi</span>
+                </button>
+
+                <!-- 3. Master Data -->
+                @if(!in_array($currentRole, ['staff', 'cashier']))
+                <button type="button"
+                    @click="openRailMenu('master')"
+                    :class="activeRail === 'master' && popoverOpen ? 'bg-sky-600/20 text-sky-400 ring-1 ring-sky-500/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Master Data & Bagan Akun">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'master' && popoverOpen ? 'bg-gradient-to-tr from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-600/30' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-database text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'master' && popoverOpen ? 'text-sky-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Master</span>
+                </button>
+
+                <!-- 4. Aset Tetap -->
+                <button type="button"
+                    @click="openRailMenu('asset')"
+                    :class="activeRail === 'asset' && popoverOpen ? 'bg-emerald-600/20 text-emerald-400 ring-1 ring-emerald-500/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Aset Tetap & Depresiasi">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'asset' && popoverOpen ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-boxes-stacked text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'asset' && popoverOpen ? 'text-emerald-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Aset Tetap</span>
+                </button>
+
+                <!-- 5. Laporan (Active purple style matches screenshot!) -->
+                <button type="button"
+                    @click="openRailMenu('reports')"
+                    :class="activeRail === 'reports' && popoverOpen ? 'bg-purple-600/25 text-purple-400 ring-1 ring-purple-500/50' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Laporan Keuangan & Audit">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'reports' && popoverOpen ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/40' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-chart-column text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'reports' && popoverOpen ? 'text-purple-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Laporan</span>
+                </button>
+                @endif
+
+                <!-- 6. Sistem & Pengaturan -->
+                @if($currentRole === 'admin')
+                <button type="button"
+                    @click="openRailMenu('settings')"
+                    :class="activeRail === 'settings' && popoverOpen ? 'bg-slate-700/40 text-slate-200 ring-1 ring-slate-600/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Pengaturan Sistem & Hak Akses">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'settings' && popoverOpen ? 'bg-gradient-to-tr from-slate-700 to-slate-900 text-white shadow-lg shadow-slate-700/40' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-gear text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'settings' && popoverOpen ? 'text-slate-200 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Sistem</span>
+                </button>
+                @endif
+
+                <!-- 7. SaaS Master Admin (if superadmin) -->
+                @if($currentUser && ($currentUser->is_superadmin || $currentUser->email === 'superadmin@dapurgemoy.com' || request()->is('superadmin*')))
+                <button type="button"
+                    @click="openRailMenu('saas')"
+                    :class="activeRail === 'saas' && popoverOpen ? 'bg-amber-600/20 text-amber-400 ring-1 ring-amber-500/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
+                    class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
+                    title="Super Admin SaaS Control">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                        :class="activeRail === 'saas' && popoverOpen ? 'bg-gradient-to-tr from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/30' : 'text-amber-400/80 group-hover:text-amber-300'">
+                        <i class="fa-solid fa-crown text-base"></i>
+                    </div>
+                    <span class="text-[10px] font-semibold leading-none"
+                        :class="activeRail === 'saas' && popoverOpen ? 'text-amber-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">SaaS</span>
+                </button>
+                @endif
+            </div>
+
+            <!-- Bottom Profile Initial Indicator -->
+            <div class="w-full flex flex-col items-center pt-2 border-t border-slate-800/80">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs font-black shadow-md cursor-pointer"
+                    title="{{ $currentUser->name }} ({{ strtoupper($currentRole) }})">
+                    {{ strtoupper(substr($currentUser->name ?? 'P', 0, 1)) }}
+                </div>
             </div>
         </aside>
+
+        <!-- POPOVER BACKDROP (Only active when NOT pinned for smooth click-away close) -->
+        <div x-show="sidebarMode === 'new' && popoverOpen && !popoverPinned"
+            @click="closePopover()"
+            x-cloak
+            class="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-[1px] transition-opacity"></div>
+
+        <!-- FLOATING POPOVER MODAL (SIDEBAR NEW CARDS GRID) -->
+        <div id="sidebar-new-popover"
+            x-show="sidebarMode === 'new' && popoverOpen"
+            x-cloak
+            @click.outside="closePopover()"
+            class="fixed left-20 top-[4.5rem] z-40 w-[94vw] sm:w-[640px] md:w-[740px] lg:w-[800px] max-w-[840px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-5 sm:p-6 transition-all duration-200 animate-in fade-in zoom-in-95 select-none">
+
+            <!-- POPOVER HEADER -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                <!-- Category Icon & Title with Colored Underline -->
+                <div class="flex items-center space-x-3">
+                    <!-- Icon per Category -->
+                    <template x-if="activeRail === 'reports'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-purple-600/30">
+                            <i class="fa-solid fa-chart-column text-base"></i>
+                        </div>
+                    </template>
+                    <template x-if="activeRail === 'transaksi'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30">
+                            <i class="fa-solid fa-money-bill-transfer text-base"></i>
+                        </div>
+                    </template>
+                    <template x-if="activeRail === 'master'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-600/30">
+                            <i class="fa-solid fa-database text-base"></i>
+                        </div>
+                    </template>
+                    <template x-if="activeRail === 'asset'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30">
+                            <i class="fa-solid fa-boxes-stacked text-base"></i>
+                        </div>
+                    </template>
+                    <template x-if="activeRail === 'settings'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-slate-700 to-slate-900 text-white flex items-center justify-center shadow-md shadow-slate-700/30">
+                            <i class="fa-solid fa-gear text-base"></i>
+                        </div>
+                    </template>
+                    <template x-if="activeRail === 'saas'">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-amber-500/30">
+                            <i class="fa-solid fa-crown text-base"></i>
+                        </div>
+                    </template>
+
+                    <!-- Title with underline -->
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                            <span x-show="activeRail === 'reports'" class="border-b-2 border-purple-600 pb-0.5">Laporan</span>
+                            <span x-show="activeRail === 'transaksi'" class="border-b-2 border-indigo-600 pb-0.5">Transaksi</span>
+                            <span x-show="activeRail === 'master'" class="border-b-2 border-sky-600 pb-0.5">Master Data</span>
+                            <span x-show="activeRail === 'asset'" class="border-b-2 border-emerald-600 pb-0.5">Aset Tetap</span>
+                            <span x-show="activeRail === 'settings'" class="border-b-2 border-slate-700 pb-0.5">Sistem & Akses</span>
+                            <span x-show="activeRail === 'saas'" class="border-b-2 border-amber-600 pb-0.5">Master SaaS</span>
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Center Search Input & Action Controls -->
+                <div class="flex items-center space-x-2">
+                    <!-- Search / Filter Menu Input -->
+                    <div class="relative w-36 sm:w-56 md:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text"
+                            x-model="menuFilter"
+                            placeholder="Filter menu..."
+                            class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-slate-400">
+                        <button x-show="menuFilter" @click="menuFilter = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px]">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Pin Button (📌) -->
+                    <button type="button"
+                        @click="togglePin()"
+                        :class="popoverPinned ? 'bg-blue-50 text-blue-600 border-blue-300 ring-2 ring-blue-100 font-bold' : 'bg-slate-50 text-slate-400 hover:text-slate-600 border-slate-200'"
+                        class="w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                        :title="popoverPinned ? 'Pin Aktif: Menu tetap terbuka saat klik di luar' : 'Klik untuk Pin menu agar tetap terbuka'">
+                        <i class="fa-solid fa-thumbtack text-xs" :class="{ '-rotate-45': !popoverPinned }"></i>
+                    </button>
+
+                    <!-- Close Button (✕) -->
+                    <button type="button"
+                        @click="closePopover(true)"
+                        class="w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-400 flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                        title="Tutup Menu (ESC)">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- POPOVER BODY: 4-COLUMN RESPONSIVE CARD GRID -->
+            <div class="py-3.5 max-h-[62vh] overflow-y-auto sidebar-scroll">
+
+                <!-- 1. CATEGORY: LAPORAN (Matches user screenshot 1 exactly!) -->
+                @if(!in_array($currentRole, ['staff', 'cashier']))
+                <div x-show="activeRail === 'reports'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 1.1 Jurnal Umum -->
+                    <a href="{{ route('reports.journal') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'jurnal umum audit'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Jurnal Umum" data-tab-icon="fa-solid fa-receipt">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-receipt text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Jurnal Umum</span>
+                    </a>
+
+                    <!-- 1.2 Laba Rugi (P&L) -->
+                    <a href="{{ route('reports.profit_loss') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'laba rugi profit loss p&l'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Laba Rugi (P&L)" data-tab-icon="fa-solid fa-chart-line">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-chart-line text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Laba Rugi (P&L)</span>
+                    </a>
+
+                    <!-- 1.3 Neraca Keuangan -->
+                    <a href="{{ route('reports.balance_sheet') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'neraca keuangan balance sheet aktiva pasiva'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Neraca Keuangan" data-tab-icon="fa-solid fa-scale-balanced">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-scale-balanced text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Neraca Keuangan</span>
+                    </a>
+
+                    <!-- 1.4 Neraca Saldo -->
+                    <a href="{{ route('reports.trial_balance') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'neraca saldo trial balance'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Neraca Saldo" data-tab-icon="fa-solid fa-scale-unbalanced">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-scale-unbalanced text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Neraca Saldo</span>
+                    </a>
+
+                    <!-- 1.5 Buku Besar (Ledger) -->
+                    <a href="{{ route('reports.general_ledger') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'buku besar general ledger buku transaksi'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Buku Besar (Ledger)" data-tab-icon="fa-solid fa-book-journal-whills">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-book-journal-whills text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Buku Besar (Ledger)</span>
+                    </a>
+
+                    <!-- 1.6 Arus Kas -->
+                    <a href="{{ route('reports.cash_flow') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'arus kas cash flow kas masuk kas keluar'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-purple-200/80 bg-purple-50/20 hover:bg-white hover:border-purple-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Arus Kas" data-tab-icon="fa-solid fa-money-bill-trend-up">
+                        <div class="w-12 h-12 rounded-xl bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-money-bill-trend-up text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-purple-600 leading-snug">Arus Kas</span>
+                    </a>
+
+                    <!-- 1.7 Beban Operasional -->
+                    <a href="{{ route('reports.operating_expenses') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'beban operasional expense pengeluaran biaya'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-purple-200/80 bg-purple-50/20 hover:bg-white hover:border-rose-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Beban Operasional" data-tab-icon="fa-solid fa-file-invoice-dollar">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-rose-600 leading-snug">Beban Operasional</span>
+                    </a>
+                </div>
+                @endif
+
+                <!-- 2. CATEGORY: TRANSAKSI -->
+                <div x-show="activeRail === 'transaksi'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 2.1 Catat Transaksi -->
+                    <a href="{{ route('transactions.create') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'catat transaksi baru tambah jurnal'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Catat Transaksi" data-tab-icon="fa-solid fa-circle-plus">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-circle-plus text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 leading-snug">Catat Transaksi</span>
+                    </a>
+
+                    <!-- 2.2 Riwayat Transaksi -->
+                    <a href="{{ route('transactions.history') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'riwayat transaksi history daftar mutasi'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-blue-200/80 bg-blue-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Riwayat Transaksi" data-tab-icon="fa-solid fa-clock-rotate-left">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Riwayat Transaksi</span>
+                    </a>
+
+                    <!-- 2.3 Asisten AI Gemini -->
+                    <a href="{{ route('transactions.create') }}?ai=1"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'ai gemini asisten artificial intelligence otomatis'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-purple-200/80 bg-purple-50/20 hover:bg-white hover:border-purple-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Asisten AI Gemini" data-tab-icon="fa-solid fa-wand-magic-sparkles">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-purple-600 leading-snug">Asisten AI Gemini</span>
+                    </a>
+
+                    <!-- 2.4 Jurnal Penyesuaian -->
+                    <a href="{{ route('transactions.create') }}?type=adjustment"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'jurnal penyesuaian adjusting entry'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Jurnal Penyesuaian" data-tab-icon="fa-solid fa-sliders">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-sliders text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Jurnal Penyesuaian</span>
+                    </a>
+                </div>
+
+                <!-- 3. CATEGORY: MASTER DATA -->
+                @if(!in_array($currentRole, ['staff', 'cashier']))
+                <div x-show="activeRail === 'master'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 3.1 Bagan Akun (COA) -->
+                    <a href="{{ route('master.accounts') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'akun coa bagan chart of accounts'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 bg-sky-50/20 hover:bg-white hover:border-sky-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Bagan Akun (COA)" data-tab-icon="fa-solid fa-database">
+                        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-database text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-sky-600 leading-snug">Akun (COA)</span>
+                    </a>
+
+                    <!-- 3.2 Departemen -->
+                    <a href="{{ route('master.departments') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'departemen divisi unit kerja cost center'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-blue-200/80 bg-blue-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Departemen" data-tab-icon="fa-solid fa-sitemap">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-sitemap text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Departemen</span>
+                    </a>
+
+                    <!-- 3.3 Proyek (Project) -->
+                    <a href="{{ route('master.projects') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'proyek project profit center cost'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/20 hover:bg-white hover:border-indigo-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Proyek (Project)" data-tab-icon="fa-solid fa-diagram-project">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-diagram-project text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 leading-snug">Proyek (Project)</span>
+                    </a>
+
+                    <!-- 3.4 Tutup Buku -->
+                    <a href="{{ route('closing.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'tutup buku closing akhir bulan periode tahun'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-rose-200/80 bg-rose-50/20 hover:bg-white hover:border-rose-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Tutup Buku" data-tab-icon="fa-solid fa-calculator">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-calculator text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-rose-600 leading-snug">Tutup Buku</span>
+                    </a>
+
+                    <!-- 3.5 Pelanggan & Vendor -->
+                    <a href="{{ route('master.contacts') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'pelanggan vendor kontak supplier customer rekanan'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Pelanggan & Vendor" data-tab-icon="fa-solid fa-address-book">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-address-book text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 leading-snug">Pelanggan & Vendor</span>
+                    </a>
+
+                    <!-- 3.6 Metode Bayar -->
+                    <a href="{{ route('master.payment_methods') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'metode bayar bank kas transfer qris rekening'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Metode Bayar" data-tab-icon="fa-solid fa-credit-card">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-credit-card text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Metode Bayar</span>
+                    </a>
+
+                    <!-- 3.7 Master Pajak -->
+                    <a href="{{ route('master.taxes') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'master pajak ppn pph djp tarif'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-orange-200/80 bg-orange-50/20 hover:bg-white hover:border-orange-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Master Pajak" data-tab-icon="fa-solid fa-receipt">
+                        <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-receipt text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-orange-600 leading-snug">Master Pajak</span>
+                    </a>
+
+                    <!-- 3.8 Tag / Label -->
+                    <a href="{{ route('master.tags') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'tag label kategori bebas transaksi'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-teal-200/80 bg-teal-50/20 hover:bg-white hover:border-teal-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Tag / Label" data-tab-icon="fa-solid fa-tags">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-tags text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-teal-600 leading-snug">Tag / Label</span>
+                    </a>
+                </div>
+                @endif
+
+                <!-- 4. CATEGORY: ASET TETAP -->
+                @if(!in_array($currentRole, ['staff', 'cashier']))
+                <div x-show="activeRail === 'asset'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 4.1 Daftar Aset & Susut -->
+                    <a href="{{ route('assets.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'daftar aset tetap susut depresiasi aktiva'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-teal-200/80 bg-teal-50/20 hover:bg-white hover:border-teal-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Daftar Aset" data-tab-icon="fa-solid fa-boxes-stacked">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-teal-600 leading-snug">Daftar Aset & Susut</span>
+                    </a>
+
+                    <!-- 4.2 Tambah Aset Baru -->
+                    <a href="{{ route('assets.create') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'tambah aset baru perolehan pembelian'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Tambah Aset" data-tab-icon="fa-solid fa-circle-plus">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-circle-plus text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 leading-snug">+ Tambah Aset</span>
+                    </a>
+
+                    <!-- 4.3 Tipe Aset Tetap -->
+                    <a href="{{ route('master.asset_types') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'tipe aset kategori golongan tarif susut'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/20 hover:bg-white hover:border-indigo-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Master Tipe Aset" data-tab-icon="fa-solid fa-tags">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-tags text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 leading-snug">Tipe Aset Tetap</span>
+                    </a>
+                </div>
+                @endif
+
+                <!-- 5. CATEGORY: SISTEM & PENGATURAN -->
+                @if($currentRole === 'admin')
+                <div x-show="activeRail === 'settings'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 5.1 Pengaturan Utama -->
+                    <a href="{{ route('settings.main') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'pengaturan utama config sistem profile perusahaan'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-slate-50/20 hover:bg-white hover:border-slate-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Pengaturan Utama" data-tab-icon="fa-solid fa-gear">
+                        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-gear text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-slate-900 leading-snug">Pengaturan Utama</span>
+                    </a>
+
+                    <!-- 5.2 Akun Perkiraan Default -->
+                    <a href="{{ route('settings.account_mappings') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'akun perkiraan default mapping pemetaan laba ditahan'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/20 hover:bg-white hover:border-indigo-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Akun Perkiraan" data-tab-icon="fa-solid fa-link">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-link text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 leading-snug">Akun Perkiraan</span>
+                    </a>
+
+                    <!-- 5.3 Karyawan & Akses -->
+                    <a href="{{ route('settings.employees') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'karyawan user staff hak akses auditor peran'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-blue-200/80 bg-blue-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Karyawan & Akses" data-tab-icon="fa-solid fa-users-gear">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-users-gear text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Karyawan & Akses</span>
+                    </a>
+
+                    <!-- 5.4 Profil & Keamanan -->
+                    <a href="{{ route('settings.profile') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'profil password ganti sandi keamanan akun'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Profil & Keamanan" data-tab-icon="fa-solid fa-user-shield">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-user-shield text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Profil Pengguna</span>
+                    </a>
+
+                    <!-- 5.5 Kelola Usaha / Perusahaan -->
+                    <a href="{{ route('company.switch') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'perusahaan cabang switch tenant usaha'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Kelola Usaha" data-tab-icon="fa-solid fa-building">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-building text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 leading-snug">Kelola Usaha</span>
+                    </a>
+
+                    <!-- 5.6 Status Langganan -->
+                    <a href="{{ route('subscription.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'langganan billing invoice perpanjang pro'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Langganan & Billing" data-tab-icon="fa-solid fa-crown">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-crown text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Langganan & Billing</span>
+                    </a>
+
+                    <!-- 5.7 Panduan Sistem -->
+                    <a href="{{ route('panduan') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'panduan sistem manual book modul bantuan'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-teal-200/80 bg-teal-50/20 hover:bg-white hover:border-teal-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Panduan Sistem" data-tab-icon="fa-solid fa-book-open">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-book-open text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-teal-600 leading-snug">Panduan Sistem</span>
+                    </a>
+
+                    <!-- 5.8 REST API Docs -->
+                    <a href="{{ route('docs.api') }}"
+                        target="_blank"
+                        x-show="!menuFilter || 'api docs developer rest json integration'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-cyan-200/80 bg-cyan-50/20 hover:bg-white hover:border-cyan-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        title="Buka Dokumentasi REST API">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-code text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-cyan-600 leading-snug">REST API Docs</span>
+                    </a>
+                </div>
+                @endif
+
+                <!-- 6. CATEGORY: SUPER ADMIN SAAS -->
+                @if($currentUser && ($currentUser->is_superadmin || $currentUser->email === 'superadmin@dapurgemoy.com' || request()->is('superadmin*')))
+                <div x-show="activeRail === 'saas'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 6.1 SaaS Overview -->
+                    <a href="{{ route('superadmin.dashboard') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'saas overview dashboard metrics mrr arr'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-purple-200/80 bg-purple-50/20 hover:bg-white hover:border-purple-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="SaaS Overview" data-tab-icon="fa-solid fa-chart-line">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-chart-line text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-purple-600 leading-snug">SaaS Overview</span>
+                    </a>
+
+                    <!-- 6.2 Semua Tenant -->
+                    <a href="{{ route('superadmin.tenants') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'semua tenant perusahan klien multi-tenant'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/20 hover:bg-white hover:border-indigo-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Semua Tenant" data-tab-icon="fa-solid fa-building-user">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-building-user text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 leading-snug">Semua Tenant</span>
+                    </a>
+
+                    <!-- 6.3 Semua Tagihan -->
+                    <a href="{{ route('superadmin.invoices') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'semua tagihan invoice pembayaran billing'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-blue-200/80 bg-blue-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Semua Tagihan" data-tab-icon="fa-solid fa-receipt">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-receipt text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Semua Tagihan</span>
+                    </a>
+
+                    <!-- 6.4 Payment Gateway -->
+                    <a href="{{ route('superadmin.payment_settings') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'payment gateway midtrans xendit tripay duitku'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Payment Gateway" data-tab-icon="fa-solid fa-credit-card">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-credit-card text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-600 leading-snug">Payment Gateway</span>
+                    </a>
+
+                    <!-- 6.5 Kelola Paket SaaS -->
+                    <a href="{{ route('superadmin.plans') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'kelola paket saas langganan pricing tier'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Kelola Paket SaaS" data-tab-icon="fa-solid fa-tags">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-tags text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Kelola Paket SaaS</span>
+                    </a>
+                </div>
+                @endif
+
+            </div>
+
+            <!-- POPOVER FOOTER -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-[11px] text-slate-400 select-none">
+                <div class="flex items-center space-x-1.5 text-slate-500 font-medium">
+                    <i class="fa-solid fa-cube text-slate-400 text-xs"></i>
+                    <span>Klik kartu untuk membuka tab kerja</span>
+                </div>
+                <div class="flex items-center space-x-1 text-slate-500">
+                    <span>Tekan</span>
+                    <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px] text-slate-700 font-bold shadow-2xs">ESC</kbd>
+                    <span>untuk tutup</span>
+                </div>
+            </div>
+        </div>
 
         <!-- MASTER ACCURATE MDI WORKSPACE (Hanya aktif & tampil di top-level window) -->
         <div id="master-tab-workspace"
@@ -1322,9 +2059,9 @@
                         this.openTab(resolvedInitial, initialTitle || 'Dashboard', initialIcon || 'fa-solid fa-chart-pie', true);
                     }
 
-                    // Intersepsi otomatis semua link di sidebar parent
+                    // Intersepsi otomatis semua link di sidebar parent (Klasik maupun Modern Rail / Popover)
                     document.addEventListener('click', function (e) {
-                        const link = e.target.closest('#app-sidebar a, a.open-in-tab, a[data-open-tab="true"]');
+                        const link = e.target.closest('#app-sidebar a, #app-rail-sidebar a, #sidebar-new-popover a, a.open-in-tab, a[data-open-tab="true"]');
                         if (!link) return;
 
                         const href = link.getAttribute('href');

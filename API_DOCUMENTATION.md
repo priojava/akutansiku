@@ -71,6 +71,8 @@ Accept: application/json
 | :--- | :--- | :--- |
 | `POST` | `/auth/login` | Login email & password ➡️ Dapatkan Bearer Token & Company ID aktif. |
 | `POST` | `/auth/register` | Mendaftarkan akun pemilik baru + provisioning otomatis perusahaan. |
+| `POST` | `/auth/forgot-password` | Kirim kode OTP 6-digit & tautan reset kata sandi ke email pengguna. |
+| `POST` | `/auth/reset-password` | Verifikasi kode OTP 6-digit dan perbarui kata sandi baru. |
 | `GET` | `/auth/me` | Cek profil pengguna dan daftar seluruh Company ID yang bisa diakses. |
 | `POST` | `/auth/logout` | Mencabut (revoke) Bearer Token aktif. |
 

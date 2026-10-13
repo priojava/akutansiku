@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\CompanyProvisioningService;
+use App\Services\PasswordResetService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     public function __construct(
-        protected CompanyProvisioningService $provisioningService
+        protected CompanyProvisioningService $provisioningService,
+        protected PasswordResetService $passwordResetService
     ) {}
 
     public function showLogin()
@@ -164,10 +166,17 @@ class AuthController extends Controller
     /**
      * Redirect pengguna ke halaman Google OAuth Consent
      */
-    public function redirectToGoogle()
+    public function redirectToGoogle(Request $request)
     {
         if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
             return redirect()->route('login')->with('error', 'Integrasi Google OAuth belum dikonfigurasi. Silakan isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di file .env terlebih dahulu.');
+        }
+
+        if ($request->query('from') === 'mobile') {
+            session(['oauth_from' => 'mobile']);
+            if ($request->has('return_url')) {
+                session(['oauth_return_url' => $request->query('return_url')]);
+            }
         }
 
         return \Laravel\Socialite\Facades\Socialite::driver('google')
@@ -265,7 +274,93 @@ class AuthController extends Controller
             session(['active_company_id' => $companyId]);
         }
 
+        $isFromMobile = session('oauth_from') === 'mobile' || request()->query('from') === 'mobile';
+        $returnUrl = session('oauth_return_url');
+        session()->forget(['oauth_from', 'oauth_return_url']);
+
+        if ($isFromMobile) {
+            $token = $user->createToken('Google Mobile SSO')->plainTextToken;
+            return view('auth.google-mobile-success', compact('user', 'token', 'returnUrl'));
+        }
+
         return redirect()->route('dashboard')->with('success', "Berhasil masuk dengan Akun Google ({$user->email}).");
+    }
+
+    /**
+     * Tampilkan Halaman Form Lupa Password (Minta Link/Kode Reset)
+     */
+    public function showForgotPassword()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        $company = Company::first();
+        return view('auth.forgot-password', compact('company'));
+    }
+
+    /**
+     * Kirimkan Kode 6-Digit & Tautan Reset Password ke Email Pengguna
+     */
+    public function sendResetLinkEmail(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $result = $this->passwordResetService->sendResetToken($request->email);
+
+        if (!$result['success']) {
+            return back()->withInput($request->only('email'))->with('error', $result['message']);
+        }
+
+        return back()->with('success', $result['message'])->with('email', $result['email']);
+    }
+
+    /**
+     * Tampilkan Halaman Atur Ulang Kata Sandi Baru
+     */
+    public function showResetPassword(Request $request, ?string $token = null)
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        $token = $token ?? $request->query('token', '');
+        $email = $request->query('email', '');
+        $company = Company::first();
+
+        return view('auth.reset-password', compact('token', 'email', 'company'));
+    }
+
+    /**
+     * Proses Simpan Kata Sandi Baru dari Formulir Reset Password
+     */
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'token' => 'required|string',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'token.required' => 'Kode verifikasi / token wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        $result = $this->passwordResetService->resetPassword(
+            $validated['email'],
+            $validated['token'],
+            $validated['password']
+        );
+
+        if (!$result['success']) {
+            return back()->withInput($request->only('email', 'token'))->with('error', $result['message']);
+        }
+
+        return redirect()->route('login')->with('success', $result['message']);
     }
 }
 

@@ -105,6 +105,59 @@
         }
       }
     },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Kirim Kode OTP 6-Digit & Tautan Reset Password via Email",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "example": "user@example.com" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Kode 6-digit dan link reset berhasil dikirim" },
+          "404": { "description": "Email tidak ditemukan" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Verifikasi Kode OTP 6-Digit & Setel Kata Sandi Baru",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "token", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "user@example.com" },
+                  "token": { "type": "string", "example": "123456" },
+                  "password": { "type": "string", "example": "newPassword123" },
+                  "password_confirmation": { "type": "string", "example": "newPassword123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Kata sandi berhasil diperbarui" },
+          "422": { "description": "Kode token salah atau kedaluwarsa" }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "tags": ["Authentication"],

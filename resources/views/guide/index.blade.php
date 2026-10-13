@@ -36,8 +36,8 @@
         <a href="#menu-transaksi" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">3. Transaksi & AI</a>
         <a href="#menu-master" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">4. Master & Aset</a>
         <a href="#menu-laporan" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">5. 7 Laporan Keuangan</a>
-        <a href="#live-demo" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">6. Alur Demo</a>
-        <a href="#tanya-jawab" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">7. Tanya Jawab Penguji</a>
+        <a href="#menu-mobile" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">6. Mobile APK & Google</a>
+        <a href="#live-demo" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 transition">7. Alur Demo</a>
     </div>
 
     <!-- Section 1: Konsep Dasar Akuntansi untuk Orang Awam -->
@@ -151,144 +151,251 @@
     </div>
 
     <!-- Section 3: Transaksi & AI -->
-    <div id="menu-transaksi" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <div id="menu-transaksi" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
         <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
                 3
             </div>
             <div>
-                <h2 class="text-base font-bold text-slate-900">Menu Transaksi (Catat Cepat & Asisten AI)</h2>
-                <p class="text-xs text-slate-500">Mencatat mutasi kas harian dengan proteksi otomatis seimbang</p>
+                <h2 class="text-base font-bold text-slate-900">Modul Transaksi & Asisten AI Gemini</h2>
+                <p class="text-xs text-slate-500">Mencatat mutasi kas harian dengan proteksi matematis dan otomasi kecerdasan buatan</p>
             </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+
+        <!-- Featured AI Banner -->
+        <div class="p-4 bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 rounded-xl border border-purple-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-600 text-white shadow-xs">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Fitur Unggulan: Google Gemini AI Journaling</span>
+                </span>
+                <span class="text-[11px] font-semibold text-purple-700 bg-purple-100/60 px-2.5 py-0.5 rounded-md">Natural Language Processing (NLP)</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+                Asisten AI memungkinkan staf atau kasir yang belum menguasai akuntansi untuk mencatat pembukuan secara sempurna hanya dengan mengetik kalimat bahasa Indonesia santai.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="bg-white p-3 rounded-lg border border-purple-100 shadow-2xs space-y-1">
+                    <span class="font-bold text-purple-900 flex items-center"><i class="fa-regular fa-comment-dots mr-1.5 text-purple-600"></i> 1. Input Bahasa Bebas</span>
+                    <p class="text-[11px] text-slate-500 italic">"Beli 2 rim kertas HVS & isi tinta printer 180rb tunai dari kas kecil"</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-purple-100 shadow-2xs space-y-1">
+                    <span class="font-bold text-indigo-900 flex items-center"><i class="fa-solid fa-microchip mr-1.5 text-indigo-600"></i> 2. Pemetaan Otomatis AI</span>
+                    <p class="text-[11px] text-slate-500">AI mengenali nominal <strong>Rp 180.000</strong>, memilih Debit: <strong>Beban Perlengkapan Kantor</strong>, Kredit: <strong>Kas Kecil</strong>.</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-purple-100 shadow-2xs space-y-1">
+                    <span class="font-bold text-emerald-900 flex items-center"><i class="fa-solid fa-check-double mr-1.5 text-emerald-600"></i> 3. Isi Form Instan</span>
+                    <p class="text-[11px] text-slate-500">Formulir transaksi otomatis terisi secara rapi dalam format JSON terstruktur untuk dieksekusi sekali klik.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i> Mode Catat Cepat (Single Entry)</span>
-                <p class="text-slate-600">Pengguna cukup memilih Jenis (Pemasukan / Pengeluaran / Transfer), Akun Simpan, Akun Sumber, dan Jumlah. Di belakang layar, sistem otomatis membuat jurnal berpasangan (Double Entry).</p>
+                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i> Mode Catat Cepat</span>
+                <p class="text-slate-600 leading-relaxed">Format antarmuka sederhana (Single Entry) yang ramah pemula. Cukup pilih Jenis, Rekening, dan Jumlah. Di belakang layar, sistem otomatis menyusun 2 sisi ayat jurnal (Debit-Kredit) seimbang.</p>
             </div>
             <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-robot text-purple-600 mr-1.5"></i> Asisten AI Google Gemini</span>
-                <p class="text-slate-600">Ketik instruksi bahasa Indonesia bebas (misal: <em>"Beli bensin motor delivery 50rb tunai"</em>), AI menganalisis nominal dan memetakan akun Beban Bensin (Debit) dan Kas (Kredit) otomatis.</p>
+                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-layer-group text-blue-600 mr-1.5"></i> Mode Majemuk (Compound)</span>
+                <p class="text-slate-600 leading-relaxed">Pencatatan multi-baris untuk transaksi kompleks (misal: 1 akun Debit dengan beberapa akun Kredit, potongan biaya admin bank, atau split pembayaran vendor).</p>
             </div>
             <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-tags text-blue-600 mr-1.5"></i> Tag Proyek / Cabang</span>
-                <p class="text-slate-600">Menempelkan label proyek (seperti <code>lokatara</code>) langsung pada form transaksi, sehingga pendapatan dan biaya proyek tersebut bisa disaring secara mandiri di laporan Laba Rugi.</p>
-            </div>
-            <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1.5"></i> Proteksi Transaksi Majemuk</span>
-                <p class="text-slate-600">Pada pencatatan majemuk multi-baris, tombol simpan otomatis terkunci jika penjumlahan Debit belum sama dengan penjumlahan Kredit.</p>
+                <span class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1.5"></i> Validasi Ganda & Database ACID</span>
+                <p class="text-slate-600 leading-relaxed">Tombol simpan dinonaktifkan jika <code>Debit &ne; Kredit</code>. Di backend, seluruh proses dibungkus <em>Database Transaction</em> sehingga jika 1 baris gagal, seluruhnya otomatis dibatalkan (rollback) tanpa merusak jurnal.</p>
             </div>
         </div>
     </div>
 
     <!-- Section 4: Master Data & Aset -->
-    <div id="menu-master" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <div id="menu-master" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
         <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
             <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm">
                 4
             </div>
             <div>
-                <h2 class="text-base font-bold text-slate-900">Menu Master Data & Aset Tetap</h2>
-                <p class="text-xs text-slate-500">Pondasi struktur pembukuan dan inventarisasi aktiva perusahaan</p>
+                <h2 class="text-base font-bold text-slate-900">Master Data, Tag Proyek & Tutup Buku</h2>
+                <p class="text-xs text-slate-500">Pondasi struktur akun, dimensi analitik fleksibel, dan integritas siklus penutupan periode</p>
             </div>
         </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- COA vs Tag Proyek Comparison Card -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-tags"></i></div>
+                    <span class="font-bold text-slate-900 text-sm">Bagan Akun (COA) vs Tag Proyek</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    <strong>Bagan Akun (COA)</strong> adalah struktur baku standar akuntansi (Aset 1-, Hutang 2-, Modal 3-, Pendapatan 4-, Beban 6-). Jika kita membuat akun baru setiap ada proyek baru, COA akan membengkak ratusan baris.
+                </p>
+                <div class="p-3 bg-white rounded-lg border border-slate-200 space-y-1.5">
+                    <span class="font-bold text-blue-900 block">Solusi: Dimensi Tag Proyek</span>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Dengan menempelkan Tag Proyek (contoh: <code>🏷️ lokatara</code>), struktur akun COA tetap bersih dan ramping. Saat ingin melihat performa, cukup filter Tag tersebut untuk menghasilkan Laporan Laba Rugi per proyek secara mandiri.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tutup Buku Card -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded-md bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-lock"></i></div>
+                    <span class="font-bold text-slate-900 text-sm">Tutup Buku Periode (Period Closing & Locking)</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    Tutup buku adalah proses akuntansi resmi di akhir bulan/tahun untuk mengakhiri siklus pembukuan berjalan dan memindahkan keuntungan:
+                </p>
+                <ul class="list-disc list-inside space-y-1 text-slate-600">
+                    <li><strong>Mengenolkan Akun Nominal</strong>: Saldo Pendapatan & Beban direset menjadi nol untuk menyambut periode baru.</li>
+                    <li><strong>Pindah ke Laba Ditahan</strong>: Laba/Rugi bersih otomatis dipindahkan ke akun permanen <em>Laba Ditahan (Retained Earnings)</em> di Ekuitas.</li>
+                    <li><strong>Audit Data Locking</strong>: Seluruh transaksi sebelum tanggal tutup buku dikunci permanen agar tidak bisa dimanipulasi atau diubah sepihak oleh staf.</li>
+                </ul>
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Bagan Akun (COA)</span>
-                <p class="text-slate-600 mt-1">Kamus akun 5 digit: Harta (1-), Hutang (2-), Modal (3-), Pendapatan (4-), dan Beban (6-/8-).</p>
+                <span class="font-bold text-slate-900 flex items-center"><i class="fa-solid fa-building-columns text-sky-600 mr-1.5"></i> Aset Tetap & Depresiasi</span>
+                <p class="text-slate-600 mt-1">Pencatatan inventaris aktiva berwujud dengan upload foto bukti fisik, perhitungan akumulasi penyusutan metode Garis Lurus (Straight Line), dan nilai buku otomatis.</p>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Tag / Proyek</span>
-                <p class="text-slate-600 mt-1">Label pengelompokan biaya multidimensi per Proyek (cth: lokatara) tanpa merusak atau membengkakkan daftar COA.</p>
+                <span class="font-bold text-slate-900 flex items-center"><i class="fa-solid fa-wallet text-emerald-600 mr-1.5"></i> Metode Pembayaran</span>
+                <p class="text-slate-600 mt-1">Menghubungkan cara bayar riil operasional (Tunai Kasir, Transfer Bank BCA/Mandiri, QRIS) ke nomor akun kas/bank yang tepat.</p>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Tutup Buku (Closing)</span>
-                <p class="text-slate-600 mt-1">Memindahkan saldo laba bersih ke Laba Ditahan dan mengunci transaksi masa lampau dari perubahan sepihak.</p>
-            </div>
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Aset Tetap & Depresiasi</span>
-                <p class="text-slate-600 mt-1">Inventaris aktiva (kendaraan, laptop, tanah) lengkap dengan upload foto dan penyusutan otomatis.</p>
-            </div>
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Metode Pembayaran</span>
-                <p class="text-slate-600 mt-1">Menghubungkan cara bayar riil kasir (Tunai, QRIS, EDC BCA) ke akun Kas/Bank yang tepat.</p>
-            </div>
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="font-bold text-slate-900">Master Pajak</span>
-                <p class="text-slate-600 mt-1">Tarif resmi PPN (11%) dan PPh yang otomatis terkoneksi ke akun hutang/piutang pajak.</p>
+                <span class="font-bold text-slate-900 flex items-center"><i class="fa-solid fa-percent text-amber-600 mr-1.5"></i> Master Tarif Pajak</span>
+                <p class="text-slate-600 mt-1">Pengaturan tarif PPN (11%) dan PPh badan/pasal 23 yang otomatis memotong atau menambahkan jurnal hutang/piutang pajak pada transaksi.</p>
             </div>
         </div>
     </div>
 
     <!-- Section 5: Laporan Keuangan Lengkap -->
-    <div id="menu-laporan" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <div id="menu-laporan" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
         <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
             <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-sm">
                 5
             </div>
             <div>
-                <h2 class="text-base font-bold text-slate-900">Modul 7 Laporan Keuangan Standar SAK</h2>
-                <p class="text-xs text-slate-500">Laporan otomatis berstandar akuntansi yang siap diaudit dan dicetak</p>
+                <h2 class="text-base font-bold text-slate-900">Modul 7 Laporan Keuangan Standar SAK EMKM / PSAK</h2>
+                <p class="text-xs text-slate-500">Laporan otomatis real-time berstandar akuntansi yang siap diaudit, diunduh Excel, dan dicetak PDF</p>
             </div>
         </div>
-        <div class="space-y-3 text-xs">
-            <div class="p-3.5 bg-blue-50/50 rounded-xl border border-blue-100 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-[10px] shrink-0">1</span>
-                <div>
-                    <strong class="text-blue-900 text-sm">Laporan Jurnal Umum</strong>
-                    <p class="text-slate-600 mt-0.5">Buku harian kronologis seluruh ayat jurnal debit-kredit. Dilengkapi filter akun, <strong>filter Tag Proyek</strong>, cetak bukti voucher transaksi, dan export Excel.</p>
+
+        <div class="space-y-3.5 text-xs">
+            <div class="p-4 bg-blue-50/50 rounded-xl border border-blue-100 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">1</span>
+                <div class="space-y-1">
+                    <strong class="text-blue-950 text-sm">Laporan Jurnal Umum (General Journal)</strong>
+                    <p class="text-slate-600 leading-relaxed">Buku harian kronologis seluruh ayat jurnal berpasangan (Double Entry). Dilengkapi filter tanggal, <strong>filter Tag Proyek</strong>, ekspor Excel native (.xls), serta tombol cetak <strong>Voucher Jurnal / Bukti Kas</strong> resmi untuk arsip fisik kantor.</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-[10px] shrink-0">2</span>
-                <div>
-                    <strong class="text-emerald-900 text-sm">Laporan Laba Rugi (Profit & Loss)</strong>
-                    <p class="text-slate-600 mt-0.5">Menghitung Laba Kotor, Laba Operasional, dan Laba Bersih. Dilengkapi <strong>Filter Tag Proyek</strong> untuk mengukur keuntungan khusus proyek tertentu (misal: proyek <em>lokatara</em>).</p>
+
+            <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-100 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">2</span>
+                <div class="space-y-1">
+                    <strong class="text-emerald-950 text-sm">Laporan Laba Rugi (Profit & Loss / Income Statement)</strong>
+                    <p class="text-slate-600 leading-relaxed">Menyajikan kinerja profitabilitas dalam hierarki standar akuntansi: <code>Pendapatan Usaha - HPP = Laba Kotor</code>, dikurangi <code>Beban Operasional = Laba Operasional</code>, hingga <code>Laba Bersih Setelah Pajak</code>. Dilengkapi <strong>Filter Tag Proyek</strong> untuk mengukur laba/rugi khusus suatu proyek (misal: proyek <em>lokatara</em>).</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-amber-50/50 rounded-xl border border-amber-100 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-[10px] shrink-0">3</span>
-                <div>
-                    <strong class="text-amber-900 text-sm">Neraca Keuangan (Balance Sheet)</strong>
-                    <p class="text-slate-600 mt-0.5">Potret posisi kekayaan per tanggal tertentu dengan format skontro formal: Sisi Kiri (Aset) wajib sama persis dengan Sisi Kanan (Kewajiban + Modal).</p>
+
+            <div class="p-4 bg-amber-50/50 rounded-xl border border-amber-100 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">3</span>
+                <div class="space-y-1">
+                    <strong class="text-amber-950 text-sm">Neraca Keuangan (Balance Sheet)</strong>
+                    <p class="text-slate-600 leading-relaxed">Potret posisi kekayaan perusahaan per tanggal tertentu dengan format skontro formal: Sisi Kiri <strong>Aset (Lancar + Tetap - Akumulasi Penyusutan)</strong> wajib bernilai sama persis dengan Sisi Kanan <strong>Kewajiban + Ekuitas (Modal Saham + Laba Ditahan + Laba Berjalan)</strong>.</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0">4</span>
-                <div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">4</span>
+                <div class="space-y-1">
                     <strong class="text-slate-900 text-sm">Neraca Saldo (Trial Balance)</strong>
-                    <p class="text-slate-600 mt-0.5">Lembar pengujian seluruh akun buku besar untuk memastikan saldo Debit dan saldo Kredit seimbang.</p>
+                    <p class="text-slate-600 leading-relaxed">Lembar verifikasi matematis yang merangkum seluruh akun buku besar beserta posisi saldo akhirnya. Berfungsi sebagai bukti otentik bahwa seluruh mutasi Debit dan Kredit selama periode berjalan 100% seimbang.</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0">5</span>
-                <div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">5</span>
+                <div class="space-y-1">
                     <strong class="text-slate-900 text-sm">Buku Besar (General Ledger)</strong>
-                    <p class="text-slate-600 mt-0.5">Histori mutasi mendalam per 1 akun spesifik (misal Kas atau Piutang) lengkap dengan saldo berjalan (running balance).</p>
+                    <p class="text-slate-600 leading-relaxed">Kartu histori mutasi mendalam per satu akun spesifik (misal: Kas, Piutang Usaha, atau Hutang Bank). Menampilkan saldo awal (opening balance), riwayat debit/kredit, dan saldo berjalan (running balance) real-time.</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0">6</span>
-                <div>
-                    <strong class="text-slate-900 text-sm">Laporan Arus Kas (Cash Flow)</strong>
-                    <p class="text-slate-600 mt-0.5">Melacak arus uang tunai riil ke dalam 3 aktivitas utama: Operasional, Investasi (aset), dan Pendanaan (modal/pinjaman).</p>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">6</span>
+                <div class="space-y-1">
+                    <strong class="text-slate-900 text-sm">Laporan Arus Kas (Cash Flow Statement)</strong>
+                    <p class="text-slate-600 leading-relaxed">Melacak keluar-masuk uang tunai riil ke dalam 3 aktivitas utama: <strong>Aktivitas Operasi</strong> (penerimaan kas & beban rutin), <strong>Aktivitas Investasi</strong> (pembelian/penjualan aset tetap), dan <strong>Aktivitas Pendanaan</strong> (setoran modal, pinjaman, dividen/prive).</p>
                 </div>
             </div>
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3">
-                <span class="w-6 h-6 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0">7</span>
-                <div>
-                    <strong class="text-slate-900 text-sm">Laporan Beban Operasional</strong>
-                    <p class="text-slate-600 mt-0.5">Audit rincian seluruh pos beban operasional lengkap dengan filter Tag Proyek untuk efisiensi biaya.</p>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start space-x-3.5">
+                <span class="w-7 h-7 rounded-lg bg-slate-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">7</span>
+                <div class="space-y-1">
+                    <strong class="text-slate-900 text-sm">Laporan Beban Operasional & Perubahan Modal</strong>
+                    <p class="text-slate-600 leading-relaxed">Audit rincian seluruh pos beban operasional untuk pengendalian efisiensi biaya serta laporan perkembangan ekuitas dari modal awal hingga penambahan laba bersih periode berjalan.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Section 6: Skenario Live Demo -->
+    <!-- Section 6: Mobile Android & Google Login -->
+    <div id="menu-mobile" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
+            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">
+                6
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Aplikasi Mobile Android & Login Google OAuth</h2>
+                <p class="text-xs text-slate-500">Akses fleksibel lintas perangkat via Web & Smartphone dengan otentikasi cepat Google</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Google OAuth Card -->
+            <div class="p-4 bg-gradient-to-br from-red-50/50 via-slate-50 to-amber-50/50 rounded-xl border border-red-100 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-lg bg-white shadow-2xs flex items-center justify-center text-red-500 font-bold border border-slate-100">
+                        <i class="fa-brands fa-google text-sm"></i>
+                    </div>
+                    <span class="font-bold text-slate-900 text-sm">Masuk & Daftar Cepat dengan Google (OAuth 2.0)</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    Pengguna tidak perlu lagi menghafal kata sandi atau mengisi formulir panjang. Cukup satu klik <strong>"Masuk dengan Google"</strong> di halaman Web maupun Aplikasi Mobile Android:
+                </p>
+                <ul class="list-disc list-inside space-y-1.5 text-slate-600">
+                    <li><strong>Single Sign-On (SSO) Resmi</strong>: Terhubung langsung ke layanan otentikasi Google (<code>accounts.google.com</code>) dengan enkripsi OAuth 2.0 standar industri.</li>
+                    <li><strong>Registrasi Tenant Otomatis</strong>: Jika email Google belum terdaftar, sistem secara instan membuat profil pengguna baru dan mengalokasikan entitas bisnis/tenant baru siap pakai.</li>
+                    <li><strong>Sinkronisasi Token Mobile (Sanctum)</strong>: Pada aplikasi smartphone, alur Google OAuth membuka browser aman dan kembali via Deep Link dengan token REST API Sanctum otomatis.</li>
+                </ul>
+            </div>
+
+            <!-- Mobile APK Card -->
+            <div class="p-4 bg-gradient-to-br from-emerald-50/50 via-slate-50 to-teal-50/50 rounded-xl border border-emerald-100 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white shadow-2xs flex items-center justify-center font-bold">
+                        <i class="fa-brands fa-android text-sm"></i>
+                    </div>
+                    <span class="font-bold text-slate-900 text-sm">Aplikasi Mobile Android (React Native & APK Langsung)</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    Aplikasi Akutansiku hadir dalam versi mobile native untuk memudahkan kasir, manajer toko, atau pemilik bisnis yang sering bepergian:
+                </p>
+                <ul class="list-disc list-inside space-y-1.5 text-slate-600">
+                    <li><strong>Unduh APK Langsung di Halaman Login</strong>: Tersedia tombol <strong>"Unduh APK Android"</strong> di halaman login dan registrasi web (<code>/downloads/akuntansi.apk</code>) sehingga pengguna dapat langsung mengunduh dan memasang aplikasi di ponsel.</li>
+                    <li><strong>Sinkronisasi Realtime Dua Arah</strong>: Transaksi yang dicatat di smartphone langsung muncul seketika di Web Dashboard dan Laporan Keuangan kantor, begitu pula sebaliknya.</li>
+                    <li><strong>Fitur Lengkap di Genggaman</strong>: Dashboard KPI (Omset, Beban, Laba, Kas), input kilat kasir (Pemasukan, Pengeluaran, Transfer), hingga laporan ringkas.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 7: Skenario Live Demo -->
     <div id="live-demo" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
             <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">
-                6
+                7
             </div>
             <div>
                 <h2 class="text-base font-bold text-slate-900">Urutan Skenario Live Demo Presentasi (7-10 Menit)</h2>
@@ -298,7 +405,7 @@
         <div class="space-y-3 text-xs">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
                 <span class="font-bold text-blue-600 w-16">Menit 01</span>
-                <span class="text-slate-700"><strong>Dashboard</strong>: Buka Dashboard, tunjukkan 4 kartu KPI (Omset, Beban, Laba Bersih, Kas), dan jelaskan bahwa pemilik bisnis langsung paham status finansialnya dalam 5 detik.</span>
+                <span class="text-slate-700"><strong>Dashboard Web</strong>: Buka Dashboard, tunjukkan 4 kartu KPI (Omset, Beban, Laba Bersih, Kas), dan jelaskan bahwa pemilik bisnis langsung paham status finansialnya dalam 5 detik.</span>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
                 <span class="font-bold text-blue-600 w-16">Menit 03</span>
@@ -314,38 +421,15 @@
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
                 <span class="font-bold text-blue-600 w-16">Menit 08</span>
-                <span class="text-slate-700"><strong>Modul Aset Tetap</strong>: Buka Daftar Aset, perlihatkan foto fisik aset dengan modal preview lightbox, serta jelaskan nilai buku dan akumulasi penyusutan otomatis.</span>
+                <span class="text-slate-700"><strong>Modul Aset Tetap & Tutup Buku</strong>: Buka Daftar Aset, perlihatkan foto fisik aset dengan modal preview lightbox, serta jelaskan nilai buku dan akumulasi penyusutan otomatis.</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
+                <span class="font-bold text-emerald-600 w-16">Menit 09</span>
+                <span class="text-slate-700"><strong>Demo Mobile APK & Google Login</strong>: Tunjukkan tombol unduh APK di halaman login, perlihatkan login via Google, dan demokan input transaksi lewat aplikasi HP Android yang langsung tersinkronisasi ke web.</span>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
                 <span class="font-bold text-blue-600 w-16">Menit 10</span>
                 <span class="text-slate-700"><strong>Penutup</strong>: Tunjukkan fitur Multi-Perusahaan (Tenant Switcher) dan hak akses kasir terisolasi.</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Section 7: Tanya Jawab Penguji -->
-    <div id="tanya-jawab" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-        <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
-            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">
-                7
-            </div>
-            <div>
-                <h2 class="text-base font-bold text-slate-900">Bocoran Pertanyaan Penguji & Kunci Jawabannya</h2>
-                <p class="text-xs text-slate-500">Hafalkan jawaban ini untuk menjawab pertanyaan teknis penguji dengan percaya diri</p>
-            </div>
-        </div>
-        <div class="space-y-3 text-xs">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                <strong class="text-slate-900 block text-sm">Q1: "Bagaimana sistem menjamin pembukuan tidak akan pernah berat sebelah (unbalanced)?"</strong>
-                <p class="text-slate-600 leading-relaxed"><strong>Jawab:</strong> <em>"Sistem menggunakan validasi ganda. Pada form majemuk, tombol simpan dinonaktifkan jika Debit &ne; Kredit. Di backend, seluruh proses dibungkus Database Transaction (ACID), sehingga jika salah satu baris gagal disimpan, seluruh transaksi otomatis dibatalkan (rollback) tanpa merusak jurnal."</em></p>
-            </div>
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                <strong class="text-slate-900 block text-sm">Q2: "Apa bedanya mencatat transaksi pakai COA saja dibanding pakai Tag Proyek?"</strong>
-                <p class="text-slate-600 leading-relaxed"><strong>Jawab:</strong> <em>"COA adalah struktur baku akuntansi. Jika kita membuat akun baru setiap ada proyek, COA akan membengkak ratusan baris. Dengan Tag Proyek, COA tetap rapi dan ramping, namun transaksi memiliki dimensi analitik tambahan sehingga Laba Rugi per proyek bisa difilter secara mandiri."</em></p>
-            </div>
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                <strong class="text-slate-900 block text-sm">Q3: "Bagaimana AI Gemini bekerja di aplikasi ini?"</strong>
-                <p class="text-slate-600 leading-relaxed"><strong>Jawab:</strong> <em>"Aplikasi mengirimkan teks bahasa Indonesia pengguna bersama daftar COA perusahaan ke Google Gemini API. Gemini mengekstrak nilai nominal, mengenali maksud transaksi, dan memilih akun Debit & Kredit yang paling cocok dalam format JSON terstruktur untuk dieksekusi oleh form."</em></p>
             </div>
         </div>
     </div>

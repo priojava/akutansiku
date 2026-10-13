@@ -87,7 +87,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-bold text-slate-700">Password</label>
-                        <a href="#" class="text-[11px] text-blue-600 hover:underline font-semibold">Lupa Password?</a>
+                        <a href="{{ route('password.request') }}" id="link-forgot-password" class="text-[11px] text-blue-600 hover:underline font-semibold">Lupa Password?</a>
                     </div>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -156,6 +156,26 @@
                             Daftar & Coba Gratis 14 Hari &rarr;
                         </a>
                     </p>
+                </div>
+
+                <!-- Download Android APK Banner -->
+                <div class="mt-3 pt-3 border-t border-slate-100">
+                    <div class="p-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/80 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base font-bold shadow-sm">
+                                <i class="fa-brands fa-android"></i>
+                            </div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-800 leading-tight">Aplikasi Android (.APK)</div>
+                                <div class="text-[10px] text-slate-500">Pasang di HP &bull; Sinkronisasi Cloud</div>
+                            </div>
+                        </div>
+                        <a href="{{ asset('downloads/akuntansi.apk') }}" download="akuntansi.apk"
+                           class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-download text-[10px]"></i>
+                            <span>Unduh APK</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
