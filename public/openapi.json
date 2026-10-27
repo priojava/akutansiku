@@ -191,6 +191,232 @@
         }
       }
     },
+    "/departments": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "List Departemen / Divisi",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "is_active", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Daftar departemen dengan jumlah proyek & transaksi" } }
+      },
+      "post": {
+        "tags": ["Master Data & COA"],
+        "summary": "Tambah Departemen Baru",
+        "parameters": [{ "$ref": "#/components/parameters/CompanyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Divisi Operasional" },
+                  "code": { "type": "string", "example": "OPS" },
+                  "description": { "type": "string", "example": "Unit operasional umum" },
+                  "is_active": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Departemen berhasil ditambahkan" } }
+      }
+    },
+    "/departments/{id}": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "Detail Departemen",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Data detail departemen beserta daftar proyek" } }
+      },
+      "put": {
+        "tags": ["Master Data & COA"],
+        "summary": "Update Departemen",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Divisi Operasional & Lapangan" },
+                  "code": { "type": "string", "example": "OPS-FLD" },
+                  "description": { "type": "string" },
+                  "is_active": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Departemen berhasil diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Master Data & COA"],
+        "summary": "Hapus Departemen",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Departemen berhasil dihapus" },
+          "422": { "description": "Departemen tidak dapat dihapus karena memiliki riwayat transaksi atau proyek" }
+        }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "List Proyek & Sub-Proyek",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "type", "in": "query", "description": "parent (hanya proyek utama), sub (hanya sub-proyek)", "schema": { "type": "string" } },
+          { "name": "parent_id", "in": "query", "description": "Filter sub-proyek milik ID proyek utama tertentu (atau 'null' untuk proyek utama)", "schema": { "type": "string" } },
+          { "name": "department_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["active", "completed", "on_hold"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Daftar proyek & sub-proyek dengan relasi parent/department" } }
+      },
+      "post": {
+        "tags": ["Master Data & COA"],
+        "summary": "Tambah Proyek Utama atau Sub-Proyek Baru",
+        "parameters": [{ "$ref": "#/components/parameters/CompanyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Proyek Gedung Tower A" },
+                  "code": { "type": "string", "example": "TWR-A" },
+                  "parent_id": { "type": "integer", "description": "Isi dengan ID proyek induk jika ingin membuat sub-proyek", "example": null },
+                  "parent_name": { "type": "string", "description": "Nama proyek induk (Auto-Create / Auto-Link jika parent_id tidak diisi)" },
+                  "department_id": { "type": "integer", "example": 1 },
+                  "department_name": { "type": "string", "description": "Nama departemen (Auto-Create jika department_id tidak diisi)" },
+                  "contract_amount": { "type": "number", "example": 500000000 },
+                  "status": { "type": "string", "enum": ["active", "completed", "on_hold"], "default": "active" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Proyek / Sub-proyek berhasil ditambahkan" } }
+      }
+    },
+    "/projects/{id}": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "Detail Proyek / Sub-Proyek (Laba Rugi & Metrik)",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Detail proyek lengkap dengan total_income, total_expense, dan net_profit" } }
+      },
+      "put": {
+        "tags": ["Master Data & COA"],
+        "summary": "Update Proyek / Sub-Proyek",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "code": { "type": "string" },
+                  "parent_id": { "type": "integer" },
+                  "department_id": { "type": "integer" },
+                  "contract_amount": { "type": "number" },
+                  "status": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Proyek berhasil diperbarui" } }
+      },
+      "delete": {
+        "tags": ["Master Data & COA"],
+        "summary": "Hapus Proyek / Sub-Proyek",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Proyek berhasil dihapus" },
+          "422": { "description": "Proyek tidak dapat dihapus karena memiliki sub-proyek atau riwayat transaksi" }
+        }
+      }
+    },
+    "/sub-projects": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "List Khusus Sub-Proyek",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "parent_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "department_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Daftar sub-proyek dengan parent_name dan full_name" } }
+      }
+    },
+    "/projects/{id}/sub-projects": {
+      "get": {
+        "tags": ["Master Data & COA"],
+        "summary": "List Sub-Proyek Milik Proyek Induk Tertentu",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Daftar sub-proyek spesifik di bawah proyek ini" } }
+      },
+      "post": {
+        "tags": ["Master Data & COA"],
+        "summary": "Tambah Sub-Proyek Langsung ke Proyek Induk",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Pekerjaan Sub Struktur & Kolom" },
+                  "code": { "type": "string", "example": "SUB-01" },
+                  "contract_amount": { "type": "number", "example": 75000000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Sub-proyek berhasil ditambahkan ke proyek induk" } }
+      }
+    },
     "/transactions": {
       "get": {
         "tags": ["Transactions"],
@@ -256,21 +482,34 @@
         "parameters": [
           { "$ref": "#/components/parameters/CompanyHeader" },
           { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
-          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "type", "in": "query", "description": "Filter tipe transaksi (income, expense, transfer, journal)", "schema": { "type": "string" } },
+          { "name": "account_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "project_id", "in": "query", "description": "Filter ID proyek (otomatis rollup ke sub-proyek)", "schema": { "type": "integer" } },
+          { "name": "sub_project_id", "in": "query", "description": "Filter spesifik ke ID sub-proyek", "schema": { "type": "integer" } },
+          { "name": "department_id", "in": "query", "description": "Filter ID departemen / divisi", "schema": { "type": "integer" } },
+          { "name": "tag_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "Daftar entri jurnal audit" } }
+        "responses": { "200": { "description": "Daftar entri jurnal audit berpasangan" } }
       }
     },
     "/reports/profit-loss": {
       "get": {
         "tags": ["Reports & Dashboard"],
-        "summary": "2. Laporan Laba Rugi (P&L)",
+        "summary": "2. Laporan Laba Rugi (P&L Standard & Komparatif Matrix)",
         "parameters": [
           { "$ref": "#/components/parameters/CompanyHeader" },
           { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date" } },
-          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } }
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "project_id", "in": "query", "description": "Filter laba rugi per proyek (otomatis konsolidasi seluruh sub-proyeknya)", "schema": { "type": "integer" } },
+          { "name": "sub_project_id", "in": "query", "description": "Filter laba rugi spesifik hanya untuk sub-proyek tertentu", "schema": { "type": "integer" } },
+          { "name": "department_id", "in": "query", "description": "Filter laba rugi per departemen", "schema": { "type": "integer" } },
+          { "name": "tag_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "view_mode", "in": "query", "description": "standard, by_project (matriks per proyek/divisi), all (standard + matriks komparatif)", "schema": { "type": "string", "enum": ["standard", "by_project", "matrix", "all"], "default": "standard" } },
+          { "name": "group_by", "in": "query", "description": "department, parent_project, project, tag, month", "schema": { "type": "string", "default": "department" } }
         ],
-        "responses": { "200": { "description": "Laporan laba rugi" } }
+        "responses": { "200": { "description": "Laporan laba rugi komprehensif" } }
       }
     },
     "/reports/balance-sheet": {

@@ -36,7 +36,11 @@ class TransactionController extends Controller
         $tags = Tag::where('company_id', $company->id)->get();
         $taxes = Tax::where('company_id', $company->id)->get();
         $departments = Department::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get();
-        $projects = Project::where('company_id', $company->id)->where('status', 'active')->orderBy('name')->get();
+        $projects = Project::where('company_id', $company->id)
+            ->where('status', 'active')
+            ->with('parent')
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->get();
 
         $today = Carbon::now();
 
@@ -52,6 +56,8 @@ class TransactionController extends Controller
             'id' => $p->id,
             'name' => $p->name,
             'code' => $p->code,
+            'parent_id' => $p->parent_id,
+            'parent_name' => $p->parent?->name,
             'department_id' => $p->department_id,
         ])->values()->toJson();
 
@@ -193,7 +199,7 @@ class TransactionController extends Controller
         $currentUser = auth()->user() ?? $request->user();
         $currentRole = $currentUser ? $currentUser->getRoleInCompany($company->id) : 'admin';
 
-        $query = Transaction::with(['contact', 'debitAccount', 'creditAccount', 'creator', 'journalEntry.items', 'tag', 'department', 'project'])
+        $query = Transaction::with(['contact', 'debitAccount', 'creditAccount', 'creator', 'journalEntry.items', 'tag', 'department', 'project.parent'])
             ->where('company_id', $company->id);
 
         if (in_array($currentRole, ['cashier', 'staff']) && $currentUser) {
@@ -217,7 +223,13 @@ class TransactionController extends Controller
         }
 
         if ($request->filled('project_id')) {
-            $query->where('project_id', $request->project_id);
+            $projectId = intval($request->project_id);
+            $projectIds = [$projectId];
+            $subIds = Project::where('parent_id', $projectId)->pluck('id')->toArray();
+            if (!empty($subIds)) {
+                $projectIds = array_merge($projectIds, $subIds);
+            }
+            $query->whereIn('project_id', $projectIds);
         }
 
         if ($request->filled('search')) {
@@ -231,7 +243,10 @@ class TransactionController extends Controller
         $transactions = $query->orderByDesc('date')->orderByDesc('time')->paginate(20);
         $tags = Tag::where('company_id', $company->id)->get();
         $departments = Department::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get();
-        $projects = Project::where('company_id', $company->id)->orderBy('name')->get();
+        $projects = Project::where('company_id', $company->id)
+            ->with('parent')
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->get();
 
         return view('transactions.history', compact('company', 'transactions', 'currentRole', 'currentUser', 'tags', 'departments', 'projects'));
     }

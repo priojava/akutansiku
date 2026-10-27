@@ -119,9 +119,8 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH KONTAK -->
     <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200" @click.away="modalOpen = false">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200">
             
             <div class="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                 <div class="flex items-center space-x-2.5">

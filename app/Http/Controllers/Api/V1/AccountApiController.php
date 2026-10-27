@@ -163,7 +163,7 @@ class AccountApiController extends Controller
     public function departments(Request $request): JsonResponse
     {
         $companyId = $this->getCompanyId($request);
-        $query = Department::where('company_id', $companyId);
+        $query = Department::where('company_id', $companyId)->withCount(['projects', 'transactions']);
 
         if ($request->has('is_active')) {
             $query->where('is_active', filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN));
@@ -173,7 +173,8 @@ class AccountApiController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -182,6 +183,22 @@ class AccountApiController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $departments,
+        ]);
+    }
+
+    public function showDepartment(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $department = Department::where('company_id', $companyId)
+            ->with(['projects' => function ($q) {
+                $q->with('parent')->withCount('transactions');
+            }])
+            ->withCount(['projects', 'transactions'])
+            ->findOrFail($id);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $department,
         ]);
     }
 
@@ -204,7 +221,7 @@ class AccountApiController extends Controller
             'name' => $validated['name'],
             'code' => $validated['code'] ?? null,
             'description' => $validated['description'] ?? null,
-            'is_active' => $request->input('is_active', true),
+            'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
         ]);
 
         return response()->json([
@@ -215,12 +232,177 @@ class AccountApiController extends Controller
     }
 
     /**
-     * 4. Master Proyek (Project)
+     * Update Departemen via API
+     */
+    public function updateDepartment(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $department = Department::where('company_id', $companyId)->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'code' => 'nullable|string|max:50',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $department->update([
+            'name' => $validated['name'],
+            'code' => $validated['code'] ?? $department->code,
+            'description' => array_key_exists('description', $validated) ? $validated['description'] : $department->description,
+            'is_active' => $request->has('is_active') ? filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN) : $department->is_active,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Departemen berhasil diperbarui.',
+            'data' => $department->fresh()->loadCount(['projects', 'transactions']),
+        ]);
+    }
+
+    /**
+     * Hapus Departemen via API
+     */
+    public function destroyDepartment(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $department = Department::where('company_id', $companyId)->findOrFail($id);
+
+        if ($department->transactions()->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Departemen tidak dapat dihapus karena sudah memiliki riwayat transaksi.',
+            ], 422);
+        }
+
+        if ($department->projects()->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Departemen tidak dapat dihapus karena masih terhubung dengan master proyek.',
+            ], 422);
+        }
+
+        $name = $department->name;
+        $department->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Departemen '{$name}' berhasil dihapus.",
+        ]);
+    }
+
+    /**
+     * 4. Master Proyek (Project) & Sub-Proyek
      */
     public function projects(Request $request): JsonResponse
     {
         $companyId = $this->getCompanyId($request);
-        $query = Project::with('department')->where('company_id', $companyId);
+        $query = Project::with(['department', 'parent', 'subProjects.department'])
+            ->withCount(['transactions', 'subProjects'])
+            ->where('company_id', $companyId);
+
+        // Filter tipe: parent / main (hanya proyek utama) atau sub / child (hanya sub-proyek)
+        $type = $request->input('type', $request->input('filter'));
+        if ($type === 'parent' || $type === 'main' || $type === 'parents_only' || $request->boolean('parents_only')) {
+            $query->whereNull('parent_id');
+        } elseif ($type === 'sub' || $type === 'sub_projects' || $type === 'subs_only' || $request->boolean('subs_only')) {
+            $query->whereNotNull('parent_id');
+        }
+
+        if ($request->has('is_sub')) {
+            if (filter_var($request->is_sub, FILTER_VALIDATE_BOOLEAN)) {
+                $query->whereNotNull('parent_id');
+            } else {
+                $query->whereNull('parent_id');
+            }
+        }
+
+        if ($request->filled('parent_id')) {
+            if ($request->parent_id === 'null' || $request->parent_id === 'parents_only') {
+                $query->whereNull('parent_id');
+            } else {
+                $query->where('parent_id', $request->parent_id);
+            }
+        }
+
+        if ($request->filled('department_id')) {
+            $deptId = $request->department_id;
+            $query->where(function ($q) use ($deptId) {
+                $q->where('department_id', $deptId)
+                  ->orWhereHas('subProjects', function ($sq) use ($deptId) {
+                      $sq->where('department_id', $deptId);
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $projects = $query->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->get()
+            ->map(function ($p) {
+                $arr = $p->toArray();
+                $arr['is_sub_project'] = (bool) $p->parent_id;
+                $arr['full_name'] = $p->full_name;
+                $arr['parent_name'] = $p->parent?->name;
+                return $arr;
+            });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $projects,
+        ]);
+    }
+
+    /**
+     * Detail Proyek / Sub-proyek
+     */
+    public function showProject(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $project = Project::with(['department', 'parent', 'subProjects.department'])
+            ->withCount(['transactions', 'subProjects'])
+            ->where('company_id', $companyId)
+            ->findOrFail($id);
+
+        $data = $project->toArray();
+        $data['is_sub_project'] = (bool) $project->parent_id;
+        $data['full_name'] = $project->full_name;
+        $data['parent_name'] = $project->parent?->name;
+        $data['total_income'] = $project->total_income;
+        $data['total_expense'] = $project->total_expense;
+        $data['net_profit'] = $project->net_profit;
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+        ]);
+    }
+
+    /**
+     * Khusus List Sub-Proyek
+     */
+    public function subProjects(Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $query = Project::with(['department', 'parent'])
+            ->withCount('transactions')
+            ->where('company_id', $companyId)
+            ->whereNotNull('parent_id');
+
+        if ($request->filled('parent_id')) {
+            $query->where('parent_id', $request->parent_id);
+        }
 
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
@@ -234,28 +416,102 @@ class AccountApiController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
-        $projects = $query->orderBy('name')->get();
+        $subProjects = $query->orderBy('name')->get()->map(function ($p) {
+            $arr = $p->toArray();
+            $arr['is_sub_project'] = true;
+            $arr['parent_name'] = $p->parent?->name;
+            $arr['full_name'] = $p->full_name;
+            return $arr;
+        });
 
         return response()->json([
             'status' => 'success',
-            'data' => $projects,
+            'data' => $subProjects,
         ]);
     }
 
     /**
-     * Tambah Proyek Baru via API
+     * List Sub-proyek di bawah Proyek Induk Tertentu
+     */
+    public function subProjectsOfParent(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $parent = Project::where('company_id', $companyId)->findOrFail($id);
+
+        $subProjects = Project::with(['department'])
+            ->withCount('transactions')
+            ->where('company_id', $companyId)
+            ->where('parent_id', $parent->id)
+            ->orderBy('name')
+            ->get()
+            ->map(function ($p) use ($parent) {
+                $arr = $p->toArray();
+                $arr['is_sub_project'] = true;
+                $arr['parent_name'] = $parent->name;
+                $arr['full_name'] = "{$parent->name} > {$p->name}";
+                return $arr;
+            });
+
+        return response()->json([
+            'status' => 'success',
+            'parent_project' => [
+                'id' => $parent->id,
+                'name' => $parent->name,
+                'code' => $parent->code,
+            ],
+            'data' => $subProjects,
+        ]);
+    }
+
+    /**
+     * Tambah Sub-proyek langsung ke Proyek Induk Tertentu
+     */
+    public function storeSubProjectOfParent(int $id, Request $request): JsonResponse
+    {
+        $request->merge(['parent_id' => $id]);
+        return $this->storeProject($request);
+    }
+
+    /**
+     * Tambah Proyek / Sub-proyek Baru via API
      */
     public function storeProject(Request $request): JsonResponse
     {
         $companyId = $this->getCompanyId($request);
 
+        // Auto-resolve parent_name jika dikirim nama induk
+        $parentId = $request->input('parent_id');
+        if (!$parentId && $request->filled('parent_name')) {
+            $parentName = trim((string) $request->input('parent_name'));
+            $parent = Project::firstOrCreate(
+                ['company_id' => $companyId, 'name' => $parentName, 'parent_id' => null],
+                ['department_id' => $request->input('department_id'), 'status' => 'active']
+            );
+            $parentId = $parent->id;
+            $request->merge(['parent_id' => $parentId]);
+        }
+
+        // Auto-resolve department_name jika dikirim nama departemen
+        $departmentId = $request->input('department_id');
+        if (!$departmentId && $request->filled('department_name')) {
+            $deptName = trim((string) $request->input('department_name'));
+            $dept = Department::firstOrCreate(
+                ['company_id' => $companyId, 'name' => $deptName],
+                ['is_active' => true]
+            );
+            $departmentId = $dept->id;
+            $request->merge(['department_id' => $departmentId]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'code' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:projects,id',
             'department_id' => 'nullable|exists:departments,id',
             'contract_amount' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
@@ -266,6 +522,7 @@ class AccountApiController extends Controller
 
         $project = Project::create([
             'company_id' => $companyId,
+            'parent_id' => $validated['parent_id'] ?? null,
             'department_id' => $validated['department_id'] ?? null,
             'name' => $validated['name'],
             'code' => $validated['code'] ?? null,
@@ -276,11 +533,89 @@ class AccountApiController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
+        $typeLabel = $project->parent_id ? 'Sub-proyek' : 'Proyek';
         return response()->json([
             'status' => 'success',
-            'message' => 'Proyek berhasil ditambahkan.',
-            'data' => $project->load('department'),
+            'message' => "{$typeLabel} berhasil ditambahkan.",
+            'data' => $project->load(['department', 'parent', 'subProjects']),
         ], 201);
+    }
+
+    /**
+     * Update Proyek / Sub-proyek via API
+     */
+    public function updateProject(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $project = Project::where('company_id', $companyId)->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'code' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:projects,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'contract_amount' => 'nullable|numeric|min:0',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'status' => 'nullable|in:active,completed,on_hold',
+            'description' => 'nullable|string',
+        ]);
+
+        if (!empty($validated['parent_id']) && (int) $validated['parent_id'] === $id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Proyek tidak bisa menjadi sub-proyek dari dirinya sendiri.',
+            ], 422);
+        }
+
+        $project->update([
+            'name' => $validated['name'],
+            'code' => $validated['code'] ?? $project->code,
+            'parent_id' => array_key_exists('parent_id', $validated) ? $validated['parent_id'] : $project->parent_id,
+            'department_id' => array_key_exists('department_id', $validated) ? $validated['department_id'] : $project->department_id,
+            'contract_amount' => array_key_exists('contract_amount', $validated) ? $validated['contract_amount'] : $project->contract_amount,
+            'start_date' => array_key_exists('start_date', $validated) ? $validated['start_date'] : $project->start_date,
+            'end_date' => array_key_exists('end_date', $validated) ? $validated['end_date'] : $project->end_date,
+            'status' => $validated['status'] ?? $project->status,
+            'description' => array_key_exists('description', $validated) ? $validated['description'] : $project->description,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Proyek berhasil diperbarui.',
+            'data' => $project->fresh()->load(['department', 'parent', 'subProjects']),
+        ]);
+    }
+
+    /**
+     * Hapus Proyek / Sub-proyek via API
+     */
+    public function destroyProject(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $project = Project::where('company_id', $companyId)->findOrFail($id);
+
+        if ($project->subProjects()->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Proyek tidak dapat dihapus karena masih memiliki sub-proyek. Hapus atau pindahkan sub-proyek terlebih dahulu.',
+            ], 422);
+        }
+
+        if ($project->transactions()->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Proyek tidak dapat dihapus karena sudah memiliki riwayat transaksi.',
+            ], 422);
+        }
+
+        $name = $project->name;
+        $project->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Proyek '{$name}' berhasil dihapus.",
+        ]);
     }
 
     /**
@@ -349,6 +684,18 @@ class AccountApiController extends Controller
     public function masterBundle(Request $request): JsonResponse
     {
         $companyId = $this->getCompanyId($request);
+        $projects = Project::where('company_id', $companyId)
+            ->with(['department', 'parent'])
+            ->where('status', 'active')
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->get()
+            ->map(function ($p) {
+                $arr = $p->toArray();
+                $arr['is_sub_project'] = (bool) $p->parent_id;
+                $arr['full_name'] = $p->full_name;
+                $arr['parent_name'] = $p->parent?->name;
+                return $arr;
+            });
 
         return response()->json([
             'status' => 'success',
@@ -356,8 +703,10 @@ class AccountApiController extends Controller
                 'accounts' => Account::where('company_id', $companyId)->where('is_active', true)->orderBy('code')->get(),
                 'vendors' => Contact::where('company_id', $companyId)->where('type', 'vendor')->orderBy('name')->get(),
                 'customers' => Contact::where('company_id', $companyId)->where('type', 'customer')->orderBy('name')->get(),
-                'departments' => Department::where('company_id', $companyId)->where('is_active', true)->orderBy('name')->get(),
-                'projects' => Project::where('company_id', $companyId)->where('status', 'active')->orderBy('name')->get(),
+                'departments' => Department::where('company_id', $companyId)->where('is_active', true)->withCount(['projects', 'transactions'])->orderBy('name')->get(),
+                'projects' => $projects,
+                'parent_projects' => $projects->filter(fn($p) => !$p['is_sub_project'])->values(),
+                'sub_projects' => $projects->filter(fn($p) => $p['is_sub_project'])->values(),
                 'tags' => Tag::where('company_id', $companyId)->orderBy('name')->get(),
                 'payment_methods' => PaymentMethod::with('account')->where('company_id', $companyId)->get(),
                 'taxes' => Tax::where('company_id', $companyId)->get(),

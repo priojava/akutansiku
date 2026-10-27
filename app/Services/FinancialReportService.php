@@ -313,8 +313,8 @@ class FinancialReportService
                 $current->addMonth();
             }
             $dimField = "SUBSTR(je.date, 1, 7)";
-        } elseif ($groupBy === 'project') {
-            $query = \App\Models\Project::where('company_id', $companyId)->orderBy('name');
+        } elseif ($groupBy === 'parent_project') {
+            $query = \App\Models\Project::where('company_id', $companyId)->whereNull('parent_id')->orderBy('name');
             if (!empty($selectedIds)) {
                 $query->whereIn('id', $selectedIds);
             }
@@ -322,9 +322,27 @@ class FinancialReportService
             foreach ($dimensionItems as $item) {
                 $columns[$item->id] = [
                     'id' => $item->id,
-                    'name' => $item->name,
+                    'name' => '📁 ' . $item->name,
                     'code' => $item->code ?? null,
-                    'color' => $item->color ?? '#6366f1',
+                    'color' => '#6366f1',
+                ];
+            }
+            $dimField = 'COALESCE(prj.parent_id, prj.id, 0)';
+        } elseif ($groupBy === 'project') {
+            $query = \App\Models\Project::where('company_id', $companyId)
+                ->with('parent')
+                ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name');
+            if (!empty($selectedIds)) {
+                $query->whereIn('id', $selectedIds);
+            }
+            $dimensionItems = $query->get();
+            foreach ($dimensionItems as $item) {
+                $displayName = $item->parent ? "↳ [Sub] {$item->name} ({$item->parent->name})" : "📁 [Utama] {$item->name}";
+                $columns[$item->id] = [
+                    'id' => $item->id,
+                    'name' => $displayName,
+                    'code' => $item->code ?? null,
+                    'color' => $item->parent_id ? '#d97706' : '#6366f1',
                 ];
             }
             $dimField = 'COALESCE(t.project_id, 0)';
@@ -367,6 +385,7 @@ class FinancialReportService
             ->join('journal_entries as je', 'je.id', '=', 'ji.journal_entry_id')
             ->join('accounts as a', 'a.id', '=', 'ji.account_id')
             ->leftJoin('transactions as t', 't.id', '=', 'je.transaction_id')
+            ->leftJoin('projects as prj', 'prj.id', '=', 't.project_id')
             ->where('je.company_id', $companyId)
             ->whereBetween('je.date', [$startDate, $endDate])
             ->where('a.is_active', true)
@@ -821,9 +840,16 @@ class FinancialReportService
     /**
      * Laporan Jurnal Umum (General Journal Report)
      */
-    public function getJournalReport(int $companyId, string $startDate, string $endDate, ?string $type = null, ?int $accountId = null, ?string $search = null, ?int $tagId = null): array
+    public function getJournalReport(int $companyId, string $startDate, string $endDate, ?string $type = null, ?int $accountId = null, ?string $search = null, ?int $tagId = null, ?int $projectId = null, ?int $departmentId = null): array
     {
-        $query = JournalEntry::with(['items.account', 'creator', 'transaction.contact', 'transaction.tag'])
+        $query = JournalEntry::with([
+            'items.account', 
+            'creator', 
+            'transaction.contact', 
+            'transaction.tag',
+            'transaction.department',
+            'transaction.project.parent'
+        ])
             ->where('company_id', $companyId)
             ->whereBetween('date', [$startDate, $endDate]);
 
@@ -848,6 +874,23 @@ class FinancialReportService
         if ($tagId) {
             $query->whereHas('transaction', function ($q) use ($tagId) {
                 $q->where('tag_id', $tagId);
+            });
+        }
+
+        if ($departmentId) {
+            $query->whereHas('transaction', function ($q) use ($departmentId) {
+                $q->where('department_id', $departmentId);
+            });
+        }
+
+        if ($projectId) {
+            $projectIds = [$projectId];
+            $subIds = \App\Models\Project::where('parent_id', $projectId)->pluck('id')->toArray();
+            if (!empty($subIds)) {
+                $projectIds = array_merge($projectIds, $subIds);
+            }
+            $query->whereHas('transaction', function ($q) use ($projectIds) {
+                $q->whereIn('project_id', $projectIds);
             });
         }
 
@@ -926,6 +969,12 @@ class FinancialReportService
                 'contact_name' => $entry->transaction?->contact?->name,
                 'tag_name' => $entry->transaction?->tag?->name,
                 'tag_color' => $entry->transaction?->tag?->color,
+                'department_name' => $entry->transaction?->department?->name,
+                'department_code' => $entry->transaction?->department?->code,
+                'project_name' => $entry->transaction?->project?->name,
+                'project_code' => $entry->transaction?->project?->code,
+                'project_parent_name' => $entry->transaction?->project?->parent?->name,
+                'is_sub_project' => (bool)$entry->transaction?->project?->parent_id,
                 'total_debit' => $entryDebit,
                 'total_credit' => $entryCredit,
                 'is_balanced' => round($entryDebit, 2) === round($entryCredit, 2),
@@ -951,18 +1000,27 @@ class FinancialReportService
             ->orderBy('code')
             ->get();
 
+        $projectIds = null;
+        if ($projectId) {
+            $projectIds = [$projectId];
+            $subIds = \App\Models\Project::where('parent_id', $projectId)->pluck('id')->toArray();
+            if (!empty($subIds)) {
+                $projectIds = array_merge($projectIds, $subIds);
+            }
+        }
+
         $result = [];
         foreach ($accounts as $acc) {
             $sum = JournalItem::where('account_id', $acc->id)
-                ->whereHas('journalEntry', function ($q) use ($startDate, $endDate, $tagId, $projectId, $departmentId) {
+                ->whereHas('journalEntry', function ($q) use ($startDate, $endDate, $tagId, $projectIds, $departmentId) {
                     $q->whereBetween('date', [$startDate, $endDate]);
-                    if ($tagId || $projectId || $departmentId) {
-                        $q->whereHas('transaction', function ($t) use ($tagId, $projectId, $departmentId) {
+                    if ($tagId || $projectIds || $departmentId) {
+                        $q->whereHas('transaction', function ($t) use ($tagId, $projectIds, $departmentId) {
                             if ($tagId) {
                                 $t->where('tag_id', $tagId);
                             }
-                            if ($projectId) {
-                                $t->where('project_id', $projectId);
+                            if ($projectIds) {
+                                $t->whereIn('project_id', $projectIds);
                             }
                             if ($departmentId) {
                                 $t->where('department_id', $departmentId);

@@ -630,17 +630,18 @@
                                             class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-sky-50 text-sky-600 border border-sky-200">{{ $activeCompanyCoaCount }}
                                             COA</span>
                                     </a>
-                                    <a href="{{ route('master.departments') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.departments*') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Departemen</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-600 border border-blue-200">Divisi</span>
-                                    </a>
+                                  
                                     <a href="{{ route('master.projects') }}"
                                         class="nav-sub-link {{ request()->routeIs('master.projects*') ? 'nav-sub-link-active' : '' }}">
                                         <span>Proyek (Project)</span>
                                         <span
                                             class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">Cost</span>
+                                    </a>
+                                    <a href="{{ route('master.departments') }}"
+                                        class="nav-sub-link {{ request()->routeIs('master.departments*') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Departemen</span>
+                                        <span
+                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-600 border border-blue-200">Divisi</span>
                                     </a>
                                     <a href="{{ route('closing.index') }}"
                                         class="nav-sub-link {{ request()->is('closing*') ? 'nav-sub-link-active' : '' }}">

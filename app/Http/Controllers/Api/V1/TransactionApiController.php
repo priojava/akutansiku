@@ -35,7 +35,7 @@ class TransactionApiController extends Controller
         $query = Transaction::with([
             'contact',
             'department',
-            'project',
+            'project.parent',
             'tag',
             'debitAccount',
             'creditAccount',
@@ -58,8 +58,20 @@ class TransactionApiController extends Controller
             $query->where('department_id', $request->department_id);
         }
 
-        if ($request->filled('project_id')) {
-            $query->where('project_id', $request->project_id);
+        if ($request->filled('sub_project_id')) {
+            $query->where('project_id', $request->sub_project_id);
+        } elseif ($request->filled('project_id')) {
+            $pId = intval($request->project_id);
+            if ($request->boolean('exact_project')) {
+                $query->where('project_id', $pId);
+            } else {
+                $projectIds = [$pId];
+                $subIds = Project::where('parent_id', $pId)->pluck('id')->toArray();
+                if (!empty($subIds)) {
+                    $projectIds = array_merge($projectIds, $subIds);
+                }
+                $query->whereIn('project_id', $projectIds);
+            }
         }
 
         if ($request->filled('tag_id')) {
@@ -117,9 +129,28 @@ class TransactionApiController extends Controller
             $departmentId = $dept->id;
         }
 
-        // 3. Auto-Resolve / Auto-Create Project (Lowongan / Pekerjaan)
-        $projectId = $request->input('project_id');
-        if (!$projectId && $request->filled('project_name')) {
+        // 3. Auto-Resolve / Auto-Create Project & Sub-Project (Lowongan / Pekerjaan / Sub Kontrak)
+        $projectId = $request->input('sub_project_id') ?? $request->input('project_id');
+        
+        if ($request->filled('sub_project_name')) {
+            $spName = trim((string) $request->input('sub_project_name'));
+            $parentId = $request->input('parent_project_id') ?? ($request->filled('sub_project_id') ? null : $request->input('project_id'));
+            
+            if (!$parentId && ($request->filled('parent_project_name') || $request->filled('project_name'))) {
+                $ppName = trim((string) ($request->input('parent_project_name') ?? $request->input('project_name')));
+                $parent = Project::firstOrCreate(
+                    ['company_id' => $companyId, 'name' => $ppName, 'parent_id' => null],
+                    ['department_id' => $departmentId, 'status' => 'active']
+                );
+                $parentId = $parent->id;
+            }
+
+            $subProj = Project::firstOrCreate(
+                ['company_id' => $companyId, 'name' => $spName, 'parent_id' => $parentId],
+                ['department_id' => $departmentId, 'status' => 'active']
+            );
+            $projectId = $subProj->id;
+        } elseif (!$projectId && $request->filled('project_name')) {
             $pName = trim((string) $request->input('project_name'));
             $proj = Project::firstOrCreate(
                 ['company_id' => $companyId, 'name' => $pName],
@@ -258,7 +289,7 @@ class TransactionApiController extends Controller
                         'journalEntry.items.account',
                         'contact',
                         'department',
-                        'project',
+                        'project.parent',
                         'tag',
                     ]);
                 });
@@ -301,7 +332,7 @@ class TransactionApiController extends Controller
                 'creditAccount',
                 'contact',
                 'department',
-                'project',
+                'project.parent',
                 'tag',
                 'journalEntry.items.account',
             ]);
@@ -329,7 +360,7 @@ class TransactionApiController extends Controller
         $transaction = Transaction::with([
             'contact',
             'department',
-            'project',
+            'project.parent',
             'tag',
             'debitAccount',
             'creditAccount',
@@ -341,6 +372,29 @@ class TransactionApiController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $transaction,
+        ]);
+    }
+
+    /**
+     * Hapus / Batalkan transaksi dan jurnal terkait
+     */
+    public function destroy(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $transaction = Transaction::where('company_id', $companyId)->findOrFail($id);
+
+        DB::transaction(function () use ($transaction) {
+            $journalEntries = JournalEntry::where('transaction_id', $transaction->id)->get();
+            foreach ($journalEntries as $entry) {
+                JournalItem::where('journal_entry_id', $entry->id)->delete();
+                $entry->delete();
+            }
+            $transaction->delete();
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Transaksi {$transaction->transaction_number} beserta pencatatan jurnalnya berhasil dihapus.",
         ]);
     }
 }

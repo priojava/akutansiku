@@ -133,8 +133,7 @@
     <div x-show="modalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform transition-all"
-             @click.away="modalOpen = false">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
             
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <h3 class="font-bold text-sm text-slate-800" x-text="editMode ? 'Edit Tag / Label' : 'Tambah Tag / Proyek Baru'"></h3>

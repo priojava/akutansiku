@@ -354,4 +354,38 @@ class ApiCompoundTransactionTest extends TestCase
             'status' => 'success',
         ]);
     }
+
+    public function test_can_create_hierarchical_project_and_subproject_via_api(): void
+    {
+        // 1. Buat Proyek Utama
+        $parentRes = $this->postJson('/api/v1/projects?company_id=' . $this->company->id, [
+            'name' => 'Proyek Konstruksi Gedung B',
+            'code' => 'PRJ-BLD-B',
+            'contract_amount' => 1000000000,
+            'status' => 'active',
+        ]);
+        $parentRes->assertStatus(201);
+        $parentId = $parentRes->json('data.id');
+
+        // 2. Buat Sub-Proyek di bawah Proyek Utama
+        $subRes = $this->postJson('/api/v1/projects?company_id=' . $this->company->id, [
+            'name' => 'Pekerjaan Pondasi & Struktur B1',
+            'code' => 'SUB-POND-01',
+            'parent_id' => $parentId,
+            'contract_amount' => 250000000,
+            'status' => 'active',
+        ]);
+        $subRes->assertStatus(201);
+        $subRes->assertJsonFragment([
+            'parent_id' => $parentId,
+        ]);
+
+        // 3. Ambil daftar proyek dan verifikasi relasi
+        $listRes = $this->getJson('/api/v1/projects?company_id=' . $this->company->id);
+        $listRes->assertStatus(200);
+        $listRes->assertJsonFragment([
+            'name' => 'Pekerjaan Pondasi & Struktur B1',
+            'parent_id' => $parentId,
+        ]);
+    }
 }

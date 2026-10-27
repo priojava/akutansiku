@@ -23,8 +23,7 @@
             selectedProject: '{{ old('project_id', '') }}',
             projectsList: window.projectsData || [],
             get filteredProjects() {
-                if (!this.selectedDepartment) return this.projectsList;
-                return this.projectsList.filter(p => p.department_id == this.selectedDepartment);
+                return this.projectsList;
             },
             showOptional: false,
             accounts: window.accountsData || [],
@@ -728,16 +727,23 @@
                                 <!-- Proyek -->
                                 <div>
                                     <div class="flex items-center justify-between mb-1">
-                                        <label class="block text-[11px] font-semibold text-slate-700">Proyek / Pekerjaan (Opsional)</label>
+                                        <label class="block text-[11px] font-semibold text-slate-700">Proyek / Sub-Proyek (Opsional)</label>
                                         <a href="{{ route('master.projects') }}" class="open-in-tab text-[10px] text-indigo-600 hover:text-indigo-800 hover:underline font-bold flex items-center cursor-pointer" data-tab-title="Master Proyek" data-tab-icon="fa-solid fa-diagram-project">
                                             <i class="fa-solid fa-plus text-[8px] mr-1"></i> Kelola
                                         </a>
                                     </div>
-                                    <select name="project_id" x-model="selectedProject" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    <select name="project_id" x-model="selectedProject" @change="
+                                        let prj = (projectsList || []).find(p => p.id == selectedProject);
+                                        if (prj && prj.department_id && !selectedDepartment) {
+                                            selectedDepartment = prj.department_id;
+                                        }
+                                    " class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                                         <option value="">-- Tanpa Proyek --</option>
-                                        <template x-for="p in filteredProjects" :key="p.id">
-                                            <option :value="p.id" :selected="selectedProject == p.id" x-text="'📁 ' + p.name + (p.code ? ' (' + p.code + ')' : '')"></option>
-                                        </template>
+                                        @foreach($projects as $p)
+                                            <option value="{{ $p->id }}" {{ old('project_id') == $p->id ? 'selected' : '' }}>
+                                                {{ $p->parent_id ? '   ↳ [Sub] ' . $p->name . ' (' . ($p->parent?->name ?? 'Utama') . ')' : '📁 [Utama] ' . $p->name }} {{ $p->code ? '[' . $p->code . ']' : '' }}
+                                            </option>
+                                        @endforeach
                                     </select>
                                 </div>
                             </div>

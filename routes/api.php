@@ -40,11 +40,23 @@ Route::prefix('v1')->group(function () {
     
     // Master Departemen (Divisi)
     Route::get('/departments', [AccountApiController::class, 'departments']);
+    Route::get('/departments/{id}', [AccountApiController::class, 'showDepartment']);
     Route::post('/departments', [AccountApiController::class, 'storeDepartment'])->middleware('subscription.writable');
+    Route::match(['put', 'patch'], '/departments/{id}', [AccountApiController::class, 'updateDepartment'])->middleware('subscription.writable');
+    Route::delete('/departments/{id}', [AccountApiController::class, 'destroyDepartment'])->middleware('subscription.writable');
     
-    // Master Proyek (Project)
+    // Master Proyek (Project) & Sub-Proyek
     Route::get('/projects', [AccountApiController::class, 'projects']);
+    Route::get('/projects/{id}', [AccountApiController::class, 'showProject']);
     Route::post('/projects', [AccountApiController::class, 'storeProject'])->middleware('subscription.writable');
+    Route::match(['put', 'patch'], '/projects/{id}', [AccountApiController::class, 'updateProject'])->middleware('subscription.writable');
+    Route::delete('/projects/{id}', [AccountApiController::class, 'destroyProject'])->middleware('subscription.writable');
+
+    // Dedicated Sub-Proyek Routes
+    Route::get('/sub-projects', [AccountApiController::class, 'subProjects']);
+    Route::post('/sub-projects', [AccountApiController::class, 'storeProject'])->middleware('subscription.writable');
+    Route::get('/projects/{id}/sub-projects', [AccountApiController::class, 'subProjectsOfParent']);
+    Route::post('/projects/{id}/sub-projects', [AccountApiController::class, 'storeSubProjectOfParent'])->middleware('subscription.writable');
     
     // Master Tag / Label
     Route::get('/tags', [AccountApiController::class, 'tags']);
@@ -58,11 +70,19 @@ Route::prefix('v1')->group(function () {
     Route::get('/transactions', [TransactionApiController::class, 'index']);
     Route::post('/transactions', [TransactionApiController::class, 'store'])->middleware('subscription.writable');
     Route::get('/transactions/{id}', [TransactionApiController::class, 'show']);
+    Route::match(['put', 'patch'], '/transactions/{id}', [TransactionApiController::class, 'update'])->middleware('subscription.writable');
+    Route::delete('/transactions/{id}', [TransactionApiController::class, 'destroy'])->middleware('subscription.writable');
 
-    // 3. Reports (Bisa dipanggil via GET maupun POST dengan parameter periode & company_id)
+    // 3. Reports & Jurnal
     Route::match(['get', 'post'], '/dashboard/summary', [ReportApiController::class, 'dashboardSummary']);
     Route::match(['get', 'post'], '/reports/journal', [ReportApiController::class, 'journal']);
+    Route::match(['get', 'post'], '/journals', [ReportApiController::class, 'journal']);
+    Route::match(['get', 'post'], '/journal', [ReportApiController::class, 'journal']);
+
     Route::match(['get', 'post'], '/reports/profit-loss', [ReportApiController::class, 'profitAndLoss']);
+    Route::match(['get', 'post'], '/reports/profit-and-loss', [ReportApiController::class, 'profitAndLoss']);
+    Route::match(['get', 'post'], '/profit-loss', [ReportApiController::class, 'profitAndLoss']);
+
     Route::match(['get', 'post'], '/reports/balance-sheet', [ReportApiController::class, 'balanceSheet']);
     Route::match(['get', 'post'], '/reports/trial-balance', [ReportApiController::class, 'trialBalance']);
     Route::match(['get', 'post'], '/reports/general-ledger', [ReportApiController::class, 'generalLedger']);

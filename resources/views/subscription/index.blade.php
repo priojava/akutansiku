@@ -29,10 +29,17 @@
     // Manual Transfer State
     manualModalOpen: false,
 
-    standardPrice: {{ $plans['standard']->price_monthly ?? 99000 }},
-    premiumPrice: {{ $plans['premium']->price_monthly ?? 249000 }},
+    standardPrice: {{ $plans['standard']->price_monthly ?? 50000 }},
+    premiumPrice: {{ $plans['premium']->price_monthly ?? 150000 }},
     discount6: {{ ($plans['standard']->discount_6_months ?? 10) / 100 }},
     discount12: {{ ($plans['standard']->discount_12_months ?? 20) / 100 }},
+    showModalComparison: false,
+    showPageComparison: false,
+
+    openRenew(plan = 'standard') {
+        this.selectedPlan = plan;
+        this.renewModalOpen = true;
+    },
 
     getAmount() {
         let monthly = this.selectedPlan === 'premium' ? this.premiumPrice : this.standardPrice;
@@ -247,11 +254,359 @@
         </div>
 
         <!-- Tombol Perpanjang Langganan -->
-        <div class="mt-5">
-            <button @click="renewModalOpen = true" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center space-x-2 cursor-pointer">
-                <i class="fa-solid fa-arrows-rotate text-xs"></i>
-                <span>Perpanjang Langganan</span>
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button @click="openRenew('standard')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center space-x-2 cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-store text-blue-600 text-xs"></i>
+                <span>Pilih Paket Standard</span>
             </button>
+            <button @click="openRenew('premium')" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center space-x-2 cursor-pointer">
+                <i class="fa-solid fa-crown text-amber-300 text-xs"></i>
+                <span>Langganan / Upgrade Pro Enterprise</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SEKSI SHOWCASE: PERBANDINGAN PAKET & KELEBIHAN DETAIL -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+            <div>
+                <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-bold uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-tags text-blue-600"></i>
+                    <span>Pilihan Paket Berlangganan</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Pilih Paket Terbaik Sesuai Kebutuhan Bisnis Anda</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
+                    Pelajari fitur dan keunggulan masing-masing paket di bawah ini. Anda dapat langsung memilih dan mengaktifkan langganan tanpa perlu konfirmasi manual.
+                </p>
+            </div>
+            <button type="button" @click="showPageComparison = !showPageComparison" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center space-x-2 cursor-pointer self-start sm:self-auto shrink-0">
+                <i class="fa-solid fa-table-list text-xs text-indigo-600"></i>
+                <span x-text="showPageComparison ? 'Sembunyikan Tabel Detail' : 'Buka Tabel Perbandingan Detail'"></span>
+            </button>
+        </div>
+
+        <!-- 2 KARTU PRICING SIDE-BY-SIDE -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- KARTU 1: STANDARD -->
+            <div class="rounded-3xl border-2 border-slate-200 bg-white hover:border-blue-400 p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:shadow-lg relative">
+                <div class="space-y-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-2">
+                                UMKM & Usaha Mandiri
+                            </span>
+                            <h4 class="text-xl font-extrabold text-slate-900">Paket Standard</h4>
+                            <p class="text-xs text-slate-500 mt-1">Pembukuan simpel, cepat, dan rapi untuk usaha tunggal yang baru merintis.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 text-xl shadow-inner shrink-0">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Box -->
+                    <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-100">
+                        <div class="flex items-baseline space-x-1">
+                            <span class="text-2xl sm:text-3xl font-black text-slate-900" x-text="formatRp(standardPrice)">Rp 50.000</span>
+                            <span class="text-xs text-slate-500 font-semibold">/ bulan</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mt-2 text-[11px] text-slate-600">
+                            <span class="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                Diskon 10% (6 Bln)
+                            </span>
+                            <span class="text-purple-700 font-semibold bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                                Diskon 20% (1 Thn)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Feature Checklist -->
+                    <div class="space-y-3 pt-2">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider block">Fitur & Kelebihan Termasuk:</span>
+                        <ul class="space-y-2.5 text-xs text-slate-700">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>1 Entitas Usaha (Single Business)</strong> — fokus kelola 1 usaha mandiri.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Maksimal 2 Pengguna</strong> — Owner dan Kasir / Staff Pembukuan.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Pencatatan Kas Masuk & Kas Keluar Harian</strong> secara manual & teratur.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Master 120 Bagan Akun (COA) Standar</strong> siap pakai untuk semua kategori usaha.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Laporan Keuangan Dasar</strong>: Laba Rugi, Neraca, dan Arus Kas standar.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Ekspor Laporan Resmi</strong> ke format Excel (.xlsx) dan dokumen cetak PDF.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Manajemen Kontak</strong>: Data Pelanggan, Pemasok (Vendor), & Piutang Dasar.</span>
+                            </li>
+                        </ul>
+
+                        <!-- Batasan Standard -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Batasan Paket Standard:</span>
+                            <ul class="space-y-1.5 text-[11px] text-slate-500">
+                                <li class="flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-xmark text-slate-400"></i>
+                                    <span>Tanpa AI Smart Journaling (jurnal diisi manual)</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-xmark text-slate-400"></i>
+                                    <span>Tanpa Modul Aset Tetap & Depresiasi Otomatis</span>
+                                </li>
+                                <li class="fa-solid fa-circle-xmark text-slate-400"></i>
+                                    <span>Tanpa Modul Tutup Buku & Kunci Periode Akuntansi</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-xmark text-slate-400"></i>
+                                    <span>Tanpa Integrasi REST API & Webhook Eksternal</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button Standard -->
+                <div class="pt-6">
+                    <button type="button" @click="openRenew('standard')" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2 cursor-pointer">
+                        <span>Pilih Paket Standard</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KARTU 2: PRO ENTERPRISE (HIGHLIGHTED) -->
+            <div class="rounded-3xl border-2 border-indigo-500 bg-gradient-to-b from-indigo-50/40 via-white to-purple-50/30 p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 shadow-xl relative overflow-hidden">
+                <!-- Badge Populer Top -->
+                <div class="absolute top-0 right-0 bg-gradient-to-l from-indigo-600 to-purple-600 text-white text-[10px] font-black px-4 py-1.5 rounded-bl-2xl shadow-sm tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-amber-300"></i>
+                    <span>REKOMENDASI TERBAIK</span>
+                </div>
+
+                <div class="space-y-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 mb-2">
+                                Flagship & Korporasi Berkembang
+                            </span>
+                            <h4 class="text-xl font-extrabold text-slate-900">Paket Pro Enterprise</h4>
+                            <p class="text-xs text-slate-600 mt-1">Solusi komplit serba otomatis untuk bisnis multi-cabang, tim profesional, dan otomatisasi AI cerdas.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/20 shrink-0 mt-3 sm:mt-0">
+                            <i class="fa-solid fa-crown text-amber-300"></i>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Box -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                        <div class="flex items-baseline space-x-1">
+                            <span class="text-2xl sm:text-3xl font-black text-indigo-950" x-text="formatRp(premiumPrice)">Rp 150.000</span>
+                            <span class="text-xs text-indigo-700 font-semibold">/ bulan</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mt-2 text-[11px] text-indigo-800">
+                            <span class="text-emerald-800 font-bold bg-emerald-100/90 px-2 py-0.5 rounded border border-emerald-200">
+                                Diskon 10% (6 Bln)
+                            </span>
+                            <span class="text-purple-900 font-bold bg-purple-100/90 px-2 py-0.5 rounded border border-purple-200">
+                                Diskon 20% (1 Thn)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Feature Checklist Pro -->
+                    <div class="space-y-3 pt-2">
+                        <span class="text-xs font-bold text-indigo-950 uppercase tracking-wider block">Semua Fitur Standard Ditambah Keunggulan Pro:</span>
+                        <ul class="space-y-2.5 text-xs text-slate-800">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Multi-Cabang & Multi-Perusahaan (Unlimited)</strong> — kelola banyak cabang, toko, & entitas dalam satu akun.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Unlimited Pengguna & Multi-Role</strong> — undang tim bebas: Owner, Akuntan, Auditor, Kasir, hingga Manajer.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-robot text-purple-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>AI Smart Journaling (Google Gemini)</strong> — cukup ketik transaksi bahasa santai, AI otomatis buatkan jurnal debet/kredit akurat.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-chart-pie text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Modul Aset Tetap & Depresiasi Otomatis</strong> — hitung susut nilai aset & jurnal akumulasi depresiasi otomatis tiap bulan.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-lock text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Modul Tutup Buku & Kunci Periode</strong> — kunci pembukuan bulanan/tahunan untuk mencegah manipulasi dan kecurangan data.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-diagram-project text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Manajemen Proyek, Sub-Proyek & Departemen</strong> — pantau profitabilitas per proyek/cost-center secara real-time.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-chart-column text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Laporan Matriks Komparatif</strong> — bandingkan laba rugi antar bulan, per proyek, & cabang dalam 1 tabel terpadu.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-code text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Full Integrasi REST API & Webhook</strong> — siap konek ke Aplikasi Kasir POS, Mobile App Android, Website, & ERP lain.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-file-invoice-dollar text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Modul Pajak DJP Lengkap</strong> — hitung otomatis PPN, PPh 21, PPh 23, dan PPh Final UMKM sesuai aturan pajak.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-shield-halved text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                                <span><strong>Prioritas Server Cloud & Backup Otomatis</strong> — akses super cepat dan data aman terlindungi setiap hari.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Action Button Pro -->
+                <div class="pt-6">
+                    <button type="button" @click="openRenew('premium')" class="w-full py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition transform hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-crown text-amber-300"></i>
+                        <span>Langganan / Upgrade Pro Enterprise Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TABEL DETAIL PERBANDINGAN FITUR (COLLAPSIBLE / TOGGLEABLE) -->
+        <div x-show="showPageComparison" x-collapse class="pt-4 border-t border-slate-100">
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                            <th class="px-5 py-3.5 font-bold uppercase tracking-wider text-[11px] w-2/5">Fitur & Kapabilitas</th>
+                            <th class="px-5 py-3.5 font-bold text-center text-blue-700 bg-blue-50/40 border-l border-r border-slate-200 w-3/10">
+                                <div>Paket Standard</div>
+                                <div class="text-[10px] text-slate-500 font-normal">Rp 50.000 / bln</div>
+                            </th>
+                            <th class="px-5 py-3.5 font-bold text-center text-indigo-700 bg-indigo-50/50 w-3/10">
+                                <div class="flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-crown text-amber-500 text-[10px]"></i>
+                                    <span>Paket Pro Enterprise</span>
+                                </div>
+                                <div class="text-[10px] text-indigo-600 font-semibold">Rp 150.000 / bln</div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <!-- Grup 1: Kapasitas -->
+                        <tr class="bg-slate-100/70 font-bold text-slate-800 text-[11px]">
+                            <td colspan="3" class="px-5 py-2 uppercase tracking-wider">1. Kapasitas & Skalabilitas Bisnis</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Jumlah Entitas Perusahaan / Usaha</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 font-medium">1 Perusahaan</td>
+                            <td class="px-5 py-3 text-center font-bold text-indigo-700 bg-indigo-50/20">Unlimited (Banyak Usaha)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Jumlah Cabang / Outlet</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 font-medium">1 - 2 Cabang</td>
+                            <td class="px-5 py-3 text-center font-bold text-indigo-700 bg-indigo-50/20">Unlimited (Banyak Cabang)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Jumlah Pengguna (Multi-User)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 font-medium">Maksimal 2 User</td>
+                            <td class="px-5 py-3 text-center font-bold text-indigo-700 bg-indigo-50/20">Unlimited User & Role Akses</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Master Bagan Akun (Chart of Accounts)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 font-medium">120 Akun Standar</td>
+                            <td class="px-5 py-3 text-center font-bold text-indigo-700 bg-indigo-50/20">Unlimited & Kustomisasi Hirarki</td>
+                        </tr>
+
+                        <!-- Grup 2: Akuntansi Cerdas -->
+                        <tr class="bg-slate-100/70 font-bold text-slate-800 text-[11px]">
+                            <td colspan="3" class="px-5 py-2 uppercase tracking-wider">2. Otomasi & Fitur Akuntansi Lanjutan</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">AI Smart Journaling (Google Gemini API)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Ya, Otomatis Buat Jurnal</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Modul Aset Tetap & Depresiasi Bulanan</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Ya, Hitung Susut Otomatis</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Modul Tutup Buku & Kunci Periode</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Ya, Kunci Cegah Manipulasi</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Manajemen Proyek, Sub-Proyek & Departemen</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400">Dasar</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Lengkap Hirarki Multi-Level</td>
+                        </tr>
+
+                        <!-- Grup 3: Pelaporan -->
+                        <tr class="bg-slate-100/70 font-bold text-slate-800 text-[11px]">
+                            <td colspan="3" class="px-5 py-2 uppercase tracking-wider">3. Pelaporan & Analisis Finansial</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Laporan Keuangan Standar (Laba Rugi, Neraca, Arus Kas)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check"></i> Tersedia Lengkap</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Laporan Matriks Komparatif (per Proyek/Dept/Periode)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Tersedia (Tabel Matriks)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Buku Besar & Neraca Saldo Lengkap</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check"></i> Tersedia Filter Realtime</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Ekspor Laporan ke Excel & PDF</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check"></i> Tersedia Custom Format</td>
+                        </tr>
+
+                        <!-- Grup 4: Integrasi & Dukungan -->
+                        <tr class="bg-slate-100/70 font-bold text-slate-800 text-[11px]">
+                            <td colspan="3" class="px-5 py-2 uppercase tracking-wider">4. Integrasi Aplikasi, Developer API & Pajak</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Full REST API Eksternal & Mobile App</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Ya, Token Sanctum Siap Pakai</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Webhook Event Eksternal</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-rose-500"></i> Tidak Tersedia</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Ya, Realtime Trigger</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Modul Pajak DJP (PPN, PPh 21, 23, Final)</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-400">Standar</td>
+                            <td class="px-5 py-3 text-center font-bold text-emerald-600 bg-indigo-50/20"><i class="fa-solid fa-check text-emerald-600"></i> Lengkap Rekap Pajak</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="px-5 py-3">Prioritas Cloud & Backup Data</td>
+                            <td class="px-5 py-3 text-center border-l border-r border-slate-100 text-slate-600 font-medium">Standar Mingguan</td>
+                            <td class="px-5 py-3 text-center font-bold text-indigo-700 bg-indigo-50/20">Prioritas Harian Otomatis</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -420,44 +775,250 @@
 
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-            <div x-show="renewModalOpen" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-slate-100">
+            <div x-show="renewModalOpen" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-slate-100">
                 
                 <form @submit.prevent="submitRenewal()">
-                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 text-white flex items-center justify-between">
+                    <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-6 py-5 text-white flex items-center justify-between">
                         <div class="flex items-center space-x-2.5">
                             <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
                                 <i class="fa-solid fa-crown text-amber-300 text-sm"></i>
                             </div>
-                            <h3 class="font-bold text-base">Perpanjang Langganan SaaS</h3>
+                            <div>
+                                <h3 class="font-bold text-base">Perpanjang Langganan SaaS</h3>
+                                <p class="text-[11px] text-blue-100">Pilih paket dan durasi yang Anda inginkan, selesaikan pembayaran langsung.</p>
+                            </div>
                         </div>
                         <button type="button" @click="renewModalOpen = false" class="text-white/80 hover:text-white text-lg cursor-pointer">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
 
-                    <div class="p-6 space-y-5 text-xs text-slate-700">
+                    <div class="p-6 space-y-6 text-xs text-slate-700 max-h-[75vh] overflow-y-auto">
                         <!-- 1. Pilih Paket -->
                         <div>
-                            <label class="block font-bold text-slate-800 mb-2">1. Pilih Paket Layanan</label>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label class="p-3.5 rounded-xl border-2 cursor-pointer transition flex flex-col justify-between" :class="selectedPlan === 'standard' ? 'border-blue-600 bg-blue-50/50 shadow-xs' : 'border-slate-200 hover:border-slate-300'">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <label class="block font-bold text-slate-900 text-sm">1. Pilih Paket Layanan</label>
+                                    <p class="text-[11px] text-slate-500">Klik salah satu paket di bawah ini untuk melihat rincian dan melanjutkan.</p>
+                                </div>
+                                <button type="button" @click="showModalComparison = !showModalComparison" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition cursor-pointer self-start sm:self-auto">
+                                    <i class="fa-solid fa-table-list text-xs"></i>
+                                    <span x-text="showModalComparison ? 'Tutup Tabel Perbandingan' : 'Bandingkan Fitur Lengkap'"></span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                                <!-- KARTU STANDARD (MODAL) -->
+                                <label class="p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between relative" 
+                                    :class="selectedPlan === 'standard' ? 'border-blue-600 bg-blue-50/40 shadow-sm ring-2 ring-blue-500/20' : 'border-slate-200 hover:border-slate-300 bg-white'">
                                     <input type="radio" name="plan_name" value="standard" x-model="selectedPlan" class="sr-only">
-                                    <div>
-                                        <span class="font-bold text-slate-900 block text-sm">Standard</span>
-                                        <span class="text-[11px] text-slate-500">1 Perusahaan, Manual Entry, Laporan Standar</span>
+                                    
+                                    <div class="space-y-3.5">
+                                        <div class="flex items-start justify-between">
+                                            <div>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                                    UMKM & Usaha Mandiri
+                                                </span>
+                                                <h4 class="font-extrabold text-slate-900 text-base mt-1">Standard</h4>
+                                                <p class="text-[11px] text-slate-500">Pencatatan kas dan laporan dasar praktis.</p>
+                                            </div>
+                                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm border border-blue-100">
+                                                <i class="fa-solid fa-store"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- Harga -->
+                                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                            <span class="text-lg font-black text-blue-700 block" x-text="formatRp(standardPrice) + ' / bln'">Rp 50.000 / bln</span>
+                                            <span class="text-[10px] text-slate-500">Hemat hingga 20% untuk paket 1 tahun</span>
+                                        </div>
+
+                                        <!-- Kelebihan Standard -->
+                                        <div class="space-y-1.5 text-[11px] text-slate-700">
+                                            <span class="font-bold text-slate-800 block text-[10px] uppercase tracking-wide">Kelebihan Fitur:</span>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>1 Perusahaan / Entitas Mandiri</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>Maksimal 2 Pengguna (Owner & Kasir)</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>Kas Masuk & Kas Keluar Harian</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>Master 120 Bagan Akun (COA) Standar</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>Laporan Laba Rugi, Neraca, Arus Kas</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-check text-blue-600 mt-0.5 shrink-0"></i>
+                                                <span>Ekspor Dokumen ke Excel & PDF</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Batasan Standard -->
+                                        <div class="space-y-1 text-[10px] text-slate-400 pt-1 border-t border-slate-100">
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-xmark text-slate-400"></i>
+                                                <span>Tanpa AI Smart Journaling</span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-xmark text-slate-400"></i>
+                                                <span>Tanpa Modul Aset & Tutup Buku</span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-xmark text-slate-400"></i>
+                                                <span>Tanpa Akses REST API Luar</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <span class="font-extrabold text-blue-600 mt-2 block" x-text="formatRp(standardPrice) + ' / bln'">Rp 99.000 / bln</span>
+
+                                    <!-- Status Terpilih -->
+                                    <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" :class="selectedPlan === 'standard' ? 'text-blue-700 font-bold' : 'text-slate-400'">
+                                        <span class="flex items-center gap-1.5">
+                                            <i :class="selectedPlan === 'standard' ? 'fa-solid fa-circle-check text-blue-600' : 'fa-regular fa-circle'"></i>
+                                            <span x-text="selectedPlan === 'standard' ? 'Paket Standard Terpilih' : 'Pilih Paket Ini'"></span>
+                                        </span>
+                                    </div>
                                 </label>
 
-                                <label class="p-3.5 rounded-xl border-2 cursor-pointer transition flex flex-col justify-between relative" :class="selectedPlan === 'premium' ? 'border-indigo-600 bg-indigo-50/50 shadow-xs' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xs">POPULER</span>
+                                <!-- KARTU PRO ENTERPRISE (MODAL) -->
+                                <label class="p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between relative" 
+                                    :class="selectedPlan === 'premium' ? 'border-indigo-600 bg-indigo-50/40 shadow-md ring-2 ring-indigo-500/20' : 'border-slate-200 hover:border-slate-300 bg-white'">
+                                    
+                                    <span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xs tracking-wider flex items-center gap-1">
+                                        <i class="fa-solid fa-crown text-amber-300"></i>
+                                        <span>REKOMENDASI</span>
+                                    </span>
+                                    
                                     <input type="radio" name="plan_name" value="premium" x-model="selectedPlan" class="sr-only">
-                                    <div>
-                                        <span class="font-bold text-slate-900 block text-sm">Pro Enterprise</span>
-                                        <span class="text-[11px] text-slate-500">Multi-Cabang, AI Otomatis, Aset & Tutup Buku</span>
+                                    
+                                    <div class="space-y-3.5">
+                                        <div class="flex items-start justify-between">
+                                            <div>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                                                    Flagship & Multi-Cabang
+                                                </span>
+                                                <h4 class="font-extrabold text-slate-900 text-base mt-1">Pro Enterprise</h4>
+                                                <p class="text-[11px] text-slate-600">Semua fitur lengkap tanpa batasan.</p>
+                                            </div>
+                                            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                                                <i class="fa-solid fa-crown text-amber-300"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- Harga -->
+                                        <div class="p-2.5 rounded-xl bg-indigo-50/80 border border-indigo-100">
+                                            <span class="text-lg font-black text-indigo-700 block" x-text="formatRp(premiumPrice) + ' / bln'">Rp 150.000 / bln</span>
+                                            <span class="text-[10px] text-indigo-600 font-medium">Hemat hingga 20% untuk paket 1 tahun</span>
+                                        </div>
+
+                                        <!-- Kelebihan Pro -->
+                                        <div class="space-y-1.5 text-[11px] text-slate-800">
+                                            <span class="font-bold text-indigo-950 block text-[10px] uppercase tracking-wide">Semua Fitur Unggulan Termasuk:</span>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-circle-check text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Unlimited Cabang & Outlet</strong></span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-circle-check text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Unlimited Pengguna</strong> (Owner, Akuntan, Kasir)</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-robot text-purple-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>AI Smart Journaling</strong> (Google Gemini)</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-chart-pie text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Modul Aset & Depresiasi Otomatis</strong></span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-lock text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Modul Tutup Buku & Kunci Periode</strong></span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-chart-column text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Laporan Matriks Komparatif</strong> (Proyek & Dept)</span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-code text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Full REST API & Webhook Eksternal</strong></span>
+                                            </div>
+                                            <div class="flex items-start gap-2">
+                                                <i class="fa-solid fa-shield-halved text-indigo-600 mt-0.5 shrink-0"></i>
+                                                <span><strong>Prioritas Server & Backup Harian</strong></span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <span class="font-extrabold text-indigo-600 mt-2 block" x-text="formatRp(premiumPrice) + ' / bln'">Rp 249.000 / bln</span>
+
+                                    <!-- Status Terpilih -->
+                                    <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs" :class="selectedPlan === 'premium' ? 'text-indigo-700 font-bold' : 'text-slate-400'">
+                                        <span class="flex items-center gap-1.5">
+                                            <i :class="selectedPlan === 'premium' ? 'fa-solid fa-circle-check text-indigo-600' : 'fa-regular fa-circle'"></i>
+                                            <span x-text="selectedPlan === 'premium' ? 'Paket Pro Enterprise Terpilih' : 'Pilih Paket Ini'"></span>
+                                        </span>
+                                    </div>
                                 </label>
+
+                            </div>
+
+                            <!-- TABEL DETAIL DI DALAM MODAL (TOGGLEABLE) -->
+                            <div x-show="showModalComparison" x-collapse class="mt-4 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-[11px]">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 text-slate-700">
+                                                <th class="py-2 px-3 font-bold">Fitur Utama</th>
+                                                <th class="py-2 px-3 font-bold text-center text-blue-700">Standard (Rp 50k)</th>
+                                                <th class="py-2 px-3 font-bold text-center text-indigo-700">Pro Enterprise (Rp 150k)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200/60 text-slate-600">
+                                            <tr>
+                                                <td class="py-1.5 px-3">Cabang / Outlet</td>
+                                                <td class="py-1.5 px-3 text-center">1 - 2 Cabang</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-indigo-700">Unlimited</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">Jumlah Pengguna</td>
+                                                <td class="py-1.5 px-3 text-center">Maks 2 User</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-indigo-700">Unlimited</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">AI Smart Journaling (Gemini)</td>
+                                                <td class="py-1.5 px-3 text-center text-rose-500"><i class="fa-solid fa-xmark"></i> Tidak</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-emerald-600"><i class="fa-solid fa-check"></i> Ya, Otomatis</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">Aset Tetap & Depresiasi</td>
+                                                <td class="py-1.5 px-3 text-center text-rose-500"><i class="fa-solid fa-xmark"></i> Tidak</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-emerald-600"><i class="fa-solid fa-check"></i> Ya, Otomatis</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">Tutup Buku & Kunci Periode</td>
+                                                <td class="py-1.5 px-3 text-center text-rose-500"><i class="fa-solid fa-xmark"></i> Tidak</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-emerald-600"><i class="fa-solid fa-check"></i> Ya, Kunci Periode</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">Laba Rugi Matriks Komparatif</td>
+                                                <td class="py-1.5 px-3 text-center text-rose-500"><i class="fa-solid fa-xmark"></i> Tidak</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-emerald-600"><i class="fa-solid fa-check"></i> Ya, Multi-Proyek</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-1.5 px-3">Akses REST API & Webhook</td>
+                                                <td class="py-1.5 px-3 text-center text-rose-500"><i class="fa-solid fa-xmark"></i> Tidak</td>
+                                                <td class="py-1.5 px-3 text-center font-bold text-emerald-600"><i class="fa-solid fa-check"></i> Ya, Siap POS/Mobile</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 

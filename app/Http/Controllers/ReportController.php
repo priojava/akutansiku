@@ -33,7 +33,7 @@ class ReportController extends Controller
         $selectedIds = is_array($selectedIds) ? array_map('intval', $selectedIds) : [];
 
         $tags = Tag::where('company_id', $company->id)->orderBy('name')->get();
-        $projects = class_exists(\App\Models\Project::class) ? \App\Models\Project::where('company_id', $company->id)->orderBy('name')->get() : collect();
+        $projects = class_exists(\App\Models\Project::class) ? \App\Models\Project::where('company_id', $company->id)->with('parent')->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')->get() : collect();
         $departments = class_exists(\App\Models\Department::class) ? \App\Models\Department::where('company_id', $company->id)->orderBy('name')->get() : collect();
 
         $report = $this->reportService->getProfitAndLoss($company->id, $startDate, $endDate, $tagId, $projectId, $departmentId);
@@ -124,11 +124,31 @@ class ReportController extends Controller
         $accountId = $request->input('account_id') ? intval($request->input('account_id')) : null;
         $search = $request->input('search');
         $tagId = $request->input('tag_id') ? intval($request->input('tag_id')) : null;
+        $departmentId = $request->input('department_id') ? intval($request->input('department_id')) : null;
+        $projectId = $request->input('project_id') ? intval($request->input('project_id')) : null;
 
         $tags = Tag::where('company_id', $company->id)->get();
+        $departments = class_exists(\App\Models\Department::class) ? \App\Models\Department::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get() : collect();
+        $projects = class_exists(\App\Models\Project::class) ? \App\Models\Project::where('company_id', $company->id)->with('parent')->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')->get() : collect();
         $allAccounts = Account::where('company_id', $company->id)->where('is_active', true)->orderBy('code')->get();
-        $report = $this->reportService->getJournalReport($company->id, $startDate, $endDate, $type, $accountId, $search, $tagId);
+        
+        $report = $this->reportService->getJournalReport($company->id, $startDate, $endDate, $type, $accountId, $search, $tagId, $projectId, $departmentId);
 
-        return view('reports.journal', compact('company', 'allAccounts', 'accountId', 'type', 'report', 'startDate', 'endDate', 'search', 'tags', 'tagId'));
+        return view('reports.journal', compact(
+            'company', 
+            'allAccounts', 
+            'accountId', 
+            'type', 
+            'report', 
+            'startDate', 
+            'endDate', 
+            'search', 
+            'tags', 
+            'tagId',
+            'departments',
+            'departmentId',
+            'projects',
+            'projectId'
+        ));
     }
 }
