@@ -31,7 +31,7 @@ class CompanyProvisioningService
             $plan = $parentCompany ? $parentCompany->subscription_plan : ($data['plan_type'] ?? 'premium');
             $planType = $parentCompany ? $parentCompany->plan_type : ($plan === 'standard' ? 'free' : 'premium');
             $status = $parentCompany ? $parentCompany->subscription_status : 'trial';
-            $expiresAt = $parentCompany ? $parentCompany->subscription_expires_at : Carbon::now()->addDays(14);
+            $expiresAt = $parentCompany ? $parentCompany->subscription_expires_at : Carbon::now()->addDays(60);
             $maxCompanies = $parentCompany ? ($parentCompany->max_companies ?? 3) : ($plan === 'premium' ? 3 : 1);
 
             // 1. Simpan Record Perusahaan
@@ -126,7 +126,7 @@ class CompanyProvisioningService
                 'duration_months' => 1,
                 'amount' => 0,
                 'status' => 'paid',
-                'description' => 'Trial fitur premium 14 hari',
+                'description' => 'Trial fitur premium 60 hari',
                 'payment_method' => 'Trial Onboarding',
                 'start_date' => Carbon::now(),
                 'end_date' => $company->subscription_expires_at,

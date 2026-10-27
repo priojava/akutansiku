@@ -178,7 +178,7 @@
                         Belum punya akun bisnis?
                         <a href="{{ route('register') }}"
                             class="font-bold text-blue-600 hover:text-blue-800 hover:underline">
-                            Daftar & Coba Gratis 14 Hari &rarr;
+                            Daftar & Coba Gratis 60 Hari &rarr;
                         </a>
                     </p>
                 </div>

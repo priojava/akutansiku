@@ -11,11 +11,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import SubscriptionModal from '../components/SubscriptionModal';
 
 export default function SettingsScreen() {
   const { user, activeCompany, accessibleCompanies, switchCompany, apiUrl, logout, devicePlatform } =
     useAuth();
   const { isDark, colors: c, setTheme } = useTheme();
+  const [subModalOpen, setSubModalOpen] = useState(false);
   const isIOS = Platform.OS === 'ios';
 
   const styles = useMemo(() => getStyles(c, isDark), [c, isDark]);
@@ -128,6 +130,49 @@ export default function SettingsScreen() {
           </View>
         )}
       </View>
+
+      {/* Subscription & Billing Status (Trial 60 Hari / Pro Enterprise) */}
+      <Text style={styles.sectionTitle}>Status Langganan & Lisensi</Text>
+      <View style={styles.card}>
+        <View style={styles.subCardRow}>
+          <View style={[styles.subIconBox, { backgroundColor: isDark ? 'rgba(99, 102, 241, 0.15)' : '#EEF2FF' }]}>
+            <Ionicons name="sparkles" size={22} color="#6366F1" />
+          </View>
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={styles.subPlanTitle}>
+                {activeCompany?.subscription_plan === 'standard' ? 'Paket Standard' : 'Pro Enterprise'}
+              </Text>
+              <View style={[styles.subBadge, { backgroundColor: activeCompany?.subscription_status === 'trial' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)' }]}>
+                <Text style={[styles.subBadgeText, { color: activeCompany?.subscription_status === 'trial' ? '#D97706' : '#10B981' }]}>
+                  {activeCompany?.subscription_status === 'trial' ? 'TRIAL 60 HARI' : 'AKTIF'}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.subExpiryText}>
+              Sisa Waktu: <Text style={{ fontWeight: '800', color: c.textPrimary }}>{activeCompany?.remaining_days ?? 60} Hari</Text>
+              {activeCompany?.subscription_expires_at ? ` (s/d ${activeCompany.subscription_expires_at})` : ''}
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.upgradeBtn}
+          onPress={() => setSubModalOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="card" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+          <Text style={styles.upgradeBtnText}>Langganan via Midtrans / Xendit</Text>
+          <Ionicons name="chevron-forward" size={14} color="#FFFFFF" style={{ marginLeft: 4 }} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Subscription Modal Dialog */}
+      <SubscriptionModal
+        visible={subModalOpen}
+        onClose={() => setSubModalOpen(false)}
+        onPaymentSuccess={() => {}}
+      />
 
       {/* Server & API Settings (Konfigurasi via .env) */}
       {/* <Text style={styles.sectionTitle}>Koneksi Server API</Text>
@@ -374,6 +419,57 @@ const getStyles = (colors, isDark) =>
     branchTextActive: {
       color: colors.primaryLight,
       fontWeight: '600',
+    },
+    subCardRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    subIconBox: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    subPlanTitle: {
+      fontSize: 14,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    subBadge: {
+      borderRadius: 6,
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+    },
+    subBadgeText: {
+      fontSize: 9,
+      fontWeight: '800',
+      letterSpacing: 0.3,
+    },
+    subExpiryText: {
+      fontSize: 11,
+      color: colors.textSecondary,
+      marginTop: 3,
+    },
+    upgradeBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#4F46E5',
+      borderRadius: 12,
+      paddingVertical: 11,
+      paddingHorizontal: 14,
+      shadowColor: '#4F46E5',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.25,
+      shadowRadius: 6,
+      elevation: 3,
+    },
+    upgradeBtnText: {
+      fontSize: 12,
+      fontWeight: '800',
+      color: '#FFFFFF',
     },
     serverRow: {
       flexDirection: 'row',

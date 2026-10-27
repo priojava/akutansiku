@@ -703,7 +703,7 @@
                                 <span>Sampai {{ $company->remaining_days }} hari lagi</span>
                                 <span class="text-[10px] text-slate-400 block">({{ $company->subscription_expires_at->isoFormat('D MMMM Y') }})</span>
                             @else
-                                <span>Sampai 14 hari lagi</span>
+                                <span>Sampai 60 hari lagi</span>
                             @endif
                         </td>
                     </tr>

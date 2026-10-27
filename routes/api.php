@@ -91,5 +91,10 @@ Route::prefix('v1')->group(function () {
 
     // 4. AI Journaling Helper
     Route::post('/ai/parse', [AiApiController::class, 'parseNaturalLanguage'])->middleware('subscription.writable');
+
+    // 5. Langganan & Payment Gateway (Midtrans / Xendit) untuk Mobile
+    Route::get('/subscription/plans', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'plans']);
+    Route::post('/subscription/renew', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'renew']);
+    Route::get('/subscription/invoices/{id}/status', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'checkStatus']);
 });
 

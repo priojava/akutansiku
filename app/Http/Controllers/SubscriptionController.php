@@ -17,12 +17,12 @@ class SubscriptionController extends Controller
         $currentUser = auth()->user();
         $paymentSettings = SaasPaymentSetting::getSettings();
 
-        // If company has no expiration set, initialize default trial (14 days from creation)
+        // If company has no expiration set, initialize default trial (60 days from creation)
         if (!$company->subscription_expires_at) {
             $company->update([
                 'subscription_status' => 'trial',
                 'subscription_plan' => $company->plan_type ?: 'premium',
-                'subscription_expires_at' => Carbon::now()->addDays(14),
+                'subscription_expires_at' => Carbon::now()->addDays(60),
             ]);
         }
 
@@ -32,10 +32,10 @@ class SubscriptionController extends Controller
                 'company_id' => $company->id,
                 'invoice_number' => 'INV' . Carbon::now()->format('YmdHis') . rand(10, 99),
                 'plan_name' => $company->subscription_plan ?: 'premium',
-                'duration_months' => 1,
+                'duration_months' => 2,
                 'amount' => 0,
                 'status' => 'paid',
-                'description' => 'Trial fitur premium 14 hari',
+                'description' => 'Trial fitur premium 60 hari',
                 'payment_method' => 'Trial Activation',
                 'start_date' => Carbon::now()->subDay(),
                 'end_date' => $company->subscription_expires_at,

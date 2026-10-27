@@ -17,6 +17,7 @@ import { financeApi } from '../api/financeApi';
 import StatCard from '../components/StatCard';
 import TransactionItem from '../components/TransactionItem';
 import TransactionDetailModal from '../components/TransactionDetailModal';
+import SubscriptionModal from '../components/SubscriptionModal';
 import { formatRupiah, formatDateIndo } from '../utils/formatters';
 
 const DASHBOARD_PERIODS = [
@@ -40,6 +41,7 @@ export default function DashboardScreen({ onNavigateTab, onQuickNewTransaction, 
   const [recentTransactions, setRecentTransactions] = useState([]);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [lastSyncTime, setLastSyncTime] = useState(new Date());
+  const [subModalOpen, setSubModalOpen] = useState(false);
 
   const calculateDateRange = useCallback(() => {
     const now = new Date();
@@ -148,6 +150,31 @@ export default function DashboardScreen({ onNavigateTab, onQuickNewTransaction, 
         />
       }
     >
+      {/* Trial 60 Hari & Upgrade Banner */}
+      {(!activeCompany?.subscription_status || activeCompany?.subscription_status === 'trial') && (
+        <View style={styles.trialTopBanner}>
+          <View style={styles.trialTopLeft}>
+            <View style={styles.trialTopSparkle}>
+              <Ionicons name="sparkles" size={13} color="#F59E0B" />
+            </View>
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <Text style={styles.trialTopTitle}>Trial 60 Hari Aktif</Text>
+              <Text style={styles.trialTopSubtitle}>
+                Sisa waktu: {activeCompany?.remaining_days ?? 60} hari lagi
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={styles.trialUpgradeChip}
+            onPress={() => setSubModalOpen(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="card" size={12} color="#FFFFFF" style={{ marginRight: 4 }} />
+            <Text style={styles.trialUpgradeChipText}>Langganan</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* Multi-Device Live Sync Status Banner */}
       <View style={styles.syncBanner}>
         <View style={styles.syncLeft}>
@@ -233,33 +260,39 @@ export default function DashboardScreen({ onNavigateTab, onQuickNewTransaction, 
           Likuiditas Kas & Bank per {formatDateIndo(dateRange.end)}
         </Text>
 
-        {/* Quick Action Buttons inside Hero Card */}
+        {/* Quick Action Buttons inside Hero Card - Modern Frosted Glass Pills */}
         <View style={styles.heroActionRow}>
           <TouchableOpacity
             style={[styles.heroBtn, styles.heroBtnIncome]}
             onPress={() => onQuickNewTransaction && onQuickNewTransaction('income')}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Ionicons name="add-circle" size={18} color="#fff" />
-            <Text style={styles.heroBtnText}>Kas Masuk (+)</Text>
+            <View style={styles.heroBtnIconChipIncome}>
+              <Ionicons name="arrow-down" size={12} color={isDark ? '#34D399' : '#059669'} />
+            </View>
+            <Text style={styles.heroBtnTextIncome}>Kas Masuk</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.heroBtn, styles.heroBtnExpense]}
             onPress={() => onQuickNewTransaction && onQuickNewTransaction('expense')}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Ionicons name="remove-circle" size={18} color="#fff" />
-            <Text style={styles.heroBtnText}>Kas Keluar (-)</Text>
+            <View style={styles.heroBtnIconChipExpense}>
+              <Ionicons name="arrow-up" size={12} color={isDark ? '#FB7185' : '#E11D48'} />
+            </View>
+            <Text style={styles.heroBtnTextExpense}>Kas Keluar</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.heroBtn, styles.heroBtnTransfer]}
             onPress={() => onQuickNewTransaction && onQuickNewTransaction('transfer')}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Ionicons name="swap-horizontal" size={18} color="#fff" />
-            <Text style={styles.heroBtnText}>Transfer</Text>
+            <View style={styles.heroBtnIconChipTransfer}>
+              <Ionicons name="swap-horizontal" size={13} color={isDark ? '#FBBF24' : '#D97706'} />
+            </View>
+            <Text style={styles.heroBtnTextTransfer}>Transfer</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -478,6 +511,13 @@ export default function DashboardScreen({ onNavigateTab, onQuickNewTransaction, 
         transaction={selectedTransaction}
         onClose={() => setSelectedTransaction(null)}
       />
+
+      {/* Subscription & Gateway Modal (Midtrans / Xendit) */}
+      <SubscriptionModal
+        visible={subModalOpen}
+        onClose={() => setSubModalOpen(false)}
+        onPaymentSuccess={() => {}}
+      />
     </ScrollView>
   );
 }
@@ -488,6 +528,60 @@ const getStyles = (colors, isDark) =>
     flex: 1,
     backgroundColor: colors.background,
   },
+  trialTopBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: isDark ? 'rgba(217, 119, 6, 0.16)' : '#FFFBEB',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: isDark ? 'rgba(217, 119, 6, 0.35)' : '#FDE68A',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    marginBottom: 10,
+  },
+  trialTopLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  trialTopSparkle: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    backgroundColor: isDark ? 'rgba(245, 158, 11, 0.2)' : '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
+  trialTopTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: isDark ? '#FDE68A' : '#92400E',
+  },
+  trialTopSubtitle: {
+    fontSize: 10.5,
+    color: isDark ? 'rgba(253, 230, 138, 0.8)' : '#B45309',
+    marginTop: 1,
+  },
+  trialUpgradeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#4F46E5',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    shadowColor: '#4F46E5',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  trialUpgradeChipText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
   content: {
     padding: 14,
     paddingBottom: 110,
@@ -496,12 +590,12 @@ const getStyles = (colors, isDark) =>
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(99, 102, 241, 0.1)',
-    borderRadius: 12,
+    backgroundColor: isDark ? 'rgba(99, 102, 241, 0.12)' : 'rgba(99, 102, 241, 0.08)',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.25)',
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    borderColor: isDark ? 'rgba(99, 102, 241, 0.3)' : 'rgba(99, 102, 241, 0.2)',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
     marginBottom: 14,
   },
   syncLeft: {
@@ -541,12 +635,17 @@ const getStyles = (colors, isDark) =>
     backgroundColor: colors.surfaceHighlight,
   },
   periodCard: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: 12,
+    backgroundColor: isDark ? 'rgba(26, 37, 60, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.95)',
+    padding: 14,
     marginBottom: 14,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: isDark ? 0.25 : 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   periodHeaderRow: {
     flexDirection: 'row',
@@ -623,18 +722,18 @@ const getStyles = (colors, isDark) =>
     fontWeight: '700',
   },
   heroKasCard: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 18,
+    backgroundColor: isDark ? 'rgba(26, 37, 60, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 22,
     padding: 18,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderTopWidth: 3,
+    borderWidth: 1.5,
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.95)',
+    borderTopWidth: 3.5,
     borderTopColor: colors.income,
     marginBottom: 14,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: isDark ? 0.35 : 0.08,
+    shadowRadius: 14,
     elevation: 4,
   },
   heroTopRow: {
@@ -647,21 +746,25 @@ const getStyles = (colors, isDark) =>
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.12)',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)',
   },
   heroBadgeText: {
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: '800',
     color: colors.income,
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   heroKasAmount: {
     fontSize: 30,
@@ -678,37 +781,90 @@ const getStyles = (colors, isDark) =>
   heroActionRow: {
     flexDirection: 'row',
     gap: 8,
+    marginTop: 2,
   },
   heroBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    gap: 5,
+    paddingVertical: 9,
+    paddingHorizontal: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: isDark ? 0.2 : 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   heroBtnIncome: {
-    backgroundColor: colors.income,
+    backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
+    borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.28)',
+  },
+  heroBtnIconChipIncome: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(5, 150, 105, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroBtnTextIncome: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: isDark ? '#34D399' : '#047857',
+    letterSpacing: 0.1,
   },
   heroBtnExpense: {
-    backgroundColor: colors.expense,
+    backgroundColor: isDark ? 'rgba(244, 63, 94, 0.14)' : '#FFF1F2',
+    borderColor: isDark ? 'rgba(244, 63, 94, 0.35)' : 'rgba(225, 29, 72, 0.28)',
+  },
+  heroBtnIconChipExpense: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: isDark ? 'rgba(244, 63, 94, 0.25)' : 'rgba(225, 29, 72, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroBtnTextExpense: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: isDark ? '#FB7185' : '#BE123C',
+    letterSpacing: 0.1,
   },
   heroBtnTransfer: {
-    backgroundColor: colors.transfer,
+    backgroundColor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
+    borderColor: isDark ? 'rgba(245, 158, 11, 0.35)' : 'rgba(217, 119, 6, 0.28)',
   },
-  heroBtnText: {
-    color: '#fff',
-    fontSize: 11,
+  heroBtnIconChipTransfer: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: isDark ? 'rgba(245, 158, 11, 0.25)' : 'rgba(217, 119, 6, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroBtnTextTransfer: {
+    fontSize: 10.5,
     fontWeight: '700',
+    color: isDark ? '#FBBF24' : '#B45309',
+    letterSpacing: 0.1,
   },
   ratioCard: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
+    backgroundColor: isDark ? 'rgba(26, 37, 60, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 20,
+    padding: 15,
+    borderWidth: 1.5,
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.95)',
     marginBottom: 14,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: isDark ? 0.25 : 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   ratioHeader: {
     flexDirection: 'row',

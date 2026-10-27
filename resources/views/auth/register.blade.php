@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun Baru & Free Trial 14 Hari &mdash; Akuntansi Cloud SaaS</title>
+    <title>Daftar Akun Baru & Free Trial 60 Hari &mdash; Akuntansi Cloud SaaS</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@
                         <i class="fa-solid fa-check"></i>
                     </div>
                     <div>
-                        <strong class="text-xs font-bold text-slate-800 block">Free Trial 14 Hari Penuh</strong>
+                        <strong class="text-xs font-bold text-slate-800 block">Free Trial 60 Hari Penuh</strong>
                         <span class="text-[11px] text-slate-500">Coba semua fitur Pro Enterprise tanpa batasan.</span>
                     </div>
                 </div>
@@ -101,7 +101,7 @@
                     <p class="text-xs text-slate-400">Inisialisasi akun pemilik & perusahaan Anda</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    TRIAL 14 HARI
+                    TRIAL 60 HARI
                 </span>
             </div>
 
@@ -199,7 +199,7 @@
                 <div class="pt-2">
                     <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/25 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center space-x-2 text-sm cursor-pointer">
                         <i class="fa-solid fa-rocket text-xs text-amber-300"></i>
-                        <span>Daftar & Mulai Trial 14 Hari Gratis</span>
+                        <span>Daftar & Mulai Trial 60 Hari Gratis</span>
                     </button>
                 </div>
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
+  Image,
   TextInput,
   TouchableOpacity,
   StyleSheet,
@@ -320,8 +321,12 @@ export default function LoginScreen() {
 
         {/* Brand / Logo Header */}
         <View style={styles.brandHeader}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="pie-chart" size={38} color={c.primaryLight} />
+          <View style={[styles.logoCircle, { backgroundColor: isDark ? 'rgba(26, 37, 60, 0.85)' : '#FFFFFF' }]}>
+            <Image
+              source={require('../../assets/icon.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
           <Text style={styles.appTitle}>Akuntansiku Cloud</Text>
           <Text style={styles.appTagline}>Sistem Pembukuan & Keuangan Multi-Tenant</Text>
@@ -402,7 +407,7 @@ export default function LoginScreen() {
                 <Text style={styles.cardSubtitle}>Inisialisasi akun pemilik & perusahaan Anda</Text>
               </View>
               <View style={styles.trialBadge}>
-                <Text style={styles.trialBadgeText}>TRIAL 14 HARI</Text>
+                <Text style={styles.trialBadgeText}>TRIAL 60 HARI</Text>
               </View>
             </View>
 
@@ -577,7 +582,7 @@ export default function LoginScreen() {
               ) : (
                 <>
                   <Ionicons name="rocket" size={18} color="#FBBF24" />
-                  <Text style={styles.submitRegisterBtnText}>Daftar & Mulai Trial 14 Hari Gratis</Text>
+                  <Text style={styles.submitRegisterBtnText}>Daftar & Mulai Trial 60 Hari Gratis</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -1027,20 +1032,26 @@ const getStyles = (colors, isDark) =>
       marginBottom: 16,
     },
     logoCircle: {
-      width: 64,
-      height: 64,
-      borderRadius: 20,
+      width: 76,
+      height: 76,
+      borderRadius: 24,
       backgroundColor: isDark ? colors.surfaceHighlight : '#EEF2FF',
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: isDark ? colors.surfaceBorder : '#C7D2FE',
+      borderWidth: 1.5,
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#C7D2FE',
       marginBottom: 10,
       shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.25,
-      shadowRadius: 10,
-      elevation: 5,
+      shadowRadius: 12,
+      elevation: 6,
+      overflow: 'hidden',
+    },
+    logoImage: {
+      width: 62,
+      height: 62,
+      borderRadius: 16,
     },
     appTitle: {
       fontSize: 22,

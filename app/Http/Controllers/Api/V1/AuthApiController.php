@@ -130,6 +130,11 @@ class AuthApiController extends Controller
                 'name' => $activeCompany->name,
                 'city' => $activeCompany->city,
                 'plan_type' => $activeCompany->plan_type ?? 'trial',
+                'subscription_plan' => $activeCompany->subscription_plan ?? 'premium',
+                'subscription_status' => $activeCompany->subscription_status ?? 'trial',
+                'subscription_state' => $activeCompany->subscription_state ?? 'active',
+                'remaining_days' => $activeCompany->remaining_days,
+                'subscription_expires_at' => $activeCompany->subscription_expires_at?->format('d/m/Y'),
             ] : null,
             'accessible_companies' => $companies,
         ]);
@@ -164,6 +169,11 @@ class AuthApiController extends Controller
                 'name' => $activeCompany->name,
                 'city' => $activeCompany->city,
                 'plan_type' => $activeCompany->plan_type ?? 'trial',
+                'subscription_plan' => $activeCompany->subscription_plan ?? 'premium',
+                'subscription_status' => $activeCompany->subscription_status ?? 'trial',
+                'subscription_state' => $activeCompany->subscription_state ?? 'active',
+                'remaining_days' => $activeCompany->remaining_days,
+                'subscription_expires_at' => $activeCompany->subscription_expires_at?->format('d/m/Y'),
             ] : null,
             'accessible_companies' => $companies,
         ]);

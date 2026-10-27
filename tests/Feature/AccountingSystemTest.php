@@ -631,7 +631,7 @@ class AccountingSystemTest extends TestCase
         $response = $this->get('/register');
         $response->assertStatus(200);
         $response->assertSee('Form Pendaftaran Klien Baru');
-        $response->assertSee('TRIAL 14 HARI');
+        $response->assertSee('TRIAL 60 HARI');
 
         // 2. Submit new business registration
         $postResponse = $this->post('/register', [
