@@ -141,11 +141,11 @@
 
             <!-- FORM UTAMA -->
             <div :class="entryMode === 'multi' ? 'xl:col-span-8' : 'lg:col-span-2'">
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
 
                     <!-- Tab Pilihan Mode Transaksi (Catat Cepat vs Majemuk Multi-Akun) -->
                     <div
-                        class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                        class="p-4 border-b border-slate-200 bg-slate-50/70 rounded-t-xl flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base sm:text-lg font-bold text-slate-800">Catat Transaksi</h2>
                             <p class="text-xs text-slate-500">Pilih mode pencatatan sesuai kebutuhan transaksi Anda</p>
@@ -519,11 +519,11 @@
                             </div>
 
                             <!-- Dynamic Journal Lines Table -->
-                            <div class="border border-slate-200 rounded-xl bg-white shadow-2xs overflow-hidden">
-                                <div class="overflow-x-auto min-h-[260px]">
+                            <div class="border border-slate-200 rounded-xl bg-white shadow-2xs">
+                                <div class="overflow-x-auto min-h-[300px] pb-12">
                                     <table class="w-full text-left text-xs min-w-[760px]">
                                         <thead
-                                            class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
+                                            class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider font-bold rounded-t-xl">
                                             <tr>
                                                 <th class="py-2.5 px-3 w-64 sm:w-72 min-w-[220px]">Pilih Akun (Searchable)
                                                 </th>
@@ -537,9 +537,18 @@
                                             <template x-for="(item, index) in items" :key="index">
                                                 <tr class="hover:bg-slate-50/80 transition">
                                                     <!-- Dropdown Akun Searchable -->
-                                                    <td class="p-2 relative" x-data="{
+                                                    <td class="p-2 relative" :class="open ? 'z-40' : 'z-10'" x-data="{
                                                             open: false,
+                                                            dropUp: false,
                                                             search: '',
+                                                            checkPosition() {
+                                                                this.$nextTick(() => {
+                                                                    let rect = this.$el.getBoundingClientRect();
+                                                                    let spaceBelow = window.innerHeight - rect.bottom;
+                                                                    let spaceAbove = rect.top;
+                                                                    this.dropUp = (spaceBelow < 280 && spaceAbove > spaceBelow) || spaceBelow < 200;
+                                                                });
+                                                            },
                                                             get filteredAccounts() {
                                                                 if (!this.search) return accounts;
                                                                 let s = this.search.toLowerCase();
@@ -553,7 +562,7 @@
                                                             :value="item.account_id" :disabled="entryMode !== 'multi'">
 
                                                         <!-- Trigger Button -->
-                                                        <div @click="open = !open; if(open) setTimeout(() => $el.nextElementSibling.querySelector('input').focus(), 50)"
+                                                        <div @click="open = !open; if(open) { checkPosition(); setTimeout(() => $el.nextElementSibling.querySelector('input').focus(), 50); }"
                                                             class="w-full min-h-[34px] px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs cursor-pointer flex items-center justify-between hover:bg-slate-100 transition focus:ring-1 focus:ring-purple-500">
                                                             <div class="truncate mr-1">
                                                                 <template x-if="getSelectedAccount()">
@@ -579,7 +588,8 @@
 
                                                         <!-- Dropdown Box with Live Search -->
                                                         <div x-show="open" @click.away="open = false" x-cloak
-                                                            class="absolute left-2 z-50 mt-1 w-72 sm:w-80 bg-white border border-slate-300 rounded-xl shadow-2xl overflow-hidden">
+                                                            :class="dropUp ? 'bottom-full mb-1' : 'top-full mt-1'"
+                                                            class="absolute left-2 z-50 w-72 sm:w-80 bg-white border border-slate-300 rounded-xl shadow-2xl overflow-hidden">
                                                             <div class="p-2 border-b border-slate-100 bg-slate-50">
                                                                 <div class="relative">
                                                                     <i
@@ -732,19 +742,20 @@
                                             <i class="fa-solid fa-plus text-[8px] mr-1"></i> Kelola
                                         </a>
                                     </div>
-                                    <select name="project_id" x-model="selectedProject" @change="
-                                        let prj = (projectsList || []).find(p => p.id == selectedProject);
+                                    <div @project-selected="
+                                        let prj = $event.detail;
                                         if (prj && prj.department_id && !selectedDepartment) {
                                             selectedDepartment = prj.department_id;
                                         }
-                                    " class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                        <option value="">-- Tanpa Proyek --</option>
-                                        @foreach($projects as $p)
-                                            <option value="{{ $p->id }}" {{ old('project_id') == $p->id ? 'selected' : '' }}>
-                                                {{ $p->parent_id ? '   ↳ [Sub] ' . $p->name . ' (' . ($p->parent?->name ?? 'Utama') . ')' : '📁 [Utama] ' . $p->name }} {{ $p->code ? '[' . $p->code . ']' : '' }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                        selectedProject = prj ? prj.project_id : '';
+                                    ">
+                                        <x-searchable-project-select 
+                                            name="project_id" 
+                                            :options="$projects" 
+                                            :selected="old('project_id', $selectedProject ?? '')" 
+                                            placeholder="-- Tanpa Proyek --" 
+                                            :required="false" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -772,14 +783,12 @@
                                         <i class="fa-solid fa-plus text-[8px] mr-1"></i> Kelola Tag
                                     </a>
                                 </div>
-                                <select name="tag_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                    <option value="">-- Tanpa Tag Label --</option>
-                                    @foreach($tags as $tag)
-                                        <option value="{{ $tag->id }}" {{ old('tag_id') == $tag->id ? 'selected' : '' }}>
-                                            🏷️ {{ $tag->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-tag-select 
+                                    name="tag_id" 
+                                    :options="$tags" 
+                                    :selected="old('tag_id')" 
+                                    placeholder="-- Tanpa Tag Label --" 
+                                    :required="false" />
                             </div>
                         </div>
 

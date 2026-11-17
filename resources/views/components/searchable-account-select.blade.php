@@ -30,9 +30,18 @@
 
 <div x-data="{
         open: false,
+        dropUp: false,
         search: '',
         selected: '{{ $initialSelected }}',
         options: {{ Js::from($formattedOptions) }},
+        checkPosition() {
+            this.$nextTick(() => {
+                let rect = this.$el.getBoundingClientRect();
+                let spaceBelow = window.innerHeight - rect.bottom;
+                let spaceAbove = rect.top;
+                this.dropUp = (spaceBelow < 300 && spaceAbove > spaceBelow) || spaceBelow < 220;
+            });
+        },
         get filteredOptions() {
             if (!this.search) return this.options;
             let s = this.search.toLowerCase();
@@ -47,12 +56,13 @@
         }
     }" 
     class="relative w-full text-left"
+    :class="open ? 'z-40' : 'z-10'"
     @click.away="open = false">
     
     <input type="hidden" name="{{ $name }}" :value="selected" {{ $required ? 'required' : '' }}>
 
     <!-- Trigger Input / Display Box -->
-    <div @click="open = !open; if(open) { $nextTick(() => $refs.searchInput.focus()); }"
+    <div @click="open = !open; if(open) { checkPosition(); $nextTick(() => $refs.searchInput.focus()); }"
         class="w-full min-h-[38px] px-3.5 py-2 {{ $bgColor }} border border-slate-300 rounded-lg text-xs cursor-pointer flex items-center justify-between hover:bg-slate-100/80 transition focus-within:ring-2 focus-within:ring-blue-500 shadow-2xs"
         :class="selected ? 'border-blue-400 bg-blue-50/20' : ''">
         
@@ -83,7 +93,8 @@
         x-transition:leave="transition ease-in duration-75"
         x-transition:leave-start="transform opacity-100 scale-100"
         x-transition:leave-end="transform opacity-0 scale-95"
-        class="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl overflow-hidden">
+        :class="dropUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
+        class="absolute z-50 left-0 right-0 bg-white border border-slate-300 rounded-xl shadow-2xl overflow-hidden">
         
         <!-- Search Input Header -->
         <div class="p-2 border-b border-slate-100 bg-slate-50">

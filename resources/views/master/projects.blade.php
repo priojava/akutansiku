@@ -20,6 +20,52 @@
         status: 'active',
         description: ''
     },
+    subSearch: {},
+    expandedProjects: (() => {
+        const hasFilter = {{ request('search') || request('parent_id') || request('status') || request('department_id') ? 'true' : 'false' }};
+        if (hasFilter) {
+            const allOpen = {};
+            @foreach($parentProjects as $p)
+                allOpen[{{ $p->id }}] = true;
+            @endforeach
+            return allOpen;
+        }
+        try {
+            const saved = localStorage.getItem('projects_expanded_state');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+        } catch (e) {}
+        const defaultState = {};
+        @foreach($parentProjects as $p)
+            defaultState[{{ $p->id }}] = true;
+        @endforeach
+        return defaultState;
+    })(),
+    isExpanded(id) {
+        return this.expandedProjects[id] !== false;
+    },
+    toggleProject(id) {
+        this.expandedProjects[id] = !this.isExpanded(id);
+        this.saveExpandedState();
+    },
+    expandAll() {
+        @foreach($parentProjects as $p)
+            this.expandedProjects[{{ $p->id }}] = true;
+        @endforeach
+        this.saveExpandedState();
+    },
+    collapseAll() {
+        @foreach($parentProjects as $p)
+            this.expandedProjects[{{ $p->id }}] = false;
+        @endforeach
+        this.saveExpandedState();
+    },
+    saveExpandedState() {
+        try {
+            localStorage.setItem('projects_expanded_state', JSON.stringify(this.expandedProjects));
+        } catch (e) {}
+    },
     openAddParentModal() {
         this.editMode = false;
         this.editId = null;
@@ -115,20 +161,41 @@
 
     <!-- Toolbar: Tombol Aksi & Filter -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-wrap items-center justify-between gap-3">
-        <!-- 2 Tombol Aksi Tegas -->
-        <div class="flex items-center space-x-2.5">
+        <!-- Tombol Aksi & Toggle Buka/Tutup Semua -->
+        <div class="flex flex-wrap items-center gap-2">
             <button type="button" 
                     @click="openAddParentModal()" 
-                    class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer">
+                    class="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer">
                 <i class="fa-solid fa-folder-plus text-sm"></i>
-                <span>+ Tambah Proyek Utama</span>
+                <span>+ Proyek Utama</span>
             </button>
             <button type="button" 
                     @click="openAddSubModal()" 
-                    class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-purple-600/20 flex items-center space-x-2 cursor-pointer">
+                    class="px-3.5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-purple-600/20 flex items-center space-x-2 cursor-pointer">
                 <i class="fa-solid fa-code-branch text-sm"></i>
-                <span>+ Tambah Sub-Proyek</span>
+                <span>+ Sub-Proyek</span>
             </button>
+
+            @if($parentProjects->count() > 0)
+                <div class="h-6 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+                <!-- Toggle Accordion Semua -->
+                <div class="inline-flex rounded-xl p-0.5 bg-slate-100 border border-slate-200/80">
+                    <button type="button" 
+                            @click="expandAll()" 
+                            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition flex items-center space-x-1.5 text-slate-600 hover:text-indigo-700 hover:bg-white cursor-pointer"
+                            title="Buka seluruh sub-proyek">
+                        <i class="fa-solid fa-angles-down text-[10px] text-indigo-500"></i>
+                        <span class="hidden md:inline">Buka Semua</span>
+                    </button>
+                    <button type="button" 
+                            @click="collapseAll()" 
+                            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-white cursor-pointer"
+                            title="Tutup seluruh sub-proyek">
+                        <i class="fa-solid fa-angles-up text-[10px] text-slate-400"></i>
+                        <span class="hidden md:inline">Tutup Semua</span>
+                    </button>
+                </div>
+            @endif
         </div>
 
         <!-- Form Filter & Pencarian -->
@@ -180,20 +247,33 @@
     </div>
 
     <!-- DAFTAR PROYEK UTAMA & SUB-PROYEK (TAMPILAN STRUKTUR BERJENJANG / GROUPED CONTAINERS) -->
-    <div class="space-y-5">
+    <div class="space-y-4">
         @forelse($parentProjects as $index => $parent)
             <!-- CARD CONTAINER PROYEK UTAMA -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:border-slate-300">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition-all duration-200 hover:border-slate-300 hover:shadow-sm">
                 
-                <!-- HEADER PROYEK UTAMA (BARIS INDUK) -->
-                <div class="bg-gradient-to-r from-slate-50 via-indigo-50/20 to-white px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center space-x-3.5">
+                <!-- HEADER PROYEK UTAMA (BARIS INDUK DENGAN ACCORDION TOGGLE) -->
+                <div @click="toggleProject({{ $parent->id }})"
+                     class="bg-gradient-to-r from-slate-50 via-indigo-50/20 to-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none transition group hover:bg-indigo-50/25"
+                     :class="isExpanded({{ $parent->id }}) ? 'border-b border-slate-200/80' : ''">
+                    <div class="flex items-center space-x-3">
+                        <!-- Indikator Panah Buka / Tutup -->
+                        <div class="w-6 h-6 rounded-lg bg-slate-100 group-hover:bg-indigo-100 text-slate-400 group-hover:text-indigo-600 flex items-center justify-center shrink-0 transition"
+                             title="Buka / Tutup Sub-Proyek">
+                            <i class="fa-solid fa-chevron-right text-[10px] transition-transform duration-200"
+                               :class="{ 'rotate-90 text-indigo-600': isExpanded({{ $parent->id }}) }"></i>
+                        </div>
+
+                        <!-- Icon Folder Proyek Utama -->
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-600/30">
                             <i class="fa-solid fa-folder text-base"></i>
                         </div>
+
                         <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-sm font-extrabold text-slate-900 tracking-tight">{{ $parent->name }}</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-extrabold text-slate-900 tracking-tight group-hover:text-indigo-700 transition-colors">
+                                    {{ $parent->name }}
+                                </span>
                                 @if($parent->code)
                                     <span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                         {{ $parent->code }}
@@ -223,7 +303,7 @@
                                 @endif
                             </div>
                             @if($parent->description)
-                                <p class="text-xs text-slate-500 mt-0.5">{{ $parent->description }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">{{ $parent->description }}</p>
                             @endif
                         </div>
                     </div>
@@ -237,15 +317,24 @@
                             </div>
                         </div>
 
-                        <div class="text-right pr-3 border-r border-slate-200 hidden sm:block">
-                            <div class="text-[10px] uppercase font-bold text-slate-400">Sub-Proyek</div>
-                            <div class="text-xs font-bold text-purple-700">
-                                {{ $parent->sub_projects_count }} Sub
-                            </div>
+                        <!-- Pill Indikator / Toggle Sub-Proyek -->
+                        <div class="pr-2 border-r border-slate-200 hidden sm:block">
+                            <button type="button" 
+                                    @click.stop="toggleProject({{ $parent->id }})" 
+                                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 border cursor-pointer"
+                                    :class="isExpanded({{ $parent->id }}) 
+                                        ? 'bg-purple-100 text-purple-800 border-purple-200 hover:bg-purple-200' 
+                                        : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200'"
+                                    title="Klik untuk buka / tutup sub-proyek">
+                                <i class="fa-solid fa-code-branch text-[10px] text-purple-600"></i>
+                                <span>{{ $parent->sub_projects_count }} Sub</span>
+                                <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 text-slate-400"
+                                   :class="{ 'rotate-180 text-purple-700': isExpanded({{ $parent->id }}) }"></i>
+                            </button>
                         </div>
 
-                        <!-- Tombol Aksi Proyek Utama -->
-                        <div class="flex items-center space-x-1.5">
+                        <!-- Tombol Aksi Proyek Utama (dengan @click.stop agar tidak trigger buka/tutup accordion) -->
+                        <div class="flex items-center space-x-1.5" @click.stop>
                             <button type="button" 
                                     @click="openAddSubModal({{ $parent->id }})" 
                                     class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold transition shadow-xs flex items-center space-x-1 cursor-pointer"
@@ -270,12 +359,39 @@
                     </div>
                 </div>
 
-                <!-- SUB-PROYEK SECTION (DAFTAR ANAK PEKERJAAN) -->
-                <div class="bg-slate-50/60 p-4">
+                <!-- SUB-PROYEK SECTION (COLLAPSIBLE / ACCORDION) -->
+                <div x-show="isExpanded({{ $parent->id }})" 
+                     x-collapse 
+                     class="bg-slate-50/70 p-4 border-t border-slate-100">
                     @if($parent->subProjects->count() > 0)
-                        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+                        <!-- Header Bar Sub-Proyek: Info Summary & Live Filter Cepat -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                            <div class="flex items-center space-x-2 text-xs">
+                                <span class="font-extrabold text-purple-950 flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-list-check text-purple-600 text-xs"></i>
+                                    <span>Sub-Proyek Terdaftar ({{ $parent->subProjects->count() }})</span>
+                                </span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-slate-500 font-medium">
+                                    Total Anggaran: <strong class="text-purple-700 font-mono font-bold">Rp {{ number_format($parent->subProjects->sum('contract_amount'), 0, ',', '.') }}</strong>
+                                </span>
+                            </div>
+
+                            @if($parent->subProjects->count() > 4)
+                                <!-- Filter Pencarian Cepat Khusus Sub-Proyek di Proyek ini -->
+                                <div class="relative w-48 sm:w-64">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
+                                    <input type="text" 
+                                           x-model="subSearch[{{ $parent->id }}]" 
+                                           placeholder="Filter sub-proyek di sini..." 
+                                           class="w-full pl-7 pr-3 py-1 bg-white border border-slate-200 rounded-lg text-xs placeholder:text-slate-400 focus:ring-1 focus:ring-purple-500 focus:outline-none transition">
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200/80 shadow-2xs {{ $parent->subProjects->count() > 10 ? 'max-h-[500px] overflow-y-auto' : '' }}">
                             <table class="w-full text-left text-xs text-slate-600">
-                                <thead class="bg-purple-50/50 text-purple-900/80 uppercase tracking-wider font-bold text-[10px] border-b border-purple-100">
+                                <thead class="bg-purple-50/70 text-purple-950 uppercase tracking-wider font-bold text-[10px] border-b border-purple-100 sticky top-0 z-10 backdrop-blur-xs">
                                     <tr>
                                         <th class="px-4 py-2.5 w-12 text-center">#</th>
                                         <th class="px-4 py-2.5 w-28">Kode Sub</th>
@@ -290,9 +406,10 @@
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     @foreach($parent->subProjects as $subIndex => $sub)
-                                        <tr class="hover:bg-purple-50/20 transition">
-                                            <td class="px-4 py-3 text-center text-slate-400 font-mono text-[11px]">{{ $subIndex + 1 }}</td>
-                                            <td class="px-4 py-3 font-mono font-bold text-slate-700">
+                                        <tr class="hover:bg-purple-50/20 transition"
+                                            x-show="!subSearch[{{ $parent->id }}] || '{{ strtolower(addslashes($sub->name . ' ' . $sub->code . ' ' . ($sub->department ? $sub->department->name : ''))) }}'.includes((subSearch[{{ $parent->id }}] || '').toLowerCase())">
+                                            <td class="px-4 py-2.5 text-center text-slate-400 font-mono text-[11px]">{{ $subIndex + 1 }}</td>
+                                            <td class="px-4 py-2.5 font-mono font-bold text-slate-700 whitespace-nowrap">
                                                 @if($sub->code)
                                                     <span class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded text-[11px]">
                                                         {{ $sub->code }}
@@ -301,18 +418,18 @@
                                                     <span class="text-slate-400 italic">-</span>
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3">
+                                            <td class="px-4 py-2.5">
                                                 <div class="flex items-center space-x-2">
-                                                    <span class="text-purple-400 font-bold select-none text-sm">↳</span>
+                                                    <span class="text-purple-400 font-bold select-none text-sm leading-none">↳</span>
                                                     <div>
-                                                        <div class="font-bold text-slate-900">{{ $sub->name }}</div>
+                                                        <div class="font-bold text-slate-900 leading-snug">{{ $sub->name }}</div>
                                                         @if($sub->description)
                                                             <div class="text-[11px] text-slate-400 truncate max-w-sm">{{ $sub->description }}</div>
                                                         @endif
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
+                                            <td class="px-4 py-2.5 whitespace-nowrap">
                                                 @if($sub->department)
                                                     <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Departemen Pelaksana">
                                                         <i class="fa-solid fa-building-user text-[8px]"></i>
@@ -322,10 +439,10 @@
                                                     <span class="text-slate-400 italic text-[11px]">-</span>
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3 text-right font-mono font-bold text-slate-800">
+                                            <td class="px-4 py-2.5 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
                                                 Rp {{ number_format($sub->contract_amount, 0, ',', '.') }}
                                             </td>
-                                            <td class="px-4 py-3 text-center text-[11px] text-slate-500 whitespace-nowrap">
+                                            <td class="px-4 py-2.5 text-center text-[11px] text-slate-500 whitespace-nowrap">
                                                 @if($sub->start_date || $sub->end_date)
                                                     <span>{{ $sub->start_date ? $sub->start_date->format('d/m/Y') : '?' }}</span>
                                                     <span class="mx-1 text-slate-300">&rarr;</span>
@@ -334,7 +451,7 @@
                                                     <span class="text-slate-400">-</span>
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                            <td class="px-4 py-2.5 text-center whitespace-nowrap">
                                                 @if($sub->status === 'active')
                                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Berjalan
@@ -349,10 +466,10 @@
                                                     </span>
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3 text-center text-slate-600 font-semibold">
+                                            <td class="px-4 py-2.5 text-center text-slate-600 font-semibold">
                                                 {{ $sub->transactions_count }}
                                             </td>
-                                            <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                                            <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
                                                 <button type="button" 
                                                         @click="openEditModal({{ json_encode($sub) }})" 
                                                         class="p-1.5 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition cursor-pointer" 
@@ -370,6 +487,24 @@
                                         </tr>
                                     @endforeach
                                 </tbody>
+                                <tfoot class="bg-slate-50/90 text-xs font-bold text-slate-700 border-t border-slate-200">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-2.5 text-right font-extrabold text-slate-500 uppercase tracking-wider text-[10px]">
+                                            Total Budget Sub-Proyek:
+                                        </td>
+                                        <td class="px-4 py-2.5 text-right font-mono text-purple-700 font-extrabold whitespace-nowrap">
+                                            Rp {{ number_format($parent->subProjects->sum('contract_amount'), 0, ',', '.') }}
+                                        </td>
+                                        <td class="px-4 py-2.5 text-center text-slate-400">-</td>
+                                        <td class="px-4 py-2.5 text-center whitespace-nowrap text-[10px] text-slate-600">
+                                            {{ $parent->subProjects->where('status', 'active')->count() }} Berjalan
+                                        </td>
+                                        <td class="px-4 py-2.5 text-center font-mono text-slate-700">
+                                            {{ $parent->subProjects->sum('transactions_count') }}
+                                        </td>
+                                        <td class="px-4 py-2.5 text-right"></td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     @else

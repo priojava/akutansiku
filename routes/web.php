@@ -4,7 +4,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MasterDataController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SalesController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -76,15 +79,54 @@ Route::middleware('role:admin,accountant')->group(function () {
     Route::delete('/company/{id}', [CompanyController::class, 'destroy'])->name('company.destroy');
 });
 
-// 2. Transaksi
-Route::prefix('transactions')->name('transactions.')->group(function () {
-    Route::get('/history', [TransactionController::class, 'history'])->name('history');
+// 2. Operasional Harian
+Route::middleware('auth')->group(function () {
+    // 2.0 Transaksi Kas & Biaya
+    Route::prefix('transactions')->name('transactions.')->group(function () {
+        Route::get('/history', [TransactionController::class, 'history'])->name('history');
 
-    Route::middleware('subscription.writable')->group(function () {
-        Route::get('/create', [TransactionController::class, 'create'])->name('create');
-        Route::post('/store', [TransactionController::class, 'store'])->name('store');
-        Route::post('/ai-parse', [TransactionController::class, 'aiParse'])->name('ai_parse');
-        Route::delete('/{id}', [TransactionController::class, 'destroy'])->name('destroy');
+        Route::middleware(['subscription.writable', 'role:admin,accountant,staff'])->group(function () {
+            Route::get('/create', [TransactionController::class, 'create'])->name('create');
+            Route::post('/store', [TransactionController::class, 'store'])->name('store');
+            Route::post('/ai-parse', [TransactionController::class, 'aiParse'])->name('ai_parse');
+            Route::delete('/{id}', [TransactionController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    // 2.1. Penjualan & Kasir POS (Point of Sale)
+    Route::prefix('sales')->name('sales.')->group(function () {
+        Route::middleware(['subscription.writable', 'role:admin,accountant,staff'])->group(function () {
+            Route::get('/pos', [SalesController::class, 'pos'])->name('pos');
+            Route::get('/create', [SalesController::class, 'pos'])->name('create');
+            Route::post('/store', [SalesController::class, 'store'])->name('store');
+            Route::post('/{id}/pay-debt', [SalesController::class, 'payDebt'])->name('pay_debt');
+        });
+
+        Route::get('/', [SalesController::class, 'index'])->name('index');
+        Route::get('/{id}', [SalesController::class, 'show'])->name('show');
+        Route::get('/{id}/thermal', [SalesController::class, 'printThermal'])->name('thermal');
+    });
+
+    // 2.2. Master Produk & Layanan (Katalog Barang & Jasa)
+    Route::prefix('products')->name('products.')->group(function () {
+        Route::get('/', [ProductController::class, 'index'])->name('index');
+
+        Route::middleware(['subscription.writable', 'role:admin,accountant,staff'])->group(function () {
+            Route::post('/store', [ProductController::class, 'store'])->name('store');
+            Route::post('/seed-samples', [ProductController::class, 'seedSamples'])->name('seed_samples');
+            Route::put('/{id}', [ProductController::class, 'update'])->name('update');
+            Route::delete('/{id}', [ProductController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    // 2.3. Pembelian Stok & Hutang Usaha (Purchases)
+    Route::prefix('purchases')->name('purchases.')->group(function () {
+        Route::get('/', [PurchaseController::class, 'index'])->name('index');
+
+        Route::middleware(['subscription.writable', 'role:admin,accountant,staff'])->group(function () {
+            Route::post('/store', [PurchaseController::class, 'store'])->name('store');
+            Route::post('/{id}/pay-debt', [PurchaseController::class, 'payDebt'])->name('pay_debt');
+        });
     });
 });
 
@@ -157,6 +199,7 @@ Route::prefix('closing')->name('closing.')->middleware('role:admin,accountant')-
 
 // 4. Laporan
 Route::prefix('reports')->name('reports.')->middleware('role:admin,accountant,auditor')->group(function () {
+    Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
     Route::get('/journal', [ReportController::class, 'journal'])->name('journal');
     Route::get('/profit-loss', [ReportController::class, 'profitAndLoss'])->name('profit_loss');
     Route::get('/balance-sheet', [ReportController::class, 'balanceSheet'])->name('balance_sheet');

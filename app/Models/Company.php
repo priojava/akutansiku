@@ -127,6 +127,21 @@ class Company extends Model
         return $this->hasMany(PaymentMethod::class);
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
+    }
+
     public function settings(): HasOne
     {
         return $this->hasOne(CompanySetting::class);

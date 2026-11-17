@@ -28,14 +28,18 @@
             </div>
 
             <!-- Right: Fast Action Buttons -->
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('transactions.create') }}" class="inline-flex items-center space-x-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] border border-emerald-400/30">
-                    <i class="fa-solid fa-plus-circle text-sm"></i>
-                    <span>+ Catat Transaksi Baru</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('sales.pos') }}" class="inline-flex items-center space-x-2 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/30 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] border border-emerald-300/40">
+                    <i class="fa-solid fa-cash-register text-sm"></i>
+                    <span>+ Buka Kasir (POS)</span>
                 </a>
-                <a href="{{ route('transactions.history') }}" class="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl backdrop-blur-md border border-white/15 transition duration-200">
-                    <i class="fa-solid fa-clock-rotate-left text-xs text-emerald-300"></i>
-                    <span>Riwayat Transaksi Saya</span>
+                <a href="{{ route('transactions.create') }}" class="inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl backdrop-blur-md border border-white/15 transition duration-200">
+                    <i class="fa-solid fa-money-bill-transfer text-xs text-emerald-300"></i>
+                    <span>+ Catat Kas</span>
+                </a>
+                <a href="{{ route('sales.index') }}" class="inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl backdrop-blur-md border border-white/15 transition duration-200">
+                    <i class="fa-solid fa-receipt text-xs text-teal-300"></i>
+                    <span>Faktur Penjualan</span>
                 </a>
             </div>
         </div>
@@ -254,41 +258,54 @@
                     </div>
                 </div>
 
-                <div class="space-y-3">
-                    <a href="{{ route('transactions.create') }}" class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 text-emerald-900 transition group">
+                <div class="space-y-2.5">
+                    <a href="{{ route('sales.pos') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-300 text-emerald-950 transition group">
                         <div class="flex items-center space-x-3">
                             <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                                <i class="fa-solid fa-plus text-xs"></i>
+                                <i class="fa-solid fa-cash-register text-xs"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold group-hover:text-emerald-800">Catat Penjualan / Masuk</div>
-                                <div class="text-[10px] text-emerald-700">Debit Kas, Kredit Pendapatan</div>
+                                <div class="text-xs font-bold group-hover:text-emerald-800">Kasir Cepat (POS)</div>
+                                <div class="text-[10px] text-emerald-700">Scan barcode & cetak struk kasir</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-xs text-emerald-500 group-hover:translate-x-1 transition"></i>
+                        <i class="fa-solid fa-chevron-right text-xs text-emerald-600 group-hover:translate-x-1 transition"></i>
                     </a>
 
-                    <a href="{{ route('transactions.create') }}" class="flex items-center justify-between p-3 rounded-xl bg-rose-50/70 hover:bg-rose-100/70 border border-rose-200 text-rose-900 transition group">
+                    <a href="{{ route('products.index') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 text-blue-900 transition group">
                         <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shadow-xs">
-                                <i class="fa-solid fa-minus text-xs"></i>
+                            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-boxes-stacked text-xs"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold group-hover:text-rose-800">Catat Pengeluaran Kasir</div>
-                                <div class="text-[10px] text-rose-700">Petty cash & biaya shift</div>
+                                <div class="text-xs font-bold group-hover:text-blue-800">Katalog Produk & Stok</div>
+                                <div class="text-[10px] text-blue-700">Cek harga & sisa stok barang</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-xs text-rose-500 group-hover:translate-x-1 transition"></i>
+                        <i class="fa-solid fa-chevron-right text-xs text-blue-500 group-hover:translate-x-1 transition"></i>
                     </a>
 
-                    <a href="{{ route('transactions.history') }}" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition group">
+                    <a href="{{ route('sales.index') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100/70 border border-teal-200 text-teal-900 transition group">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-file-invoice text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold group-hover:text-teal-800">Riwayat Faktur Penjualan</div>
+                                <div class="text-[10px] text-teal-700">Cetak ulang nota & status piutang</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-teal-500 group-hover:translate-x-1 transition"></i>
+                    </a>
+
+                    <a href="{{ route('transactions.create') }}" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition group">
                         <div class="flex items-center space-x-3">
                             <div class="w-8 h-8 rounded-lg bg-slate-700 text-white flex items-center justify-center shadow-xs">
-                                <i class="fa-solid fa-list-check text-xs"></i>
+                                <i class="fa-solid fa-money-bill-transfer text-xs"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold">Semua Riwayat Saya</div>
-                                <div class="text-[10px] text-slate-500">Cek daftar struk & mutasi</div>
+                                <div class="text-xs font-bold">Catat Kas & Biaya Shift</div>
+                                <div class="text-[10px] text-slate-500">Petty cash & mutasi uang laci</div>
                             </div>
                         </div>
                         <i class="fa-solid fa-chevron-right text-xs text-slate-400 group-hover:translate-x-1 transition"></i>
@@ -323,53 +340,64 @@
             <table class="w-full text-left text-xs text-slate-700">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
                     <tr>
-                        <th class="px-5 py-3.5">No. Transaksi</th>
+                        <th class="px-5 py-3.5">No. Transaksi / Struk</th>
                         <th class="px-5 py-3.5">Waktu</th>
                         <th class="px-5 py-3.5">Jenis</th>
-                        <th class="px-5 py-3.5">Akun Debit</th>
-                        <th class="px-5 py-3.5">Akun Kredit</th>
-                        <th class="px-5 py-3.5">Catatan / Kontak</th>
+                        <th class="px-5 py-3.5">Metode / Akun Debit</th>
+                        <th class="px-5 py-3.5">Kategori / Akun Kredit</th>
+                        <th class="px-5 py-3.5">Catatan / Pelanggan</th>
                         <th class="px-5 py-3.5 text-right">Nominal</th>
-                        <th class="px-5 py-3.5 text-center">Status</th>
+                        <th class="px-5 py-3.5 text-center">Status & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($cashierData['recent_transactions'] as $trx)
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="px-5 py-3.5 font-semibold text-emerald-600">
-                                {{ $trx->transaction_number }}
-                            </td>
-                            <td class="px-5 py-3.5 text-slate-600">
-                                {{ $trx->date->format('d/m/Y') }} <span class="text-[10px] text-slate-400">{{ $trx->time }}</span>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                @if($trx->type == 'income')
-                                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px] border border-emerald-200">Pemasukan</span>
-                                @elseif($trx->type == 'expense')
-                                    <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold text-[10px] border border-rose-200">Pengeluaran</span>
+                                @if(!empty($trx->show_url))
+                                    <a href="{{ $trx->show_url }}" class="hover:underline flex items-center space-x-1.5" title="Lihat rincian transaksi">
+                                        <i class="fa-solid {{ !empty($trx->is_sale) ? 'fa-receipt text-teal-500' : 'fa-file-invoice text-emerald-500' }} text-xs"></i>
+                                        <span>{{ $trx->transaction_number }}</span>
+                                    </a>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold text-[10px] border border-blue-200">Transfer</span>
+                                    {{ $trx->transaction_number }}
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-slate-800 font-medium">
-                                {{ $trx->debitAccount?->name }}
+                            <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">
+                                {{ $trx->date instanceof \Carbon\Carbon ? $trx->date->format('d/m/Y') : $trx->date }}
+                                <span class="text-[10px] text-slate-400 ml-1">{{ $trx->time }}</span>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] border {{ $trx->badge_class ?? ($trx->type == 'income' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200') }}">
+                                    {{ $trx->type_badge ?? ($trx->type == 'income' ? 'Pemasukan' : 'Pengeluaran') }}
+                                </span>
                             </td>
                             <td class="px-5 py-3.5 text-slate-800 font-medium">
-                                {{ $trx->creditAccount?->name }}
+                                {{ $trx->debit_account_name ?? ($trx->debitAccount?->name ?? '-') }}
+                            </td>
+                            <td class="px-5 py-3.5 text-slate-800 font-medium">
+                                {{ $trx->credit_account_name ?? ($trx->creditAccount?->name ?? '-') }}
                             </td>
                             <td class="px-5 py-3.5 text-slate-600">
                                 <div>{{ $trx->notes ?: '-' }}</div>
-                                @if($trx->contact)
+                                @if(!empty($trx->contact_name))
+                                    <span class="text-[10px] text-blue-600 font-medium">{{ $trx->contact_name }}</span>
+                                @elseif($trx->contact)
                                     <span class="text-[10px] text-blue-600 font-medium">{{ $trx->contact->name }}</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-right font-bold {{ $trx->type == 'income' ? 'text-emerald-600' : ($trx->type == 'expense' ? 'text-rose-600' : 'text-slate-900') }}">
+                            <td class="px-5 py-3.5 text-right font-bold {{ $trx->type == 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
                                 Rp {{ number_format($trx->amount, 0, ',', '.') }}
                             </td>
-                            <td class="px-5 py-3.5 text-center">
-                                <span class="inline-flex items-center text-[10px] text-emerald-600 font-semibold">
-                                    <i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> Tersimpan
+                            <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center text-[10px] font-semibold {{ $trx->status_class ?? 'text-emerald-600' }}">
+                                    <i class="fa-solid fa-circle-check mr-1 text-[9px]"></i> {{ $trx->status_label ?? 'Tersimpan' }}
                                 </span>
+                                @if(!empty($trx->thermal_url))
+                                    <a href="{{ $trx->thermal_url }}" target="_blank" class="block text-[10px] text-teal-600 font-semibold hover:underline mt-0.5" title="Cetak Struk Kasir">
+                                        <i class="fa-solid fa-print text-[9px] mr-0.5"></i> Struk Thermal
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @empty

@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class SubscriptionApiController extends Controller
 {
@@ -275,5 +276,90 @@ class SubscriptionApiController extends Controller
                 'expires_at' => $company->subscription_expires_at ? $company->subscription_expires_at->format('d/m/Y') : null,
             ]
         ]);
+    }
+
+    /**
+     * 4. Webhook / Notification Handler Midtrans (POST /v1/subscription/midtrans-notification)
+     */
+    public function handleMidtransNotification(Request $request): JsonResponse
+    {
+        $payload = $request->all();
+        Log::info('Midtrans Webhook Received:', $payload);
+
+        $orderId = (string) ($payload['order_id'] ?? '');
+        $statusCode = (string) ($payload['status_code'] ?? '');
+        $grossAmount = (string) ($payload['gross_amount'] ?? '');
+        $signatureKey = (string) ($payload['signature_key'] ?? '');
+        $transactionStatus = (string) ($payload['transaction_status'] ?? '');
+        $fraudStatus = (string) ($payload['fraud_status'] ?? '');
+
+        if (empty($orderId)) {
+            return response()->json(['status' => 'error', 'message' => 'Missing order_id'], 400);
+        }
+
+        $paymentSettings = SaasPaymentSetting::getSettings();
+        $serverKey = trim($paymentSettings->midtrans_server_key ?? '');
+
+        // Verifikasi Signature Key Midtrans: sha512(order_id + status_code + gross_amount + ServerKey)
+        if (!empty($serverKey) && !empty($signatureKey)) {
+            $expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+            if (!hash_equals($expectedSignature, $signatureKey)) {
+                Log::warning("Midtrans Webhook: Invalid signature for Order ID {$orderId}");
+                return response()->json(['status' => 'error', 'message' => 'Invalid signature key'], 403);
+            }
+        }
+
+        $invoice = SubscriptionInvoice::where('invoice_number', $orderId)->first();
+        if (!$invoice) {
+            Log::warning("Midtrans Webhook: Invoice not found for Order ID {$orderId}");
+            return response()->json(['status' => 'error', 'message' => 'Invoice not found'], 404);
+        }
+
+        // Tangani status transaksi dari Midtrans
+        if ($transactionStatus === 'capture') {
+            if ($fraudStatus === 'accept') {
+                $this->markInvoicePaid($invoice);
+            }
+        } elseif ($transactionStatus === 'settlement') {
+            $this->markInvoicePaid($invoice);
+        } elseif ($transactionStatus === 'pending') {
+            $invoice->update(['status' => 'pending']);
+        } elseif (in_array($transactionStatus, ['deny', 'expire', 'cancel'])) {
+            $invoice->update(['status' => 'cancelled']);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Webhook processed successfully for {$orderId}",
+            'transaction_status' => $transactionStatus,
+        ]);
+    }
+
+    /**
+     * Helper untuk memproses aktivasi langganan invoice
+     */
+    private function markInvoicePaid(SubscriptionInvoice $invoice): void
+    {
+        if ($invoice->status === 'paid') {
+            return;
+        }
+
+        $invoice->update([
+            'status' => 'paid',
+            'paid_at' => Carbon::now(),
+            'payment_method' => 'midtrans',
+        ]);
+
+        $company = $invoice->company;
+        if ($company) {
+            $company->update([
+                'subscription_status' => 'active',
+                'subscription_plan' => $invoice->plan_name,
+                'plan_type' => $invoice->plan_name === 'standard' ? 'free' : 'premium',
+                'subscription_expires_at' => $invoice->end_date,
+            ]);
+        }
+
+        Log::info("Midtrans Webhook: Invoice {$invoice->invoice_number} successfully marked as PAID. Company ID: {$invoice->company_id}");
     }
 }

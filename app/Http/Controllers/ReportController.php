@@ -151,4 +151,56 @@ class ReportController extends Controller
             'projectId'
         ));
     }
+
+    /**
+     * Laporan Penjualan (Sales Analytics, Omset, Laba Kotor & Produk Terlaris)
+     */
+    public function sales(Request $request)
+    {
+        $company = $this->getActiveCompany();
+        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->toDateString());
+        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->toDateString());
+
+        $salesQuery = \App\Models\Sale::where('company_id', $company->id)
+            ->whereBetween('date', [$startDate, $endDate]);
+
+        $totalSales = (float) $salesQuery->sum('total_amount');
+        $totalPaid = (float) $salesQuery->sum('paid_amount');
+        $totalUnpaid = (float) ($salesQuery->whereIn('payment_status', ['unpaid', 'partial'])->selectRaw('SUM(total_amount - paid_amount) as sisa')->value('sisa') ?? 0);
+        $totalTransactions = $salesQuery->count();
+
+        // Top selling products
+        $topProducts = \App\Models\SaleItem::whereHas('sale', function ($q) use ($company, $startDate, $endDate) {
+                $q->where('company_id', $company->id)->whereBetween('date', [$startDate, $endDate]);
+            })
+            ->selectRaw('product_name, SUM(quantity) as total_qty, SUM(subtotal) as total_revenue, SUM(quantity * cost_price) as total_cogs')
+            ->groupBy('product_name')
+            ->orderByDesc('total_revenue')
+            ->limit(10)
+            ->get();
+
+        $totalCost = $topProducts->sum('total_cogs');
+        $grossProfit = $totalSales - $totalCost;
+
+        $recentSales = \App\Models\Sale::where('company_id', $company->id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->with(['contact', 'items'])
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('reports.sales', compact(
+            'company',
+            'startDate',
+            'endDate',
+            'totalSales',
+            'totalPaid',
+            'totalUnpaid',
+            'totalTransactions',
+            'topProducts',
+            'grossProfit',
+            'recentSales'
+        ));
+    }
 }

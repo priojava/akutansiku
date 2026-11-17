@@ -96,5 +96,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/subscription/plans', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'plans']);
     Route::post('/subscription/renew', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'renew']);
     Route::get('/subscription/invoices/{id}/status', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'checkStatus']);
+    Route::post('/subscription/midtrans-notification', [\App\Http\Controllers\Api\V1\SubscriptionApiController::class, 'handleMidtransNotification']);
 });
 
