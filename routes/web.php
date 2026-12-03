@@ -140,6 +140,8 @@ Route::prefix('master')->name('master.')->middleware('role:admin,accountant,audi
     Route::post('/accounts/{id}/toggle-active', [MasterDataController::class, 'toggleActiveAccount'])->name('accounts.toggle_active');
     Route::get('/contacts', [MasterDataController::class, 'contacts'])->name('contacts');
     Route::post('/contacts', [MasterDataController::class, 'storeContact'])->name('contacts.store');
+    Route::put('/contacts/{id}', [MasterDataController::class, 'updateContact'])->name('contacts.update');
+    Route::delete('/contacts/{id}', [MasterDataController::class, 'destroyContact'])->name('contacts.destroy');
     Route::get('/payment-methods', [MasterDataController::class, 'paymentMethods'])->name('payment_methods');
     Route::post('/payment-methods', [MasterDataController::class, 'storePaymentMethod'])->name('payment_methods.store');
     Route::get('/taxes', [MasterDataController::class, 'taxes'])->name('taxes');

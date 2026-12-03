@@ -249,20 +249,45 @@ class MasterDataController extends Controller
     public function contacts(Request $request)
     {
         $company = $this->getActiveCompany();
-        $contacts = Contact::where('company_id', $company->id)->orderBy('name')->get();
-        return view('master.contacts', compact('company', 'contacts'));
+        $baseQuery = Contact::where('company_id', $company->id);
+        $totalContacts = (clone $baseQuery)->count();
+
+        $query = clone $baseQuery;
+
+        if ($request->filled('type') && $request->type !== 'all') {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        $contacts = $query->orderBy('name')->paginate(15)->withQueryString();
+
+        return view('master.contacts', compact('company', 'contacts', 'totalContacts'));
     }
 
-    public function storeContact(Request $request)
+    private function validateContact(Request $request): array
     {
-        $company = $this->getActiveCompany();
-        $validated = $request->validate([
+        return $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:customer,vendor,employee,other',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string|max:500',
         ]);
+    }
+
+    public function storeContact(Request $request)
+    {
+        $company = $this->getActiveCompany();
+        $validated = $this->validateContact($request);
 
         Contact::create([
             'company_id' => $company->id,
@@ -274,6 +299,33 @@ class MasterDataController extends Controller
         ]);
 
         return redirect()->route('master.contacts')->with('success', "Kontak '{$validated['name']}' berhasil ditambahkan.");
+    }
+
+    public function updateContact(Request $request, int $id)
+    {
+        $company = $this->getActiveCompany();
+        $contact = Contact::where('company_id', $company->id)->findOrFail($id);
+        $validated = $this->validateContact($request);
+
+        $contact->update([
+            'name' => $validated['name'],
+            'type' => $validated['type'],
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'address' => $validated['address'] ?? null,
+        ]);
+
+        return redirect()->route('master.contacts')->with('success', "Kontak '{$contact->name}' berhasil diperbarui.");
+    }
+
+    public function destroyContact(int $id)
+    {
+        $company = $this->getActiveCompany();
+        $contact = Contact::where('company_id', $company->id)->findOrFail($id);
+        $name = $contact->name;
+        $contact->delete();
+
+        return redirect()->route('master.contacts')->with('success', "Kontak '{$name}' berhasil dihapus.");
     }
 
     public function paymentMethods(Request $request)
