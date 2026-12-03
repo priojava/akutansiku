@@ -853,6 +853,51 @@
                                 customPayload: '{\n  "name": "Toko Sembako Berkah Jaya",\n  "type": "vendor",\n  "phone": "081398765432",\n  "email": "berkah@sembako.com",\n  "address": "Pasar Induk Kramat Jati"\n}'
                             },
                             {
+                                id: 'contacts-update',
+                                category: 'Master Data',
+                                method: 'PUT',
+                                name: 'Edit / Update Kontak',
+                                path: '/contacts/{id}',
+                                authRequired: true,
+                                description: 'Memperbarui data kontak (Pelanggan / Vendor / Karyawan) berdasarkan ID. Mendukung PUT dan PATCH.',
+                                params: [
+                                    { name: 'name', type: 'string', required: false, desc: 'Nama lengkap kontak atau badan usaha.' },
+                                    { name: 'type', type: 'string', required: false, desc: 'customer, vendor, employee, other.' },
+                                    { name: 'phone', type: 'string', required: false, desc: 'Nomor telepon / WhatsApp.' },
+                                    { name: 'email', type: 'string', required: false, desc: 'Alamat email aktif.' },
+                                    { name: 'address', type: 'string', required: false, desc: 'Alamat lengkap.' }
+                                ],
+                                sampleBody: {
+                                    name: "Toko Sembako Berkah Jaya",
+                                    type: "vendor",
+                                    phone: "081398765432",
+                                    email: "berkah@sembako.com",
+                                    address: "Pasar Induk Kramat Jati"
+                                },
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Kontak berhasil diperbarui.",
+                                    data: { id: 5, name: "Toko Sembako Berkah Jaya", type: "vendor" }
+                                },
+                                activeLang: 'cURL',
+                                customPayload: '{\n  "name": "Toko Sembako Berkah Jaya",\n  "type": "vendor",\n  "phone": "081398765432",\n  "email": "berkah@sembako.com",\n  "address": "Pasar Induk Kramat Jati"\n}'
+                            },
+                            {
+                                id: 'contacts-delete',
+                                category: 'Master Data',
+                                method: 'DELETE',
+                                name: 'Hapus Kontak',
+                                path: '/contacts/{id}',
+                                authRequired: true,
+                                description: 'Menghapus data kontak berdasarkan ID.',
+                                params: [],
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Kontak 'Toko Sembako Berkah Jaya' berhasil dihapus."
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
                                 id: 'departments-list',
                                 category: 'Master Data',
                                 method: 'GET',

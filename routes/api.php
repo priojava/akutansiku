@@ -34,7 +34,10 @@ Route::prefix('v1')->group(function () {
     
     // Master Kontak (Vendor & Customer / Klien)
     Route::get('/contacts', [AccountApiController::class, 'contacts']);
+    Route::get('/contacts/{id}', [AccountApiController::class, 'showContact']);
     Route::post('/contacts', [AccountApiController::class, 'storeContact'])->middleware('subscription.writable');
+    Route::match(['put', 'patch'], '/contacts/{id}', [AccountApiController::class, 'updateContact'])->middleware('subscription.writable');
+    Route::delete('/contacts/{id}', [AccountApiController::class, 'destroyContact'])->middleware('subscription.writable');
     Route::get('/vendors', [AccountApiController::class, 'vendors']);
     Route::get('/customers', [AccountApiController::class, 'customers']);
     

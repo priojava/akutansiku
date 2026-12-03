@@ -158,6 +158,68 @@ class AccountApiController extends Controller
     }
 
     /**
+     * Detail Kontak via API
+     */
+    public function showContact(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $contact = Contact::where('company_id', $companyId)->findOrFail($id);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $contact,
+        ]);
+    }
+
+    /**
+     * Update Kontak via API (PUT / PATCH)
+     */
+    public function updateContact(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $contact = Contact::where('company_id', $companyId)->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'type' => 'sometimes|required|in:customer,vendor,employee,other',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:500',
+        ]);
+
+        $contact->update([
+            'name' => array_key_exists('name', $validated) ? $validated['name'] : $contact->name,
+            'type' => array_key_exists('type', $validated) ? $validated['type'] : $contact->type,
+            'phone' => array_key_exists('phone', $validated) ? $validated['phone'] : $contact->phone,
+            'email' => array_key_exists('email', $validated) ? $validated['email'] : $contact->email,
+            'address' => array_key_exists('address', $validated) ? $validated['address'] : $contact->address,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Kontak berhasil diperbarui.',
+            'data' => $contact->fresh(),
+        ]);
+    }
+
+    /**
+     * Hapus Kontak via API
+     */
+    public function destroyContact(int $id, Request $request): JsonResponse
+    {
+        $companyId = $this->getCompanyId($request);
+        $contact = Contact::where('company_id', $companyId)->findOrFail($id);
+
+        $name = $contact->name;
+        $contact->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Kontak '{$name}' berhasil dihapus.",
+        ]);
+    }
+
+    /**
      * 3. Master Departemen
      */
     public function departments(Request $request): JsonResponse
