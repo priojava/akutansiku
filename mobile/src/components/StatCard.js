@@ -12,10 +12,17 @@ export default function StatCard({
   accentColor = colors.primary,
   badgeText,
 }) {
-  const { colors: c } = useTheme();
+  const { colors: c, isDark } = useTheme();
 
   return (
-    <View style={[styles.card, { backgroundColor: c.surfaceCard, borderColor: c.surfaceBorder, borderTopColor: accentColor }]}>
+    <View style={[
+      styles.card, 
+      { 
+        backgroundColor: isDark ? 'rgba(26, 37, 60, 0.88)' : 'rgba(255, 255, 255, 0.94)', 
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.95)', 
+        borderTopColor: accentColor 
+      }
+    ]}>
       <View style={styles.topRow}>
         <View style={[styles.iconWrap, { backgroundColor: `${accentColor}18` }]}>
           <Ionicons name={iconName} size={18} color={accentColor} />
@@ -46,17 +53,16 @@ export default function StatCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 15,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderTopWidth: 3,
+    borderWidth: 1.5,
+    borderTopWidth: 3.5,
     marginBottom: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   topRow: {
     flexDirection: 'row',

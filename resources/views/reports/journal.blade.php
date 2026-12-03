@@ -129,7 +129,7 @@
             </select>
 
             <!-- Filter Tag Proyek / Cabang -->
-            <select name="tag_id" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 focus:bg-white focus:outline-none max-w-44 truncate">
+            <select name="tag_id" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 focus:bg-white focus:outline-none max-w-40 truncate">
                 <option value="">Semua Tag</option>
                 @foreach($tags as $t)
                     <option value="{{ $t->id }}" {{ ($tagId ?? '') == $t->id ? 'selected' : '' }}>
@@ -137,6 +137,30 @@
                     </option>
                 @endforeach
             </select>
+
+            <!-- Filter Departemen -->
+            @if(isset($departments) && count($departments) > 0)
+                <select name="department_id" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 focus:bg-white focus:outline-none max-w-40 truncate">
+                    <option value="">Semua Departemen</option>
+                    @foreach($departments as $dept)
+                        <option value="{{ $dept->id }}" {{ ($departmentId ?? '') == $dept->id ? 'selected' : '' }}>
+                            🏢 {{ $dept->name }}
+                        </option>
+                    @endforeach
+                </select>
+            @endif
+
+            <!-- Filter Proyek / Sub-Proyek -->
+            @if(isset($projects) && count($projects) > 0)
+                <select name="project_id" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 focus:bg-white focus:outline-none max-w-48 truncate">
+                    <option value="">Semua Proyek</option>
+                    @foreach($projects as $prj)
+                        <option value="{{ $prj->id }}" {{ ($projectId ?? '') == $prj->id ? 'selected' : '' }}>
+                            {{ $prj->parent_id ? '   ↳ [Sub] ' . $prj->name : '📁 [Utama] ' . $prj->name }}
+                        </option>
+                    @endforeach
+                </select>
+            @endif
 
             <button type="submit" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center space-x-1 cursor-pointer">
                 <i class="fa-solid fa-filter text-[10px]"></i>
@@ -276,6 +300,18 @@
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-white shadow-2xs" style="background-color: {{ $entry['tag_color'] ?? '#3b82f6' }}">
                                             <i class="fa-solid fa-tag text-[8px]"></i>
                                             {{ $entry['tag_name'] }}
+                                        </span>
+                                    @endif
+                                    @if(!empty($entry['department_name']))
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <i class="fa-solid fa-building-user text-[8px]"></i>
+                                            {{ $entry['department_name'] }}
+                                        </span>
+                                    @endif
+                                    @if(!empty($entry['project_name']))
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold {{ $entry['is_sub_project'] ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' }}">
+                                            <i class="fa-solid {{ $entry['is_sub_project'] ? 'fa-arrow-turn-down-right' : 'fa-folder' }} text-[8px]"></i>
+                                            {{ $entry['is_sub_project'] ? '[Sub] ' . $entry['project_name'] . ' (' . ($entry['project_parent_name'] ?? 'Utama') . ')' : '[Utama] ' . $entry['project_name'] }}
                                         </span>
                                     @endif
                                     <span class="font-bold text-slate-900 text-xs">{{ $entry['description'] }}</span>
@@ -427,6 +463,30 @@
                                 </template>
                                 <template x-if="!activeEntry.tag_name">
                                     <span class="text-slate-400 text-[11px] italic">Tanpa Tag</span>
+                                </template>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 text-[10px] uppercase font-bold block">Departemen</span>
+                                <template x-if="activeEntry.department_name">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mt-0.5">
+                                        <i class="fa-solid fa-building-user text-[8px]"></i>
+                                        <span x-text="activeEntry.department_name"></span>
+                                    </span>
+                                </template>
+                                <template x-if="!activeEntry.department_name">
+                                    <span class="text-slate-400 text-[11px] italic">Non-Alokasi</span>
+                                </template>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 text-[10px] uppercase font-bold block">Proyek Finansial</span>
+                                <template x-if="activeEntry.project_name">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold mt-0.5" :class="activeEntry.is_sub_project ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'">
+                                        <i class="fa-solid text-[8px]" :class="activeEntry.is_sub_project ? 'fa-arrow-turn-down-right' : 'fa-folder'"></i>
+                                        <span x-text="activeEntry.is_sub_project ? '[Sub] ' + activeEntry.project_name + ' (' + (activeEntry.project_parent_name || 'Utama') + ')' : '[Utama] ' + activeEntry.project_name"></span>
+                                    </span>
+                                </template>
+                                <template x-if="!activeEntry.project_name">
+                                    <span class="text-slate-400 text-[11px] italic">Non-Alokasi</span>
                                 </template>
                             </div>
                             <div>

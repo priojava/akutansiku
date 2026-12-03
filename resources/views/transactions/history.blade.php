@@ -68,7 +68,7 @@
                     <option value="">Semua Proyek</option>
                     @foreach($projects as $p)
                         <option value="{{ $p->id }}" {{ request('project_id') == $p->id ? 'selected' : '' }}>
-                            {{ $p->name }}
+                            {{ $p->parent_id ? '   ↳ [Sub] ' . $p->name : '📁 [Utama] ' . $p->name }}
                         </option>
                     @endforeach
                 </select>
@@ -131,8 +131,8 @@
                                         </span>
                                     @endif
                                     @if($trx->project)
-                                        <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" title="Proyek">
-                                            <i class="fa-solid fa-diagram-project text-[8px] mr-1"></i>{{ $trx->project->name }}
+                                        <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" title="{{ $trx->project->parent ? 'Sub-Proyek dari ' . $trx->project->parent->name : 'Proyek Utama' }}">
+                                            <i class="fa-solid fa-diagram-project text-[8px] mr-1"></i>{{ $trx->project->parent ? $trx->project->parent->name . ' > ' : '' }}{{ $trx->project->name }}
                                         </span>
                                     @endif
                                     @if($trx->tag)

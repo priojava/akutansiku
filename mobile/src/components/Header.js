@@ -15,7 +15,13 @@ export default function Header({ title, subtitle }) {
   const userInitial = user?.name ? user.name.slice(0, 1).toUpperCase() : 'A';
 
   return (
-    <View style={[styles.container, { backgroundColor: c.surface, borderBottomColor: c.surfaceBorder }]}>
+    <View style={[
+      styles.container, 
+      { 
+        backgroundColor: isDark ? 'rgba(20, 29, 47, 0.94)' : 'rgba(255, 255, 255, 0.95)', 
+        borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.85)' 
+      }
+    ]}>
       <View style={styles.leftRow}>
         <View style={[styles.avatarWrap, { backgroundColor: c.primary }]}>
           <Text style={styles.avatarText}>{userInitial}</Text>

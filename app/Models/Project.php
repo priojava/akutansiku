@@ -26,6 +26,34 @@ class Project extends Model
         return $this->belongsTo(Department::class);
     }
 
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'parent_id');
+    }
+
+    public function subProjects(): HasMany
+    {
+        return $this->hasMany(Project::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->subProjects();
+    }
+
+    public function getIsParentAttribute(): bool
+    {
+        return is_null($this->parent_id);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        if ($this->parent) {
+            return "{$this->parent->name} > {$this->name}";
+        }
+        return $this->name;
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);

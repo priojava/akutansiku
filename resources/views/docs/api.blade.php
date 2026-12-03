@@ -853,44 +853,171 @@
                                 customPayload: '{\n  "name": "Toko Sembako Berkah Jaya",\n  "type": "vendor",\n  "phone": "081398765432",\n  "email": "berkah@sembako.com",\n  "address": "Pasar Induk Kramat Jati"\n}'
                             },
                             {
+                                id: 'contacts-update',
+                                category: 'Master Data',
+                                method: 'PUT',
+                                name: 'Edit / Update Kontak',
+                                path: '/contacts/{id}',
+                                authRequired: true,
+                                description: 'Memperbarui data kontak (Pelanggan / Vendor / Karyawan) berdasarkan ID. Mendukung PUT dan PATCH.',
+                                params: [
+                                    { name: 'name', type: 'string', required: false, desc: 'Nama lengkap kontak atau badan usaha.' },
+                                    { name: 'type', type: 'string', required: false, desc: 'customer, vendor, employee, other.' },
+                                    { name: 'phone', type: 'string', required: false, desc: 'Nomor telepon / WhatsApp.' },
+                                    { name: 'email', type: 'string', required: false, desc: 'Alamat email aktif.' },
+                                    { name: 'address', type: 'string', required: false, desc: 'Alamat lengkap.' }
+                                ],
+                                sampleBody: {
+                                    name: "Toko Sembako Berkah Jaya",
+                                    type: "vendor",
+                                    phone: "081398765432",
+                                    email: "berkah@sembako.com",
+                                    address: "Pasar Induk Kramat Jati"
+                                },
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Kontak berhasil diperbarui.",
+                                    data: { id: 5, name: "Toko Sembako Berkah Jaya", type: "vendor" }
+                                },
+                                activeLang: 'cURL',
+                                customPayload: '{\n  "name": "Toko Sembako Berkah Jaya",\n  "type": "vendor",\n  "phone": "081398765432",\n  "email": "berkah@sembako.com",\n  "address": "Pasar Induk Kramat Jati"\n}'
+                            },
+                            {
+                                id: 'contacts-delete',
+                                category: 'Master Data',
+                                method: 'DELETE',
+                                name: 'Hapus Kontak',
+                                path: '/contacts/{id}',
+                                authRequired: true,
+                                description: 'Menghapus data kontak berdasarkan ID.',
+                                params: [],
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Kontak 'Toko Sembako Berkah Jaya' berhasil dihapus."
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
                                 id: 'departments-list',
                                 category: 'Master Data',
                                 method: 'GET',
                                 name: 'List Departemen / Divisi',
                                 path: '/departments',
                                 authRequired: true,
-                                description: 'Mengambil daftar divisi atau departemen perusahaan.',
+                                description: 'Mengambil daftar divisi atau departemen perusahaan lengkap dengan jumlah proyek & riwayat transaksi.',
                                 params: [
-                                    { name: 'is_active', type: 'boolean', required: false, desc: 'Filter status aktif.' },
+                                    { name: 'is_active', type: 'boolean', required: false, desc: 'Filter status aktif (true/false).' },
                                     { name: 'search', type: 'string', required: false, desc: 'Cari nama atau kode divisi.' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
                                     data: [
-                                        { id: 1, name: "Operasional Dapur", code: "OPS", is_active: true }
+                                        { id: 1, name: "Operasional Dapur", code: "OPS", is_active: true, projects_count: 3, transactions_count: 12 }
                                     ]
                                 },
                                 activeLang: 'cURL'
                             },
                             {
+                                id: 'departments-create',
+                                category: 'Master Data',
+                                method: 'POST',
+                                name: 'Tambah Departemen Baru',
+                                path: '/departments',
+                                authRequired: true,
+                                description: 'Menambahkan unit departemen atau divisi organisasi baru.',
+                                params: [
+                                    { name: 'name', type: 'string', required: true, desc: 'Nama departemen.' },
+                                    { name: 'code', type: 'string', required: false, desc: 'Kode singkatan divisi.' },
+                                    { name: 'description', type: 'string', required: false, desc: 'Keterangan divisi.' }
+                                ],
+                                sampleBody: {
+                                    name: "Divisi Rekrutmen & Penempatan",
+                                    code: "REC",
+                                    description: "Departemen manajemen tenaga kerja & kandidat"
+                                },
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Departemen berhasil ditambahkan.",
+                                    data: { id: 2, name: "Divisi Rekrutmen & Penempatan", code: "REC", is_active: true }
+                                },
+                                activeLang: 'cURL',
+                                customPayload: '{\n  "name": "Divisi Rekrutmen & Penempatan",\n  "code": "REC",\n  "description": "Departemen manajemen tenaga kerja"\n}'
+                            },
+                            {
                                 id: 'projects-list',
                                 category: 'Master Data',
                                 method: 'GET',
-                                name: 'List Proyek (Cost Center)',
+                                name: 'List Proyek & Sub-Proyek (Cost Center)',
                                 path: '/projects',
                                 authRequired: true,
-                                description: 'Mengambil daftar proyek, tender, atau event cost center.',
+                                description: 'Mengambil daftar proyek utama dan sub-proyek beserta relasi parent, department, dan metrik laba rugi.',
                                 params: [
+                                    { name: 'type', type: 'string', required: false, desc: 'parent (hanya induk), sub (hanya sub-proyek).' },
+                                    { name: 'parent_id', type: 'integer', required: false, desc: 'Filter sub-proyek dari parent project tertentu.' },
+                                    { name: 'department_id', type: 'integer', required: false, desc: 'Filter per departemen.' },
                                     { name: 'status', type: 'string', required: false, desc: 'active, completed, on_hold.' },
-                                    { name: 'search', type: 'string', required: false, desc: 'Cari nama proyek.' }
+                                    { name: 'search', type: 'string', required: false, desc: 'Cari nama atau kode proyek.' }
                                 ],
                                 sampleResponse: {
                                     status: "success",
                                     data: [
-                                        { id: 1, name: "Katering Wedding Gemoy Q3", code: "PRJ-01", contract_amount: 45000000, status: "active" }
+                                        { id: 1, name: "Pembangunan Gedung A", code: "PRJ-01", is_sub_project: false, sub_projects_count: 2, net_profit: 75000000 },
+                                        { id: 2, name: "Pekerjaan Pondasi", code: "SUB-01", parent_id: 1, is_sub_project: true, parent_name: "Pembangunan Gedung A", full_name: "Pembangunan Gedung A > Pekerjaan Pondasi" }
                                     ]
                                 },
                                 activeLang: 'cURL'
+                            },
+                            {
+                                id: 'sub-projects-list',
+                                category: 'Master Data',
+                                method: 'GET',
+                                name: 'List Khusus Sub-Proyek',
+                                path: '/sub-projects',
+                                authRequired: true,
+                                description: 'Mengambil seluruh daftar sub-kontrak / sub-proyek yang menginduk ke proyek utama.',
+                                params: [
+                                    { name: 'parent_id', type: 'integer', required: false, desc: 'Filter ID proyek induk.' },
+                                    { name: 'department_id', type: 'integer', required: false, desc: 'Filter ID departemen.' },
+                                    { name: 'search', type: 'string', required: false, desc: 'Cari nama sub-proyek.' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    data: [
+                                        { id: 2, name: "Pekerjaan Pondasi", code: "SUB-01", parent_id: 1, parent_name: "Pembangunan Gedung A", full_name: "Pembangunan Gedung A > Pekerjaan Pondasi", is_sub_project: true }
+                                    ]
+                                },
+                                activeLang: 'cURL'
+                            },
+                            {
+                                id: 'projects-create',
+                                category: 'Master Data',
+                                method: 'POST',
+                                name: 'Tambah Proyek atau Sub-Proyek',
+                                path: '/projects',
+                                authRequired: true,
+                                description: 'Menambahkan proyek baru. Jika parameter parent_id atau parent_name diisi, otomatis menjadi sub-proyek dari proyek induk tersebut.',
+                                params: [
+                                    { name: 'name', type: 'string', required: true, desc: 'Nama proyek / sub-proyek.' },
+                                    { name: 'code', type: 'string', required: false, desc: 'Kode proyek.' },
+                                    { name: 'parent_id', type: 'integer', required: false, desc: 'ID proyek induk (Kosongkan jika proyek utama).' },
+                                    { name: 'parent_name', type: 'string', required: false, desc: 'Nama proyek induk (Auto-resolve jika parent_id tidak diisi).' },
+                                    { name: 'department_id', type: 'integer', required: false, desc: 'ID departemen terkait.' },
+                                    { name: 'contract_amount', type: 'number', required: false, desc: 'Nilai kontrak proyek.' }
+                                ],
+                                sampleBody: {
+                                    name: "Pekerjaan Struktur Lantai 1",
+                                    code: "SUB-BLD-01",
+                                    parent_name: "Pembangunan Gedung Tower A",
+                                    contract_amount: 150000000,
+                                    status: "active"
+                                },
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Sub-proyek berhasil ditambahkan.",
+                                    data: { id: 10, name: "Pekerjaan Struktur Lantai 1", parent_id: 5, contract_amount: 150000000 }
+                                },
+                                activeLang: 'cURL',
+                                customPayload: '{\n  "name": "Pekerjaan Struktur Lantai 1",\n  "code": "SUB-BLD-01",\n  "parent_name": "Pembangunan Gedung Tower A",\n  "contract_amount": 150000000,\n  "status": "active"\n}'
                             },
                             {
                                 id: 'master-bundle',
@@ -899,7 +1026,7 @@
                                 name: 'Master Bundle Lengkap (All-in-One)',
                                 path: '/master-bundle',
                                 authRequired: true,
-                                description: 'Mengambil seluruh master data (COA, Vendor, Customer, Departemen, Proyek, Tag, Metode Bayar, Pajak) dalam 1 request tunggal.',
+                                description: 'Mengambil seluruh master data (COA, Vendor, Customer, Departemen, Proyek, Tag, Metode Bayar, Pajak) beserta parent_projects dan sub_projects dalam 1 request tunggal.',
                                 params: [],
                                 sampleResponse: {
                                     status: "success",
@@ -909,6 +1036,8 @@
                                         customers: [],
                                         departments: [],
                                         projects: [],
+                                        parent_projects: [],
+                                        sub_projects: [],
                                         tags: [],
                                         payment_methods: [],
                                         taxes: []

@@ -55,7 +55,7 @@ class AuthController extends Controller
             'phone' => $validated['phone'] ?? null,
         ]);
 
-        // 2. Provisioning Perusahaan + 120 COA + Pajak + Trial 14 Hari
+        // 2. Provisioning Perusahaan + 120 COA + Pajak + Trial 60 Hari
         $company = $this->provisioningService->provisionCompany([
             'name' => $validated['company_name'],
             'city' => $validated['city'] ?? 'Bekasi',
@@ -71,7 +71,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', "Selamat datang di Akuntansi Cloud! Entitas '{$company->name}' berhasil dibuat dengan Trial Premium 14 Hari & 120 Bagan Akun siap pakai.");
+        return redirect()->route('dashboard')->with('success', "Selamat datang di Akuntansi Cloud! Entitas '{$company->name}' berhasil dibuat dengan Trial Premium 60 Hari & 120 Bagan Akun siap pakai.");
     }
 
     public function login(Request $request)

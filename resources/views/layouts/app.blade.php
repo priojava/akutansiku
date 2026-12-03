@@ -52,6 +52,8 @@
 
     <!-- FontAwesome 6 Pro-level Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Alpine.js Collapse Plugin -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <!-- Chart.js -->
@@ -175,6 +177,8 @@
 
         .nav-item-parent {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.785rem;
+            letter-spacing: -0.01em;
         }
 
         .nav-item-parent:hover {
@@ -264,7 +268,7 @@
 
 <body class="h-screen overflow-hidden flex flex-col antialiased bg-slate-50 text-slate-800"
     x-data="{
-        sidebarMode: (localStorage.getItem('sidebar_mode') || 'new'),
+        sidebarMode: (localStorage.getItem('sidebar_mode') || 'classic'),
         sidebarOpen: true,
         mobileMenuOpen: false,
         activeRail: 'reports',
@@ -401,6 +405,13 @@
                     <span>Terkunci (Read-Only)</span>
                 </a>
             @else
+                <a href="{{ route('sales.pos') }}"
+                    class="hidden md:inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-3.5 py-2 rounded-xl shadow-2xs transition group"
+                    title="Buka Kasir / Point of Sale">
+                    <i class="fa-solid fa-cash-register text-emerald-600 text-xs"></i>
+                    <span>Kasir POS</span>
+                </a>
+
                 <a href="{{ route('transactions.create') }}"
                     class="open-in-tab hidden sm:inline-flex items-center space-x-1.5 text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 px-3.5 py-2 rounded-xl shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-200 group"
                     data-tab-title="Catat Transaksi" data-tab-icon="fa-solid fa-circle-plus">
@@ -537,60 +548,114 @@
 
             <div class="flex-1 overflow-y-auto sidebar-scroll p-3 space-y-3">
 
-                <!-- SECTION 1: UTAMA -->
+                <!-- ============================================== -->
+                <!-- DASHBOARD                                      -->
+                <!-- ============================================== -->
+                <div class="mb-2">
+                    <a href="{{ route('dashboard') }}"
+                        class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('dashboard') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <div
+                                class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('dashboard') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
+                                <i class="fa-solid fa-chart-pie text-xs"></i>
+                            </div>
+                            <span class="truncate">Dashboard</span>
+                        </div>
+                        @if(request()->routeIs('dashboard'))
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                        @endif
+                    </a>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- SECTION 1: 🛒 OPERASIONAL HARIAN               -->
+                <!-- ============================================== -->
                 <div>
                     <div class="sidebar-section-title">
-                        <span>Menu Utama</span>
-                        <i class="fa-solid fa-compass text-[9px] text-slate-400"></i>
+                        <span>Operasional Harian</span>
+                        <i class="fa-solid fa-cart-shopping text-[9px] text-emerald-500"></i>
                     </div>
 
                     <div class="space-y-1">
-                        <!-- 1.1. Dashboard -->
-                        <a href="{{ route('dashboard') }}"
-                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('dashboard') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}">
-                            <div class="flex items-center space-x-2.5">
+                        <!-- 1.1 Kasir POS -->
+                        <a href="{{ route('sales.pos') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('sales.pos') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}"
+                            title="Kasir / Point of Sale">
+                            <div class="flex items-center space-x-2.5 min-w-0">
                                 <div
-                                    class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('dashboard') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
-                                    <i class="fa-solid fa-chart-pie text-xs"></i>
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('sales.pos') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                    <i class="fa-solid fa-cash-register text-xs"></i>
                                 </div>
-                                <span>Dashboard</span>
+                                <span class="truncate">Kasir POS</span>
                             </div>
-                            @if(request()->routeIs('dashboard'))
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                            @endif
                         </a>
 
-                        <!-- 1.2. Transaksi -->
+                        <!-- 1.2 Produk & Stok -->
+                        <a href="{{ route('products.index') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('products.*') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}"
+                            title="Katalog Produk & Stok Barang">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('products.*') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
+                                    <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                                </div>
+                                <span class="truncate">Produk & Stok</span>
+                            </div>
+                        </a>
+
+                        <!-- 1.3 Penjualan -->
+                        <a href="{{ route('sales.index') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('sales.index*') || request()->routeIs('sales.show') ? 'nav-item-parent-active text-teal-700 font-bold' : 'text-slate-600' }}"
+                            title="Daftar Faktur & Riwayat Penjualan">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('sales.index*') || request()->routeIs('sales.show') ? 'bg-gradient-to-tr from-teal-600 to-emerald-600 text-white shadow-teal-500/20' : 'bg-teal-50 text-teal-600 border border-teal-100/60' }}">
+                                    <i class="fa-solid fa-file-invoice text-xs"></i>
+                                </div>
+                                <span class="truncate">Penjualan</span>
+                            </div>
+                        </a>
+
+                        <!-- 1.4 Pembelian -->
+                        <a href="{{ route('purchases.index') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('purchases.*') ? 'nav-item-parent-active text-amber-700 font-bold' : 'text-slate-600' }}"
+                            title="Daftar Pembelian & Hutang Vendor">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('purchases.*') ? 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-amber-500/20' : 'bg-amber-50 text-amber-600 border border-amber-100/60' }}">
+                                    <i class="fa-solid fa-truck-ramp-box text-xs"></i>
+                                </div>
+                                <span class="truncate">Pembelian</span>
+                            </div>
+                        </a>
+
+                        <!-- 1.5 Kas & Biaya -->
                         <div x-data="{ open: {{ request()->is('transactions*') ? 'true' : 'false' }} }">
                             <button @click="open = !open"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('transactions*') ? 'nav-item-parent-active text-indigo-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent cursor-pointer {{ request()->is('transactions*') ? 'nav-item-parent-active text-indigo-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('transactions*') ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/60' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->is('transactions*') ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/60' }}">
                                         <i class="fa-solid fa-money-bill-transfer text-xs"></i>
                                     </div>
-                                    <span>Transaksi</span>
+                                    <span class="truncate">Kas & Biaya</span>
                                 </div>
-                                <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0"
                                     :class="open ? 'rotate-180 text-indigo-600' : 'text-slate-400'"></i>
                             </button>
                             <div x-show="open" x-collapse class="nav-tree-container">
                                 <a href="{{ route('transactions.create') }}"
                                     class="nav-sub-link {{ request()->routeIs('transactions.create') ? 'nav-sub-link-active' : '' }}">
-                                    <span class="flex items-center space-x-1.5">
-                                        <i
-                                            class="fa-solid fa-circle-plus text-[10px] {{ request()->routeIs('transactions.create') ? 'text-white' : 'text-emerald-500' }}"></i>
-                                        <span>Catat Transaksi</span>
+                                    <span class="flex items-center space-x-1.5 truncate">
+                                        <i class="fa-solid fa-circle-plus text-[10px] {{ request()->routeIs('transactions.create') ? 'text-white' : 'text-emerald-500' }}"></i>
+                                        <span>Catat Kas & Biaya</span>
                                     </span>
-                                    <span
-                                        class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-600 border border-emerald-200">Baru</span>
                                 </a>
                                 <a href="{{ route('transactions.history') }}"
                                     class="nav-sub-link {{ request()->routeIs('transactions.history') ? 'nav-sub-link-active' : '' }}">
-                                    <span class="flex items-center space-x-1.5">
-                                        <i
-                                            class="fa-solid fa-clock-rotate-left text-[10px] {{ request()->routeIs('transactions.history') ? 'text-white' : 'text-slate-400' }}"></i>
-                                        <span>Riwayat Transaksi</span>
+                                    <span class="flex items-center space-x-1.5 truncate">
+                                        <i class="fa-solid fa-clock-rotate-left text-[10px] {{ request()->routeIs('transactions.history') ? 'text-white' : 'text-slate-400' }}"></i>
+                                        <span>Riwayat Kas & Biaya</span>
                                     </span>
                                 </a>
                             </div>
@@ -598,110 +663,116 @@
                     </div>
                 </div>
 
-                <!-- SECTION 2: MASTER DATA & ASSET -->
+                <!-- ============================================== -->
+                <!-- SECTION 2: 📚 PEMBUKUAN & AKUNTANSI             -->
+                <!-- ============================================== -->
                 @if(!in_array($currentRole, ['staff', 'cashier']))
                     <div>
                         <div class="sidebar-section-title">
-                            <span>Master & Aset</span>
-                            <i class="fa-solid fa-layer-group text-[9px] text-slate-400"></i>
+                            <span>Pembukuan & Back-Office</span>
+                            <i class="fa-solid fa-book-bookmark text-[9px] text-indigo-500"></i>
                         </div>
 
                         <div class="space-y-1">
-                            <!-- 2.1. Master Data -->
-                            <div
-                                x-data="{ open: {{ request()->is('master*') || request()->is('closing*') ? 'true' : 'false' }} }">
-                                <button @click="open = !open"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('master*') || request()->is('closing*') ? 'nav-item-parent-active text-sky-700 font-bold' : 'text-slate-600' }}">
-                                    <div class="flex items-center space-x-2.5">
-                                        <div
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('master*') || request()->is('closing*') ? 'bg-gradient-to-tr from-sky-600 to-blue-600 text-white shadow-sky-500/20' : 'bg-sky-50 text-sky-600 border border-sky-100/60' }}">
-                                            <i class="fa-solid fa-database text-xs"></i>
-                                        </div>
-                                        <span>Master Data</span>
+                            <!-- 2.1 Jurnal Umum -->
+                            <a href="{{ route('reports.journal') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('reports.journal') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.journal') ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-600 border border-purple-100/60' }}">
+                                        <i class="fa-solid fa-receipt text-xs"></i>
                                     </div>
-                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
-                                        :class="open ? 'rotate-180 text-sky-600' : 'text-slate-400'"></i>
-                                </button>
-                                <div x-show="open" x-collapse class="nav-tree-container">
-                                    <a href="{{ route('master.accounts') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.accounts') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Akun (COA)</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-sky-50 text-sky-600 border border-sky-200">{{ $activeCompanyCoaCount }}
-                                            COA</span>
-                                    </a>
-                                    <a href="{{ route('master.departments') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.departments*') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Departemen</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-600 border border-blue-200">Divisi</span>
-                                    </a>
-                                    <a href="{{ route('master.projects') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.projects*') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Proyek (Project)</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">Cost</span>
-                                    </a>
-                                    <a href="{{ route('closing.index') }}"
-                                        class="nav-sub-link {{ request()->is('closing*') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Tutup Buku</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">Auto</span>
-                                    </a>
-                                    <a href="{{ route('master.contacts') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.contacts') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Pelanggan & Vendor</span>
-                                    </a>
-                                    <a href="{{ route('master.payment_methods') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.payment_methods') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Metode Bayar</span>
-                                    </a>
-                                    <a href="{{ route('master.taxes') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.taxes') || request()->routeIs('taxes.index') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Master Pajak</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">DJP</span>
-                                    </a>
-                                    <a href="{{ route('master.tags') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.tags') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Tag / Label</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200">Bebas</span>
-                                    </a>
+                                    <span class="truncate">Jurnal Umum</span>
                                 </div>
-                            </div>
+                                <span class="shrink-0 text-[9px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">Audit</span>
+                            </a>
 
-                            <!-- 2.2. Aset Tetap -->
+                            <!-- 2.2 Bagan Akun (COA) -->
+                            <a href="{{ route('master.accounts') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('master.accounts') ? 'nav-item-parent-active text-sky-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('master.accounts') ? 'bg-gradient-to-tr from-sky-600 to-blue-600 text-white shadow-sky-500/20' : 'bg-sky-50 text-sky-600 border border-sky-100/60' }}">
+                                        <i class="fa-solid fa-database text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Bagan Akun (COA)</span>
+                                </div>
+                                <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-600 border border-sky-200 font-mono">{{ $activeCompanyCoaCount ?? 'COA' }}</span>
+                            </a>
+
+                            <!-- 2.3 Aset Tetap -->
                             <div x-data="{ open: {{ request()->is('assets*') ? 'true' : 'false' }} }">
                                 <button @click="open = !open"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('assets*') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
-                                    <div class="flex items-center space-x-2.5">
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent cursor-pointer {{ request()->is('assets*') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5 min-w-0">
                                         <div
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('assets*') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->is('assets*') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
                                             <i class="fa-solid fa-boxes-stacked text-xs"></i>
                                         </div>
-                                        <span>Aset Tetap</span>
+                                        <span class="truncate">Aset Tetap</span>
                                     </div>
-                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0"
                                         :class="open ? 'rotate-180 text-emerald-600' : 'text-slate-400'"></i>
                                 </button>
                                 <div x-show="open" x-collapse class="nav-tree-container">
                                     <a href="{{ route('assets.index') }}"
-                                        class="nav-sub-link {{ request()->routeIs('assets.index') ? 'nav-sub-link-active' : '' }}"
-                                        data-tab-title="Daftar Aset" data-tab-icon="fa-solid fa-boxes-stacked">
+                                        class="nav-sub-link {{ request()->routeIs('assets.index') ? 'nav-sub-link-active' : '' }}">
                                         <span>Daftar Aset & Susut</span>
                                     </a>
                                     <a href="{{ route('assets.create') }}"
-                                        class="nav-sub-link {{ request()->routeIs('assets.create') ? 'nav-sub-link-active' : '' }}"
-                                        data-tab-title="Tambah Aset" data-tab-icon="fa-solid fa-plus">
+                                        class="nav-sub-link {{ request()->routeIs('assets.create') ? 'nav-sub-link-active' : '' }}">
                                         <span>+ Tambah Aset</span>
                                     </a>
                                     <a href="{{ route('master.asset_types') }}"
-                                        class="nav-sub-link {{ request()->routeIs('master.asset_types') ? 'nav-sub-link-active' : '' }}"
-                                        data-tab-title="Master Tipe Aset" data-tab-icon="fa-solid fa-tags">
+                                        class="nav-sub-link {{ request()->routeIs('master.asset_types') ? 'nav-sub-link-active' : '' }}">
                                         <span>Tipe Aset Tetap</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Aktiva</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 2.4 Tutup Buku -->
+                            <a href="{{ route('closing.index') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->is('closing*') ? 'nav-item-parent-active text-rose-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->is('closing*') ? 'bg-gradient-to-tr from-rose-600 to-pink-600 text-white shadow-rose-500/20' : 'bg-rose-50 text-rose-600 border border-rose-100/60' }}">
+                                        <i class="fa-solid fa-lock text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Tutup Buku</span>
+                                </div>
+                                <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">Auto</span>
+                            </a>
+
+                            <!-- 2.5 Proyek & Pajak (Dimensi & Master) -->
+                            <div x-data="{ open: {{ request()->is('master/projects*') || request()->is('master/departments*') || request()->is('master/taxes*') || request()->is('master/tags*') ? 'true' : 'false' }} }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent cursor-pointer {{ request()->is('master/projects*') || request()->is('master/departments*') || request()->is('master/taxes*') || request()->is('master/tags*') ? 'nav-item-parent-active text-indigo-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5 min-w-0">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->is('master/projects*') || request()->is('master/departments*') || request()->is('master/taxes*') || request()->is('master/tags*') ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/60' }}">
+                                            <i class="fa-solid fa-diagram-project text-xs"></i>
+                                        </div>
+                                        <span class="truncate">Proyek & Pajak</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0"
+                                        :class="open ? 'rotate-180 text-indigo-600' : 'text-slate-400'"></i>
+                                </button>
+                                <div x-show="open" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('master.projects') }}"
+                                        class="nav-sub-link {{ request()->routeIs('master.projects*') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Proyek & Sub-Proyek</span>
+                                    </a>
+                                    <a href="{{ route('master.departments') }}"
+                                        class="nav-sub-link {{ request()->routeIs('master.departments*') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Departemen</span>
+                                    </a>
+                                    <a href="{{ route('master.taxes') }}"
+                                        class="nav-sub-link {{ request()->routeIs('master.taxes') || request()->routeIs('taxes.index') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Pajak</span>
+                                    </a>
+                                    <a href="{{ route('master.tags') }}"
+                                        class="nav-sub-link {{ request()->routeIs('master.tags') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Tag / Label</span>
                                     </a>
                                 </div>
                             </div>
@@ -709,56 +780,90 @@
                     </div>
                 @endif
 
-                <!-- SECTION 3: LAPORAN KEUANGAN -->
+                <!-- ============================================== -->
+                <!-- SECTION 3: 📈 LAPORAN                           -->
+                <!-- ============================================== -->
                 @if(!in_array($currentRole, ['staff', 'cashier']))
                     <div>
                         <div class="sidebar-section-title">
-                            <span>Laporan Keuangan</span>
-                            <i class="fa-solid fa-chart-column text-[9px] text-slate-400"></i>
+                            <span>Laporan</span>
+                            <i class="fa-solid fa-chart-column text-[9px] text-purple-500"></i>
                         </div>
 
                         <div class="space-y-1">
-                            <div x-data="{ open: {{ request()->is('reports*') ? 'true' : 'false' }} }">
-                                <button @click="open = !open"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('reports*') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                    <div class="flex items-center space-x-2.5">
-                                        <div
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('reports*') ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-600 border border-purple-100/60' }}">
-                                            <i class="fa-solid fa-file-invoice-dollar text-xs"></i>
-                                        </div>
-                                        <span>Laporan</span>
+                            <!-- 3.1 Laba Rugi -->
+                            <a href="{{ route('reports.profit_loss') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('reports.profit_loss') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.profit_loss') ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-600 border border-purple-100/60' }}">
+                                        <i class="fa-solid fa-chart-line text-xs"></i>
                                     </div>
-                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
-                                        :class="open ? 'rotate-180 text-purple-600' : 'text-slate-400'"></i>
+                                    <span class="truncate">Laba Rugi</span>
+                                </div>
+                                <span class="shrink-0 text-[9px] font-bold text-purple-600 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">P&L</span>
+                            </a>
+
+                            <!-- 3.2 Neraca -->
+                            <a href="{{ route('reports.balance_sheet') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('reports.balance_sheet') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.balance_sheet') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                        <i class="fa-solid fa-scale-balanced text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Neraca</span>
+                                </div>
+                                <span class="shrink-0 text-[9px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Posisi</span>
+                            </a>
+
+                            <!-- 3.3 Arus Kas -->
+                            <a href="{{ route('reports.cash_flow') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('reports.cash_flow') ? 'nav-item-parent-active text-fuchsia-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.cash_flow') ? 'bg-gradient-to-tr from-fuchsia-600 to-purple-600 text-white shadow-fuchsia-500/20' : 'bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-100/60' }}">
+                                        <i class="fa-solid fa-money-bill-trend-up text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Arus Kas</span>
+                                </div>
+                            </a>
+
+                            <!-- 3.4 Laporan Penjualan -->
+                            <a href="{{ route('reports.sales') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('reports.sales') ? 'nav-item-parent-active text-teal-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.sales') ? 'bg-gradient-to-tr from-teal-600 to-emerald-600 text-white shadow-teal-500/20' : 'bg-teal-50 text-teal-600 border border-teal-100/60' }}">
+                                        <i class="fa-solid fa-chart-column text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Laporan Penjualan</span>
+                                </div>
+                                <span class="shrink-0 text-[9px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded">Omset</span>
+                            </a>
+
+                            <!-- 3.5 Buku Besar & Neraca Saldo -->
+                            <div x-data="{ openLedger: {{ request()->routeIs('reports.general_ledger') || request()->routeIs('reports.trial_balance') || request()->routeIs('reports.operating_expenses') ? 'true' : 'false' }} }">
+                                <button @click="openLedger = !openLedger"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent cursor-pointer {{ request()->routeIs('reports.general_ledger') || request()->routeIs('reports.trial_balance') || request()->routeIs('reports.operating_expenses') ? 'nav-item-parent-active text-indigo-700 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5 min-w-0">
+                                        <div
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('reports.general_ledger') || request()->routeIs('reports.trial_balance') || request()->routeIs('reports.operating_expenses') ? 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/60' }}">
+                                            <i class="fa-solid fa-book-journal-whills text-xs"></i>
+                                        </div>
+                                        <span class="truncate">Buku Besar & Saldo</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0"
+                                        :class="openLedger ? 'rotate-180 text-indigo-600' : 'text-slate-400'"></i>
                                 </button>
-                                <div x-show="open" x-collapse class="nav-tree-container">
-                                    <a href="{{ route('reports.journal') }}"
-                                        class="nav-sub-link {{ request()->routeIs('reports.journal') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Jurnal Umum</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 border border-purple-200">Audit</span>
-                                    </a>
-                                    <a href="{{ route('reports.profit_loss') }}"
-                                        class="nav-sub-link {{ request()->routeIs('reports.profit_loss') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Laba Rugi (P&L)</span>
-                                    </a>
-                                    <a href="{{ route('reports.balance_sheet') }}"
-                                        class="nav-sub-link {{ request()->routeIs('reports.balance_sheet') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Neraca Keuangan</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Skontro</span>
+                                <div x-show="openLedger" x-collapse class="nav-tree-container">
+                                    <a href="{{ route('reports.general_ledger') }}"
+                                        class="nav-sub-link {{ request()->routeIs('reports.general_ledger') ? 'nav-sub-link-active' : '' }}">
+                                        <span>Buku Besar</span>
                                     </a>
                                     <a href="{{ route('reports.trial_balance') }}"
                                         class="nav-sub-link {{ request()->routeIs('reports.trial_balance') ? 'nav-sub-link-active' : '' }}">
                                         <span>Neraca Saldo</span>
-                                    </a>
-                                    <a href="{{ route('reports.general_ledger') }}"
-                                        class="nav-sub-link {{ request()->routeIs('reports.general_ledger') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Buku Besar (Ledger)</span>
-                                    </a>
-                                    <a href="{{ route('reports.cash_flow') }}"
-                                        class="nav-sub-link {{ request()->routeIs('reports.cash_flow') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Arus Kas (Cash Flow)</span>
                                     </a>
                                     <a href="{{ route('reports.operating_expenses') }}"
                                         class="nav-sub-link {{ request()->routeIs('reports.operating_expenses') ? 'nav-sub-link-active' : '' }}">
@@ -770,27 +875,72 @@
                     </div>
                 @endif
 
-                <!-- SECTION 4: PENGATURAN & PERUSAHAAN -->
-                @if($currentRole === 'admin')
-                    <div>
-                        <div class="sidebar-section-title">
-                            <span>Sistem & Akses</span>
-                            <i class="fa-solid fa-sliders text-[9px] text-slate-400"></i>
-                        </div>
+                <!-- ============================================== -->
+                <!-- SECTION 4: ⚙️ PENGATURAN                        -->
+                <!-- ============================================== -->
+                @if(!in_array($currentRole, ['staff', 'cashier']))
+                <div>
+                    <div class="sidebar-section-title">
+                        <span>Pengaturan</span>
+                        <i class="fa-solid fa-gear text-[9px] text-slate-400"></i>
+                    </div>
 
-                        <div class="space-y-1">
-                            <!-- 4.1. Pengaturan -->
+                    <div class="space-y-1">
+                        <!-- 4.1 Kontak Mitra -->
+                        <a href="{{ route('master.contacts') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('master.contacts') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}"
+                            title="Pelanggan & Vendor">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('master.contacts') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                    <i class="fa-solid fa-address-book text-xs"></i>
+                                </div>
+                                <span class="truncate">Kontak Mitra</span>
+                            </div>
+                        </a>
+
+                        <!-- 4.2 Metode Pembayaran -->
+                        <a href="{{ route('master.payment_methods') }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('master.payment_methods') ? 'nav-item-parent-active text-amber-700 font-bold' : 'text-slate-600' }}">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div
+                                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('master.payment_methods') ? 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-amber-500/20' : 'bg-amber-50 text-amber-600 border border-amber-100/60' }}">
+                                    <i class="fa-solid fa-credit-card text-xs"></i>
+                                </div>
+                                <span class="truncate">Metode Bayar</span>
+                            </div>
+                            <span class="shrink-0 text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Kas/Bank</span>
+                        </a>
+
+                        @if($currentRole === 'admin')
+                            <!-- 4.3 Paket Langganan -->
+                            <a href="{{ route('subscription.index') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('subscription.*') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
+                                    <div
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('subscription.*') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
+                                        <i class="fa-solid fa-crown text-xs"></i>
+                                    </div>
+                                    <span class="truncate">Paket Langganan</span>
+                                </div>
+                                <span
+                                    class="shrink-0 text-[9px] font-bold uppercase {{ ($company->subscription_plan ?? $company->plan_type) === 'premium' ? 'text-amber-700 bg-amber-50 border border-amber-200' : 'text-blue-700 bg-blue-50 border border-blue-200' }} px-1.5 py-0.5 rounded">
+                                    {{ ($company->subscription_plan ?? $company->plan_type) === 'premium' ? 'PRO' : 'SaaS' }}
+                                </span>
+                            </a>
+
+                            <!-- 4.4 Pengaturan Sistem (Dropdown) -->
                             <div x-data="{ open: {{ request()->is('settings*') ? 'true' : 'false' }} }">
                                 <button @click="open = !open"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->is('settings*') ? 'nav-item-parent-active text-slate-900 font-bold' : 'text-slate-600' }}">
-                                    <div class="flex items-center space-x-2.5">
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent cursor-pointer {{ request()->is('settings*') ? 'nav-item-parent-active text-slate-900 font-bold' : 'text-slate-600' }}">
+                                    <div class="flex items-center space-x-2.5 min-w-0">
                                         <div
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->is('settings*') ? 'bg-gradient-to-tr from-slate-700 to-slate-900 text-white shadow-slate-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200/60' }}">
-                                            <i class="fa-solid fa-gear text-xs"></i>
+                                            class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->is('settings*') ? 'bg-gradient-to-tr from-slate-700 to-slate-900 text-white shadow-slate-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200/60' }}">
+                                            <i class="fa-solid fa-sliders text-xs"></i>
                                         </div>
-                                        <span>Pengaturan</span>
+                                        <span class="truncate">Pengaturan Sistem</span>
                                     </div>
-                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"
+                                    <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0"
                                         :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'"></i>
                                 </button>
                                 <div x-show="open" x-collapse class="nav-tree-container">
@@ -800,9 +950,7 @@
                                     </a>
                                     <a href="{{ route('settings.account_mappings') }}"
                                         class="nav-sub-link {{ request()->routeIs('settings.account_mappings') ? 'nav-sub-link-active' : '' }}">
-                                        <span>Akun Perkiraan</span>
-                                        <span
-                                            class="sub-badge text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">Default</span>
+                                        <span>Akun Default</span>
                                     </a>
                                     <a href="{{ route('settings.employees') }}"
                                         class="nav-sub-link {{ request()->routeIs('settings.employees') ? 'nav-sub-link-active' : '' }}">
@@ -815,65 +963,47 @@
                                 </div>
                             </div>
 
-                            <!-- 4.2. Perusahaan Switcher -->
+                            <!-- 4.5 Ganti Usaha -->
                             <a href="{{ route('company.switch') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('company.switch') ? 'nav-item-parent-active text-amber-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('company.switch') ? 'nav-item-parent-active text-amber-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('company.switch') ? 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-amber-500/20' : 'bg-amber-50 text-amber-600 border border-amber-100/60' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('company.switch') ? 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-amber-500/20' : 'bg-amber-50 text-amber-600 border border-amber-100/60' }}">
                                         <i class="fa-solid fa-building text-xs"></i>
                                     </div>
-                                    <span>Perusahaan</span>
+                                    <span class="truncate">Ganti Usaha</span>
                                 </div>
                                 <span
-                                    class="text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded">Multi</span>
+                                    class="shrink-0 text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Multi</span>
                             </a>
 
-                            <!-- 4.3. Langganan & Billing -->
-                            <a href="{{ route('subscription.index') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('subscription.*') ? 'nav-item-parent-active text-blue-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
-                                    <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('subscription.*') ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-100/60' }}">
-                                        <i class="fa-solid fa-credit-card text-xs"></i>
-                                    </div>
-                                    <span>Langganan</span>
-                                </div>
-                                <span
-                                    class="text-[9px] font-bold uppercase {{ ($company->subscription_plan ?? $company->plan_type) === 'premium' ? 'text-amber-700 bg-amber-50 border border-amber-200' : 'text-blue-700 bg-blue-50 border border-blue-200' }} px-1.5 py-0.2 rounded">
-                                    {{ ($company->subscription_plan ?? $company->plan_type) === 'premium' ? 'PRO' : 'SaaS' }}
-                                </span>
-                            </a>
-
-                            <!-- 4.4. Panduan Akuntansi -->
+                            <!-- 4.6 Panduan & REST API -->
                             <a href="{{ route('panduan') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('panduan*') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('panduan*') ? 'nav-item-parent-active text-emerald-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('panduan*') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('panduan*') ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100/60' }}">
                                         <i class="fa-solid fa-book-open text-xs"></i>
                                     </div>
-                                    <span>Panduan Sistem</span>
+                                    <span class="truncate">Panduan</span>
                                 </div>
-                                <span
-                                    class="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">Buku</span>
                             </a>
 
-                            <!-- 4.5. REST API Docs & Playground -->
                             <a href="{{ route('docs.api') }}" target="_blank"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('docs.api*') ? 'nav-item-parent-active text-brand-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('docs.api*') ? 'nav-item-parent-active text-brand-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('docs.api*') ? 'bg-gradient-to-tr from-brand-600 to-indigo-600 text-white shadow-brand-500/20' : 'bg-brand-50 text-brand-600 border border-brand-100/60' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('docs.api*') ? 'bg-gradient-to-tr from-brand-600 to-indigo-600 text-white shadow-brand-500/20' : 'bg-brand-50 text-brand-600 border border-brand-100/60' }}">
                                         <i class="fa-solid fa-code text-xs"></i>
                                     </div>
-                                    <span>API Docs</span>
+                                    <span class="truncate">API Docs</span>
                                 </div>
                                 <span
-                                    class="text-[9px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.2 rounded">REST</span>
+                                    class="shrink-0 text-[9px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">REST</span>
                             </a>
-                        </div>
+                        @endif
                     </div>
+                </div>
                 @endif
 
                 <!-- SECTION 5: SUPER ADMIN SAAS (MASTER CONTROL) -->
@@ -886,57 +1016,57 @@
 
                         <div class="space-y-1">
                             <a href="{{ route('superadmin.dashboard') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('superadmin.dashboard') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('superadmin.dashboard') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('superadmin.dashboard') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('superadmin.dashboard') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
                                         <i class="fa-solid fa-chart-line text-xs"></i>
                                     </div>
-                                    <span>SaaS Overview</span>
+                                    <span class="truncate">SaaS Overview</span>
                                 </div>
                             </a>
 
                             <a href="{{ route('superadmin.tenants') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('superadmin.tenants') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('superadmin.tenants') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('superadmin.tenants') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('superadmin.tenants') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
                                         <i class="fa-solid fa-building-user text-xs"></i>
                                     </div>
-                                    <span>Semua Tenant</span>
+                                    <span class="truncate">Semua Tenant</span>
                                 </div>
                             </a>
 
                             <a href="{{ route('superadmin.invoices') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('superadmin.invoices') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('superadmin.invoices') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('superadmin.invoices') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('superadmin.invoices') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
                                         <i class="fa-solid fa-receipt text-xs"></i>
                                     </div>
-                                    <span>Semua Tagihan</span>
+                                    <span class="truncate">Semua Tagihan</span>
                                 </div>
                             </a>
 
                             <a href="{{ route('superadmin.payment_settings') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('superadmin.payment_settings*') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('superadmin.payment_settings*') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('superadmin.payment_settings*') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('superadmin.payment_settings*') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
                                         <i class="fa-solid fa-credit-card text-xs"></i>
                                     </div>
-                                    <span>Payment Gateway</span>
+                                    <span class="truncate">Payment Gateway</span>
                                 </div>
                             </a>
 
                             <a href="{{ route('superadmin.plans') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold nav-item-parent {{ request()->routeIs('superadmin.plans*') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
-                                <div class="flex items-center space-x-2.5">
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold nav-item-parent {{ request()->routeIs('superadmin.plans*') ? 'nav-item-parent-active text-purple-700 font-bold' : 'text-slate-600' }}">
+                                <div class="flex items-center space-x-2.5 min-w-0">
                                     <div
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center shadow-2xs {{ request()->routeIs('superadmin.plans*') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 shadow-2xs {{ request()->routeIs('superadmin.plans*') ? 'bg-gradient-to-tr from-purple-700 to-indigo-800 text-white shadow-purple-500/20' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
                                         <i class="fa-solid fa-tags text-xs"></i>
                                     </div>
-                                    <span>Kelola Paket SaaS</span>
+                                    <span class="truncate">Kelola Paket SaaS</span>
                                 </div>
                             </a>
                         </div>
@@ -954,6 +1084,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5 animate-pulse"></span>
                     {{ strtoupper($currentRole) }}
                 </span>
+            </div>
         </aside>
 
         <!-- MODERN SLIM RAIL SIDEBAR (Sidebar New) -->
@@ -975,18 +1106,18 @@
                     <span class="text-[10px] font-semibold text-slate-400 group-hover:text-slate-200 leading-none">Home</span>
                 </button>
 
-                <!-- 2. Transaksi -->
+                <!-- 2. Operasional Harian -->
                 <button type="button"
                     @click="openRailMenu('transaksi')"
                     :class="activeRail === 'transaksi' && popoverOpen ? 'bg-indigo-600/20 text-indigo-400 ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'"
                     class="w-[58px] py-2 px-1 rounded-xl flex flex-col items-center justify-center space-y-1 transition-all duration-200 text-center cursor-pointer group"
-                    title="Menu Transaksi">
+                    title="Operasional Harian (POS, Produk, Penjualan, Pembelian, Kas)">
                     <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
-                        :class="activeRail === 'transaksi' && popoverOpen ? 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 group-hover:text-white'">
-                        <i class="fa-solid fa-money-bill-transfer text-base"></i>
+                        :class="activeRail === 'transaksi' && popoverOpen ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/30' : 'text-slate-400 group-hover:text-white'">
+                        <i class="fa-solid fa-cart-shopping text-base"></i>
                     </div>
                     <span class="text-[10px] font-semibold leading-none"
-                        :class="activeRail === 'transaksi' && popoverOpen ? 'text-indigo-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Transaksi</span>
+                        :class="activeRail === 'transaksi' && popoverOpen ? 'text-emerald-300 font-bold' : 'text-slate-400 group-hover:text-slate-200'">Operasional</span>
                 </button>
 
                 <!-- 3. Master Data -->
@@ -1127,12 +1258,12 @@
                     <!-- Title with underline -->
                     <div>
                         <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
-                            <span x-show="activeRail === 'reports'" class="border-b-2 border-purple-600 pb-0.5">Laporan</span>
-                            <span x-show="activeRail === 'transaksi'" class="border-b-2 border-indigo-600 pb-0.5">Transaksi</span>
-                            <span x-show="activeRail === 'master'" class="border-b-2 border-sky-600 pb-0.5">Master Data</span>
+                            <span x-show="activeRail === 'reports'" class="border-b-2 border-purple-600 pb-0.5">Laporan Keuangan</span>
+                            <span x-show="activeRail === 'transaksi'" class="border-b-2 border-emerald-600 pb-0.5">Operasional Harian</span>
+                            <span x-show="activeRail === 'master'" class="border-b-2 border-sky-600 pb-0.5">Pembukuan & Back-Office</span>
                             <span x-show="activeRail === 'asset'" class="border-b-2 border-emerald-600 pb-0.5">Aset Tetap</span>
-                            <span x-show="activeRail === 'settings'" class="border-b-2 border-slate-700 pb-0.5">Sistem & Akses</span>
-                            <span x-show="activeRail === 'saas'" class="border-b-2 border-amber-600 pb-0.5">Master SaaS</span>
+                            <span x-show="activeRail === 'settings'" class="border-b-2 border-slate-700 pb-0.5">Pengaturan Sistem</span>
+                            <span x-show="activeRail === 'saas'" class="border-b-2 border-amber-600 pb-0.5">Master SaaS Portal</span>
                         </h3>
                     </div>
                 </div>
@@ -1259,11 +1390,67 @@
                         </div>
                         <span class="text-xs font-bold text-slate-800 group-hover:text-rose-600 leading-snug">Beban Operasional</span>
                     </a>
+
+                    <!-- 1.8 Laporan Penjualan -->
+                    <a href="{{ route('reports.sales') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'laporan penjualan sales omset omzet produk terlaris best seller'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="open-in-tab group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/20 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer"
+                        data-tab-title="Laporan Penjualan" data-tab-icon="fa-solid fa-chart-column">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-chart-column text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-teal-600 leading-snug">Laporan Penjualan</span>
+                    </a>
                 </div>
                 @endif
 
-                <!-- 2. CATEGORY: TRANSAKSI -->
+                <!-- 2. CATEGORY: TRANSAKSI & PENJUALAN -->
                 <div x-show="activeRail === 'transaksi'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- 2.0 Kasir Cepat (POS) -->
+                    <a href="{{ route('sales.pos') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'kasir pos point of sale struk nota penjualan barang'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-emerald-300 bg-emerald-50/50 hover:bg-white hover:border-emerald-500 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2.5 shadow-md shadow-emerald-600/30 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cash-register text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">Kasir Cepat (POS)</span>
+                    </a>
+
+                    <!-- 2.0.1 Faktur & Piutang Penjualan -->
+                    <a href="{{ route('sales.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'penjualan invoice faktur piutang tagihan customer'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-teal-200/80 bg-teal-50/20 hover:bg-white hover:border-teal-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-teal-600 leading-snug">Faktur & Piutang</span>
+                    </a>
+
+                    <!-- 2.0.2 Produk & Layanan -->
+                    <a href="{{ route('products.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'produk barang layanan stok katalog inventaris sku'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-blue-200/80 bg-blue-50/20 hover:bg-white hover:border-blue-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-blue-600 leading-snug">Produk & Layanan</span>
+                    </a>
+
+                    <!-- 2.0.3 Pembelian & Hutang Supplier -->
+                    <a href="{{ route('purchases.index') }}"
+                        @click="closePopover()"
+                        x-show="!menuFilter || 'pembelian kulakan supplier hutang stok order masuk'.toLowerCase().includes(menuFilter.toLowerCase())"
+                        class="group relative flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border border-amber-200/80 bg-amber-50/20 hover:bg-white hover:border-amber-400 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 text-center cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5 shadow-2xs group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-truck-ramp-box text-lg"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-amber-600 leading-snug">Pembelian & Hutang</span>
+                    </a>
+
                     <!-- 2.1 Catat Transaksi -->
                     <a href="{{ route('transactions.create') }}"
                         @click="closePopover()"

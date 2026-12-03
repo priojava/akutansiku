@@ -1,12 +1,14 @@
 {
   "expo": {
-    "name": "Akuntansi Enterprise",
+    "name": "AkuntansiKu",
     "slug": "akuntansi-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#0B0F19"
     },
     "ios": {
@@ -14,6 +16,11 @@
       "bundleIdentifier": "com.akuntansi.mobile",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#0B0F19"
       }
     },
     "android": {
@@ -23,7 +30,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.akuntansi.mobile"
+      "package": "com.akuntansi.mobile",
+      "splash": {
+        "backgroundColor": "#0B0F19",
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain"
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,6 +44,18 @@
       "eas": {
         "projectId": "d0a65a72-4292-4e35-b64f-12ca15a6528b"
       }
-    }
+    },
+    "plugins": [
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0F19",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ]
+    ]
   }
 }

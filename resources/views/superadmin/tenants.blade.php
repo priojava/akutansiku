@@ -138,7 +138,7 @@
                                     <span class="font-bold text-slate-800">{{ $comp->remaining_days }} Hari Lagi</span>
                                     <span class="text-[10px] text-slate-400 block">{{ $comp->subscription_expires_at->format('d/m/Y') }}</span>
                                 @else
-                                    <span class="text-slate-400">14 Hari</span>
+                                    <span class="text-slate-400">60 Hari</span>
                                 @endif
                             </td>
                             <td class="px-5 py-4 text-center">
@@ -246,8 +246,8 @@
                                 </div>
                                 <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
                                     <span class="text-[10px] text-slate-400">Pintasan Cepat:</span>
-                                    <button type="button" @click="document.getElementById('super_set_days').value = 14" class="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded text-[10px] font-bold cursor-pointer">14 Hari (Trial)</button>
-                                    <button type="button" @click="document.getElementById('super_set_days').value = 30" class="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded text-[10px] font-bold cursor-pointer">30 Hari (Trial/1 Bln)</button>
+                                    <button type="button" @click="document.getElementById('super_set_days').value = 60" class="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded text-[10px] font-bold cursor-pointer">60 Hari (Trial)</button>
+                                    <button type="button" @click="document.getElementById('super_set_days').value = 30" class="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded text-[10px] font-bold cursor-pointer">30 Hari (1 Bln)</button>
                                     <button type="button" @click="document.getElementById('super_set_days').value = 90" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded text-[10px] font-bold cursor-pointer">90 Hari</button>
                                     <button type="button" @click="document.getElementById('super_set_days').value = 365" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded text-[10px] font-bold cursor-pointer">365 Hari (1 Thn)</button>
                                 </div>

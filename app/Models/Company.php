@@ -38,7 +38,7 @@ class Company extends Model
     public function getRemainingDaysAttribute(): int
     {
         if (!$this->subscription_expires_at) {
-            return 14; // default trial days
+            return 60; // default trial days
         }
         $diff = (int) ceil(now()->floatDiffInDays($this->subscription_expires_at, false));
         return $diff > 0 ? $diff : 0;
@@ -46,7 +46,7 @@ class Company extends Model
 
     /**
      * Menentukan status langganan saat ini:
-     * - 'active'        : Masih dalam masa aktif (trial 14 hari atau langganan aktif)
+     * - 'active'        : Masih dalam masa aktif (trial 60 hari atau langganan aktif)
      * - 'grace_period'  : Lewat tanggal jatuh tempo, tapi masih dalam kelonggaran 7 hari (bisa transaksi + banner peringatan)
      * - 'expired'       : Lewat kelonggaran 7 hari (read-only, transaksi dikunci)
      */
@@ -125,6 +125,21 @@ class Company extends Model
     public function paymentMethods(): HasMany
     {
         return $this->hasMany(PaymentMethod::class);
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
     }
 
     public function settings(): HasOne

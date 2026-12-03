@@ -2,6 +2,7 @@
 
 @php
     $currentDimensionList = match($groupBy ?? 'department') {
+        'parent_project' => $projects->whereNull('parent_id'),
         'project' => $projects,
         'tag' => $tags,
         'month', 'period' => collect(),
@@ -9,10 +10,11 @@
     };
     $selectedIds = $selectedIds ?? [];
     $repHeaderTitle = match($groupBy ?? 'department') {
-        'project' => 'Profit & Loss by Project',
-        'tag' => 'Profit & Loss by Tag',
-        'month', 'period' => 'Profit & Loss (Multi Period)',
-        default => 'Profit & Loss by Department'
+        'parent_project' => 'Laba Rugi Konsolidasi Proyek Utama',
+        'project' => 'Laba Rugi per Proyek & Sub-Proyek',
+        'tag' => 'Laba Rugi per Tag',
+        'month', 'period' => 'Laba Rugi (Multi Periode)',
+        default => 'Laba Rugi per Departemen'
     };
 @endphp
 
@@ -83,7 +85,8 @@
                     <select name="group_by" class="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer" onchange="this.form.submit()">
                         <option value="department" {{ ($groupBy ?? 'department') === 'department' ? 'selected' : '' }}>🏢 Per Departemen</option>
                         @if(count($projects) > 0)
-                            <option value="project" {{ ($groupBy ?? '') === 'project' ? 'selected' : '' }}>📁 Per Master Proyek</option>
+                            <option value="parent_project" {{ ($groupBy ?? '') === 'parent_project' ? 'selected' : '' }}>📁 Konsolidasi Proyek Utama</option>
+                            <option value="project" {{ ($groupBy ?? '') === 'project' ? 'selected' : '' }}>↳ Per Sub-Proyek & Proyek Detail</option>
                         @endif
                         @if(count($tags) > 0)
                             <option value="tag" {{ ($groupBy ?? '') === 'tag' ? 'selected' : '' }}>🏷️ Per Tag / Label</option>
@@ -116,10 +119,10 @@
                             <div class="flex items-center gap-1.5 truncate">
                                 <i class="fa-solid fa-list-check text-blue-600"></i>
                                 <template x-if="selected.length === 0">
-                                    <span class="text-slate-600">Semua {{ match($groupBy) { 'project' => 'Proyek', 'tag' => 'Tag', default => 'Departemen' } }} ({{ count($currentDimensionList) }})</span>
+                                    <span class="text-slate-600">Semua {{ match($groupBy) { 'parent_project' => 'Proyek Utama', 'project' => 'Proyek / Sub-Proyek', 'tag' => 'Tag', default => 'Departemen' } }} ({{ count($currentDimensionList) }})</span>
                                 </template>
                                 <template x-if="selected.length > 0">
-                                    <span class="text-blue-700 font-bold" x-text="selected.length + ' {{ match($groupBy) { 'project' => 'Proyek', 'tag' => 'Tag', default => 'Departemen' } }} Dipilih'"></span>
+                                    <span class="text-blue-700 font-bold" x-text="selected.length + ' {{ match($groupBy) { 'parent_project' => 'Proyek Utama', 'project' => 'Proyek / Sub-Proyek', 'tag' => 'Tag', default => 'Departemen' } }} Dipilih'"></span>
                                 </template>
                             </div>
                             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform" :class="dropdownOpen ? 'rotate-180' : ''"></i>
@@ -188,18 +191,18 @@
                 </select>
 
                 @if(count($projects) > 0)
-                    <select name="project_id" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs focus:bg-white focus:outline-none">
-                        <option value="">Semua Proyek Master</option>
+                    <select name="project_id" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs focus:bg-white focus:outline-none max-w-56 truncate">
+                        <option value="">Semua Proyek & Sub-Proyek</option>
                         @foreach($projects as $p)
                             <option value="{{ $p->id }}" {{ ($projectId ?? '') == $p->id ? 'selected' : '' }}>
-                                📁 {{ $p->name }}
+                                {{ $p->parent_id ? '   ↳ [Sub] ' . $p->name . ' (' . ($p->parent?->name ?? 'Utama') . ')' : '📁 [Utama] ' . $p->name }}
                             </option>
                         @endforeach
                     </select>
                 @endif
 
                 @if(count($departments) > 0)
-                    <select name="department_id" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs focus:bg-white focus:outline-none">
+                    <select name="department_id" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs focus:bg-white focus:outline-none max-w-44 truncate">
                         <option value="">Semua Departemen</option>
                         @foreach($departments as $d)
                             <option value="{{ $d->id }}" {{ ($departmentId ?? '') == $d->id ? 'selected' : '' }}>
@@ -693,10 +696,16 @@
                         <span>Tag / Proyek: {{ $activeTag->name }}</span>
                     </div>
                 @endif
+                @if(!empty($departmentId) && ($activeDept = $departments->firstWhere('id', $departmentId)))
+                    <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-2xs">
+                        <i class="fa-solid fa-building-user text-[10px]"></i>
+                        <span>Departemen: {{ $activeDept->name }}</span>
+                    </div>
+                @endif
                 @if(!empty($projectId) && ($activeProj = $projects->firstWhere('id', $projectId)))
-                    <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-2xs">
-                        <i class="fa-solid fa-folder text-[10px]"></i>
-                        <span>Proyek: {{ $activeProj->name }}</span>
+                    <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $activeProj->parent_id ? 'bg-amber-600' : 'bg-indigo-600' }} text-white shadow-2xs">
+                        <i class="fa-solid {{ $activeProj->parent_id ? 'fa-arrow-turn-down-right' : 'fa-folder' }} text-[10px]"></i>
+                        <span>{{ $activeProj->parent_id ? 'Sub-Proyek: ' . $activeProj->name . ' (' . ($activeProj->parent?->name ?? 'Utama') . ')' : 'Proyek Utama: ' . $activeProj->name }}</span>
                     </div>
                 @endif
             </div>

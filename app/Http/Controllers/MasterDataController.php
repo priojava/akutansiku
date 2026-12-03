@@ -249,20 +249,45 @@ class MasterDataController extends Controller
     public function contacts(Request $request)
     {
         $company = $this->getActiveCompany();
-        $contacts = Contact::where('company_id', $company->id)->orderBy('name')->get();
-        return view('master.contacts', compact('company', 'contacts'));
+        $baseQuery = Contact::where('company_id', $company->id);
+        $totalContacts = (clone $baseQuery)->count();
+
+        $query = clone $baseQuery;
+
+        if ($request->filled('type') && $request->type !== 'all') {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        $contacts = $query->orderBy('name')->paginate(15)->withQueryString();
+
+        return view('master.contacts', compact('company', 'contacts', 'totalContacts'));
     }
 
-    public function storeContact(Request $request)
+    private function validateContact(Request $request): array
     {
-        $company = $this->getActiveCompany();
-        $validated = $request->validate([
+        return $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:customer,vendor,employee,other',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string|max:500',
         ]);
+    }
+
+    public function storeContact(Request $request)
+    {
+        $company = $this->getActiveCompany();
+        $validated = $this->validateContact($request);
 
         Contact::create([
             'company_id' => $company->id,
@@ -274,6 +299,33 @@ class MasterDataController extends Controller
         ]);
 
         return redirect()->route('master.contacts')->with('success', "Kontak '{$validated['name']}' berhasil ditambahkan.");
+    }
+
+    public function updateContact(Request $request, int $id)
+    {
+        $company = $this->getActiveCompany();
+        $contact = Contact::where('company_id', $company->id)->findOrFail($id);
+        $validated = $this->validateContact($request);
+
+        $contact->update([
+            'name' => $validated['name'],
+            'type' => $validated['type'],
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'address' => $validated['address'] ?? null,
+        ]);
+
+        return redirect()->route('master.contacts')->with('success', "Kontak '{$contact->name}' berhasil diperbarui.");
+    }
+
+    public function destroyContact(int $id)
+    {
+        $company = $this->getActiveCompany();
+        $contact = Contact::where('company_id', $company->id)->findOrFail($id);
+        $name = $contact->name;
+        $contact->delete();
+
+        return redirect()->route('master.contacts')->with('success', "Kontak '{$name}' berhasil dihapus.");
     }
 
     public function paymentMethods(Request $request)
@@ -531,36 +583,79 @@ class MasterDataController extends Controller
     }
 
     // ==========================================
-    // 7. MASTER PROYEK (PROJECT)
+    // 7. MASTER PROYEK (PROJECT & SUB-PROJECT)
     // ==========================================
     public function projects(Request $request)
     {
         $company = $this->getActiveCompany();
 
         $departments = Department::where('company_id', $company->id)->where('is_active', true)->orderBy('name')->get();
+        $allParentProjects = Project::where('company_id', $company->id)->whereNull('parent_id')->orderBy('name')->get();
 
-        $query = Project::where('company_id', $company->id)->with('department')->withCount('transactions');
+        $parentQuery = Project::where('company_id', $company->id)
+            ->whereNull('parent_id')
+            ->with([
+                'department',
+                'subProjects' => function ($q) {
+                    $q->with('department')->withCount('transactions')->orderBy('name');
+                }
+            ])
+            ->withCount(['transactions', 'subProjects']);
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
+            $parentQuery->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('code', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('subProjects', function ($sq) use ($search) {
+                      $sq->where('name', 'like', "%{$search}%")
+                         ->orWhere('code', 'like', "%{$search}%")
+                         ->orWhere('description', 'like', "%{$search}%");
+                  });
             });
         }
 
+        if ($request->filled('parent_id') && $request->parent_id !== 'all') {
+            $parentQuery->where('id', $request->parent_id);
+        }
+
         if ($request->filled('department_id')) {
-            $query->where('department_id', $request->department_id);
+            $deptId = $request->department_id;
+            $parentQuery->where(function ($q) use ($deptId) {
+                $q->where('department_id', $deptId)
+                  ->orWhereHas('subProjects', function ($sq) use ($deptId) {
+                      $sq->where('department_id', $deptId);
+                  });
+            });
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $status = $request->status;
+            $parentQuery->where(function ($q) use ($status) {
+                $q->where('status', $status)
+                  ->orWhereHas('subProjects', function ($sq) use ($status) {
+                      $sq->where('status', $status);
+                  });
+            });
         }
 
-        $projects = $query->orderBy('name')->get();
+        $parentProjects = $parentQuery->orderBy('name')->get();
 
-        return view('master.projects', compact('company', 'projects', 'departments'));
+        // Flat list query untuk fleksibilitas
+        $projects = Project::where('company_id', $company->id)
+            ->with(['parent', 'department'])
+            ->withCount(['transactions', 'subProjects'])
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->get();
+
+        $stats = [
+            'total_parents' => Project::where('company_id', $company->id)->whereNull('parent_id')->count(),
+            'total_subs' => Project::where('company_id', $company->id)->whereNotNull('parent_id')->count(),
+            'total_budget' => Project::where('company_id', $company->id)->sum('contract_amount'),
+        ];
+
+        return view('master.projects', compact('company', 'projects', 'parentProjects', 'allParentProjects', 'stats', 'departments'));
     }
 
     public function storeProject(Request $request)
@@ -570,6 +665,7 @@ class MasterDataController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'code' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:projects,id',
             'department_id' => 'nullable|exists:departments,id',
             'contract_amount' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
@@ -578,8 +674,9 @@ class MasterDataController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        Project::create([
+        $project = Project::create([
             'company_id' => $company->id,
+            'parent_id' => $validated['parent_id'] ?? null,
             'department_id' => $validated['department_id'] ?? null,
             'name' => $validated['name'],
             'code' => $validated['code'] ?? null,
@@ -590,7 +687,8 @@ class MasterDataController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect()->route('master.projects')->with('success', "Proyek '{$validated['name']}' berhasil ditambahkan.");
+        $typeLabel = $project->parent_id ? 'Sub-Proyek' : 'Proyek Utama';
+        return redirect()->route('master.projects')->with('success', "{$typeLabel} '{$validated['name']}' berhasil ditambahkan.");
     }
 
     public function updateProject(Request $request, int $id)
@@ -601,6 +699,7 @@ class MasterDataController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'code' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:projects,id',
             'department_id' => 'nullable|exists:departments,id',
             'contract_amount' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
@@ -609,7 +708,13 @@ class MasterDataController extends Controller
             'description' => 'nullable|string',
         ]);
 
+        // Cegah proyek memilih dirinya sendiri sebagai parent
+        if (!empty($validated['parent_id']) && (int) $validated['parent_id'] === $id) {
+            return back()->withInput()->with('error', 'Proyek tidak bisa menjadi sub-proyek dari dirinya sendiri.');
+        }
+
         $project->update([
+            'parent_id' => $validated['parent_id'] ?? null,
             'department_id' => $validated['department_id'] ?? null,
             'name' => $validated['name'],
             'code' => $validated['code'] ?? null,
@@ -620,7 +725,8 @@ class MasterDataController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect()->route('master.projects')->with('success', "Proyek '{$project->name}' berhasil diperbarui.");
+        $typeLabel = $project->parent_id ? 'Sub-Proyek' : 'Proyek Utama';
+        return redirect()->route('master.projects')->with('success', "{$typeLabel} '{$project->name}' berhasil diperbarui.");
     }
 
     public function destroyProject(int $id)
@@ -638,11 +744,19 @@ class MasterDataController extends Controller
         $company = $this->getActiveCompany();
         $query = Project::where('company_id', $company->id)->where('status', 'active');
 
+        if ($request->filled('parent_id')) {
+            if ($request->parent_id === 'null' || $request->parent_id === 'parents_only') {
+                $query->whereNull('parent_id');
+            } else {
+                $query->where('parent_id', $request->parent_id);
+            }
+        }
+
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
         }
 
-        $projects = $query->orderBy('name')->get(['id', 'code', 'name', 'department_id']);
+        $projects = $query->orderBy('name')->get(['id', 'parent_id', 'code', 'name', 'department_id']);
 
         return response()->json($projects);
     }

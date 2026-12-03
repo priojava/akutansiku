@@ -46,7 +46,7 @@
         <div>
             <h2 class="text-sm font-bold text-slate-900">Tentang Master Departemen / Divisi</h2>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                <strong>Departemen</strong> adalah unit kerja atau divisi resmi perusahaan (misal: <em>Divisi Operasional, Divisi TJL, Divisi Konstruksi, Divisi F&B</em>). Setiap departemen dapat menaungi beberapa <strong>Proyek</strong> untuk memisahkan perhitungan biaya (*Cost Center*) dan pendapatan (*Profit Center*).
+                <strong>Departemen / Divisi</strong> adalah unit organisasi resmi perusahaan (seperti <em>Divisi Operasional, Divisi Pabrik/Produksi, HRD, Keuangan</em>). Berfungsi sebagai <strong>Cost Center</strong> independen untuk memonitor biaya operasional dan overhead kantor secara permanen, terpisah dari proyek/pekerjaan lapangan.
             </p>
         </div>
     </div>
@@ -171,8 +171,7 @@
          x-cloak 
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         
-        <div @click.away="modalOpen = false" 
-             class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-150">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-150">
             
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <h3 class="font-bold text-slate-900 text-sm flex items-center space-x-2">

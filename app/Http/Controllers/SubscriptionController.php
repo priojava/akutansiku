@@ -11,18 +11,52 @@ use Illuminate\Http\Request;
 
 class SubscriptionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $company = $this->getActiveCompany();
         $currentUser = auth()->user();
         $paymentSettings = SaasPaymentSetting::getSettings();
 
-        // If company has no expiration set, initialize default trial (14 days from creation)
+        // Tangani redirect balik pelanggan dari Midtrans Finish URL
+        if ($request->filled('order_id')) {
+            $orderId = (string) $request->query('order_id');
+            $status = (string) $request->query('transaction_status');
+
+            if (in_array($status, ['settlement', 'capture'])) {
+                $invoice = SubscriptionInvoice::where('company_id', $company->id)
+                    ->where('invoice_number', $orderId)
+                    ->first();
+
+                if ($invoice) {
+                    if ($invoice->status !== 'paid') {
+                        $invoice->update([
+                            'status' => 'paid',
+                            'paid_at' => Carbon::now(),
+                            'payment_method' => 'midtrans',
+                        ]);
+
+                        $company->update([
+                            'subscription_status' => 'active',
+                            'subscription_plan' => $invoice->plan_name,
+                            'plan_type' => $invoice->plan_name === 'standard' ? 'free' : 'premium',
+                            'subscription_expires_at' => $invoice->end_date,
+                        ]);
+                    }
+                    session()->flash('success', "Pembayaran untuk tagihan {$orderId} berhasil diverifikasi! Paket langganan Anda aktif.");
+                }
+            } elseif ($status === 'pending') {
+                session()->flash('info', "Tagihan {$orderId} berstatus pending. Silakan selesaikan pembayaran sesuai petunjuk.");
+            } elseif (in_array($status, ['deny', 'expire', 'cancel'])) {
+                session()->flash('error', "Pembayaran tagihan {$orderId} dibatalkan atau kadaluwarsa.");
+            }
+        }
+
+        // If company has no expiration set, initialize default trial (60 days from creation)
         if (!$company->subscription_expires_at) {
             $company->update([
                 'subscription_status' => 'trial',
                 'subscription_plan' => $company->plan_type ?: 'premium',
-                'subscription_expires_at' => Carbon::now()->addDays(14),
+                'subscription_expires_at' => Carbon::now()->addDays(60),
             ]);
         }
 
@@ -32,10 +66,10 @@ class SubscriptionController extends Controller
                 'company_id' => $company->id,
                 'invoice_number' => 'INV' . Carbon::now()->format('YmdHis') . rand(10, 99),
                 'plan_name' => $company->subscription_plan ?: 'premium',
-                'duration_months' => 1,
+                'duration_months' => 2,
                 'amount' => 0,
                 'status' => 'paid',
-                'description' => 'Trial fitur premium 14 hari',
+                'description' => 'Trial fitur premium 60 hari',
                 'payment_method' => 'Trial Activation',
                 'start_date' => Carbon::now()->subDay(),
                 'end_date' => $company->subscription_expires_at,

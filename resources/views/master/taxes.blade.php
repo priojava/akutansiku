@@ -139,7 +139,7 @@
 
     <!-- MODAL TAMBAH / EDIT DATA (Matching Screenshot 2 Exactly) -->
     <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150" @click.away="modalOpen = false">
+        <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
             
             <!-- Modal Header -->
             <div class="p-4 border-b border-slate-100 bg-white">

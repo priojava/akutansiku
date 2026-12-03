@@ -631,7 +631,7 @@ class AccountingSystemTest extends TestCase
         $response = $this->get('/register');
         $response->assertStatus(200);
         $response->assertSee('Form Pendaftaran Klien Baru');
-        $response->assertSee('TRIAL 14 HARI');
+        $response->assertSee('TRIAL 60 HARI');
 
         // 2. Submit new business registration
         $postResponse = $this->post('/register', [
@@ -821,6 +821,40 @@ class AccountingSystemTest extends TestCase
         $completeXendit->assertStatus(200);
         $this->assertEquals('paid', $latestXenditInvoice->fresh()->status);
         $this->assertEquals('standard', $company->fresh()->subscription_plan);
+
+        // 6. Test Midtrans Webhook Notification
+        $invoiceMidtrans = \App\Models\SubscriptionInvoice::create([
+            'company_id' => $company->id,
+            'invoice_number' => 'INV-TEST-MIDTRANS-WH',
+            'plan_name' => 'premium',
+            'duration_months' => 3,
+            'amount' => 450000,
+            'status' => 'pending',
+            'payment_method' => 'midtrans',
+            'start_date' => now(),
+            'end_date' => now()->addMonths(3),
+        ]);
+
+        $paymentSetting = \App\Models\SaasPaymentSetting::getSettings();
+        $serverKey = trim($paymentSetting->midtrans_server_key ?? '');
+        $orderId = 'INV-TEST-MIDTRANS-WH';
+        $statusCode = '200';
+        $grossAmount = '450000.00';
+        $sig = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+
+        $webhookResp = $this->postJson('/api/v1/subscription/midtrans-notification', [
+            'order_id' => $orderId,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'signature_key' => $sig,
+            'transaction_status' => 'settlement',
+            'fraud_status' => 'accept',
+        ]);
+        $webhookResp->assertStatus(200);
+        $webhookResp->assertJson(['status' => 'success']);
+        $this->assertEquals('paid', $invoiceMidtrans->fresh()->status);
+        $this->assertEquals('active', $company->fresh()->subscription_status);
+        $this->assertEquals('premium', $company->fresh()->subscription_plan);
     }
 
     public function test_grace_period_and_read_only_lockout_behavior(): void

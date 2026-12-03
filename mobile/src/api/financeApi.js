@@ -46,28 +46,63 @@ export const financeApi = {
     return await apiRequest(`/transactions/${id}`, { method: 'GET' });
   },
 
+  /**
+   * Master Departemen & Divisi
+   */
+  async getDepartments(params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return await apiRequest(`/departments${qs ? `?${qs}` : ''}`, { method: 'GET' });
+  },
+
+  /**
+   * Master Proyek & Sub-Proyek
+   */
+  async getProjects(params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return await apiRequest(`/projects${qs ? `?${qs}` : ''}`, { method: 'GET' });
+  },
+
+  /**
+   * Khusus Sub-Proyek
+   */
+  async getSubProjects(params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return await apiRequest(`/sub-projects${qs ? `?${qs}` : ''}`, { method: 'GET' });
+  },
+
   // ===================== LAPORAN KEUANGAN LENGKAP =====================
 
   /**
    * 1. Laporan Jurnal Umum (Audit Trail)
    */
-  async getJournalReport({ start_date, end_date, type = null, search = '', account_id = null } = {}) {
+  async getJournalReport({ start_date, end_date, type = null, search = '', account_id = null, project_id = null, sub_project_id = null, department_id = null, tag_id = null } = {}) {
     const params = new URLSearchParams();
     if (start_date) params.append('start_date', start_date);
     if (end_date) params.append('end_date', end_date);
     if (type) params.append('type', type);
     if (search) params.append('search', search);
     if (account_id) params.append('account_id', String(account_id));
+    if (project_id) params.append('project_id', String(project_id));
+    if (sub_project_id) params.append('sub_project_id', String(sub_project_id));
+    if (department_id) params.append('department_id', String(department_id));
+    if (tag_id) params.append('tag_id', String(tag_id));
     return await apiRequest(`/reports/journal?${params.toString()}`, { method: 'GET' });
   },
 
   /**
    * 2. Laporan Laba Rugi (Profit & Loss / P&L)
    */
-  async getProfitAndLoss({ start_date, end_date } = {}) {
+  async getProfitAndLoss({ start_date, end_date, project_id = null, sub_project_id = null, department_id = null, tag_id = null, view_mode = 'standard', group_by = 'department', selected_ids = [] } = {}) {
     const params = new URLSearchParams();
     if (start_date) params.append('start_date', start_date);
     if (end_date) params.append('end_date', end_date);
+    if (project_id) params.append('project_id', String(project_id));
+    if (sub_project_id) params.append('sub_project_id', String(sub_project_id));
+    if (department_id) params.append('department_id', String(department_id));
+    if (tag_id) params.append('tag_id', String(tag_id));
+    if (view_mode && view_mode !== 'standard') params.append('view_mode', view_mode);
+    if (group_by && group_by !== 'department') params.append('group_by', group_by);
+    if (selected_ids && selected_ids.length > 0) params.append('selected_ids', Array.isArray(selected_ids) ? selected_ids.join(',') : selected_ids);
     return await apiRequest(`/reports/profit-loss?${params.toString()}`, { method: 'GET' });
   },
 
