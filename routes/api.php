@@ -29,7 +29,9 @@ Route::prefix('v1')->group(function () {
     });
 
     // 1. Master Accounts (COA) & Data Pendukung
-    Route::match(['get', 'post'], '/accounts', [AccountApiController::class, 'index']);
+    Route::get('/accounts', [AccountApiController::class, 'index']);
+    Route::post('/accounts', [AccountApiController::class, 'store'])->middleware('subscription.writable');
+    Route::delete('/accounts/{id}', [AccountApiController::class, 'destroy'])->middleware('subscription.writable');
     Route::post('/accounts/initial-balances', [AccountApiController::class, 'updateInitialBalances'])->middleware('subscription.writable');
     
     // Master Kontak (Vendor & Customer / Klien)

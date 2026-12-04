@@ -777,6 +777,56 @@
                                 customPayload: ''
                             },
                             {
+                                id: 'accounts-store',
+                                category: 'Master Data',
+                                method: 'POST',
+                                name: 'Tambah Akun COA Baru',
+                                path: '/accounts',
+                                authRequired: true,
+                                description: 'Menambahkan akun perkiraan (COA) baru ke perusahaan aktif.',
+                                params: [
+                                    { name: 'code', type: 'string', required: true, desc: 'Kode akun unik (mis. 1-10005), atau gunakan kombinasi code_prefix + code_number.' },
+                                    { name: 'name', type: 'string', required: true, desc: 'Nama akun COA.' },
+                                    { name: 'category', type: 'string', required: true, desc: 'Kategori akun (Kas & Bank, Akun Piutang, Beban, Pendapatan, dll.).' },
+                                    { name: 'type', type: 'string', required: false, desc: 'Tipe saldo normal: Debit atau Credit (otomatis berdasarkan kategori jika dikosongkan).' },
+                                    { name: 'initial_debit', type: 'number', required: false, desc: 'Saldo awal debit (default 0).' },
+                                    { name: 'initial_credit', type: 'number', required: false, desc: 'Saldo awal kredit (default 0).' },
+                                    { name: 'parent_id', type: 'integer', required: false, desc: 'ID akun induk jika merupakan sub-akun.' },
+                                    { name: 'is_active', type: 'boolean', required: false, desc: 'Status aktif akun (default true).' }
+                                ],
+                                sampleBody: {
+                                    code: "1-10005",
+                                    name: "Bank Mandiri Operasional",
+                                    category: "Kas & Bank",
+                                    type: "Debit"
+                                },
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Akun COA 'Bank Mandiri Operasional' (1-10005) berhasil ditambahkan.",
+                                    data: { id: 99, company_id: 1, code: "1-10005", name: "Bank Mandiri Operasional", category: "Kas & Bank", type: "Debit", initial_debit: 0, initial_credit: 0, is_active: true }
+                                },
+                                activeLang: 'cURL',
+                                customPayload: '{\n  "code": "1-10005",\n  "name": "Bank Mandiri Operasional",\n  "category": "Kas & Bank",\n  "type": "Debit"\n}'
+                            },
+                            {
+                                id: 'accounts-destroy',
+                                category: 'Master Data',
+                                method: 'DELETE',
+                                name: 'Hapus Akun COA',
+                                path: '/accounts/{id}',
+                                authRequired: true,
+                                description: 'Menghapus akun COA jika belum memiliki saldo awal, mutasi jurnal, atau keterikatan master lain.',
+                                params: [
+                                    { name: 'id', type: 'integer', required: true, desc: 'ID akun COA pada URL path.' }
+                                ],
+                                sampleResponse: {
+                                    status: "success",
+                                    message: "Akun COA 'Bank Mandiri Operasional' (1-10005) berhasil dihapus."
+                                },
+                                activeLang: 'cURL',
+                                customPayload: ''
+                            },
+                            {
                                 id: 'accounts-initial-balances',
                                 category: 'Master Data',
                                 method: 'POST',

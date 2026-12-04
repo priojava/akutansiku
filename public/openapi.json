@@ -189,6 +189,88 @@
         "responses": {
           "200": { "description": "Daftar akun COA aktif" }
         }
+      },
+      "post": {
+        "tags": ["Master Data & COA"],
+        "summary": "Tambah Akun COA Baru",
+        "parameters": [{ "$ref": "#/components/parameters/CompanyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "category"],
+                "properties": {
+                  "code": { "type": "string", "example": "1-10005" },
+                  "code_prefix": { "type": "string", "example": "1-" },
+                  "code_number": { "type": "string", "example": "10005" },
+                  "name": { "type": "string", "example": "Bank Mandiri Operasional" },
+                  "category": { "type": "string", "example": "Kas & Bank" },
+                  "type": { "type": "string", "enum": ["Debit", "Credit"] },
+                  "initial_debit": { "type": "number", "default": 0 },
+                  "initial_credit": { "type": "number", "default": 0 },
+                  "parent_id": { "type": "integer", "nullable": true },
+                  "is_active": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Akun COA berhasil ditambahkan" },
+          "422": { "description": "Validasi gagal atau kode akun sudah terdaftar" }
+        }
+      }
+    },
+    "/accounts/{id}": {
+      "delete": {
+        "tags": ["Master Data & COA"],
+        "summary": "Hapus Akun COA",
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyHeader" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Akun COA berhasil dihapus" },
+          "422": { "description": "Akun memiliki saldo awal, mutasi jurnal, atau terhubung ke master lain" }
+        }
+      }
+    },
+    "/accounts/initial-balances": {
+      "post": {
+        "tags": ["Master Data & COA"],
+        "summary": "Update Saldo Awal Akun COA",
+        "parameters": [{ "$ref": "#/components/parameters/CompanyHeader" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["conversion_date", "balances"],
+                "properties": {
+                  "conversion_date": { "type": "string", "format": "date", "example": "2026-01-01" },
+                  "balances": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id"],
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "initial_debit": { "type": "number", "default": 0 },
+                        "initial_credit": { "type": "number", "default": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Saldo awal akun berhasil diperbarui" }
+        }
       }
     },
     "/departments": {
